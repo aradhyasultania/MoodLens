@@ -14,7 +14,7 @@
 - **Facial Recognition** - Real-time emotion detection using computer vision (OpenCV + Hugging Face)
 - **Voice Analysis** - Tone, pitch, and stress pattern detection with audio processing
 - **Text Sentiment** - NLP-powered journaling analysis with transformer models
-- **Fusion Algorithm** - Weighted combination achieving 85-100% accuracy across 8 emotion categories
+- **Fusion Algorithm** - Weighted combination achieving high accuracy across 8 emotion categories
 
 ### Interactive User Experience
 - **7-Step Guided Check-in** - Structured emotional wellness assessment
