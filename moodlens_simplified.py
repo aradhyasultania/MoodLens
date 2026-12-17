@@ -131,6 +131,12 @@ def _parse_client_time(raw):
     return parsed.replace(tzinfo=None)
 
 
+@app.context_processor
+def inject_crisis_resources():
+    """Every page shows the "Get help now" sheet."""
+    return {"crisis_resources": CRISIS_RESOURCES}
+
+
 @app.route("/")
 def index():
     """Main check-in page"""
