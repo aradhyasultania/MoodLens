@@ -2,7 +2,7 @@
 MoodLens Flask app.
 
 Guided emotional check-in: multiple-choice questions, directed journaling,
-and face (and soon voice) signals computed in the browser.
+and face and voice signals computed in the browser.
 
 Check-in history is not stored on the server. Each check-in record is
 returned to the browser, which keeps it in localStorage and sends it back
@@ -24,6 +24,7 @@ from src.core.face_signals import (
     clean_face_signals,
     to_face_data,
 )
+from src.core import voice_signals as voice
 from src.core.pattern_tracker import MAX_CHECK_INS, PatternTracker
 from src.core.question_prompts import QuestionPrompts
 from src.core.recommendation_engine import RecommendationEngine
@@ -168,10 +169,11 @@ def get_voice_prompts():
 
 @app.route("/api/analyze", methods=["POST"])
 def analyze_emotion():
-    """Analyze emotion from answers, journaling and optional face signals.
+    """Analyze emotion from answers, journaling and optional face/voice signals.
 
-    Photos are never uploaded. The browser runs the face model on-device and
-    sends only averaged expression scores in ``face_signals``.
+    Photos and audio are never uploaded. The browser analyzes them on-device
+    and sends only numbers: expression scores in ``face_signals`` and speaking
+    features (plus the student's own baseline) in ``voice_signals``.
     """
     data = _json_body()
     initial_responses = _clean_initial_responses(data.get("initial_responses"))
@@ -180,16 +182,25 @@ def analyze_emotion():
         face_signals = clean_face_signals(data.get("face_signals"))
     except InvalidFaceSignals as error:
         raise BadRequest(str(error))
+    try:
+        voice_input = voice.clean_voice_signals(data.get("voice_signals"))
+    except voice.InvalidVoiceSignals as error:
+        raise BadRequest(str(error))
 
     crisis = detect_crisis_language(journaling_responses.values())
 
     face_data = to_face_data(face_signals) if face_signals else None
+    voice_data = voice.to_voice_data(voice_input) if voice_input else None
     emotion_result = emotion_detector.detect_emotion(
-        initial_responses, journaling_responses, face_data, None
+        initial_responses, journaling_responses, face_data, voice_data
     )
     face_reflection = (
         build_reflection(face_signals, emotion_result["emotion"], emotion_result["emotion_name"])
         if face_signals else None
+    )
+    voice_reflection = (
+        voice.build_reflection(voice_input, emotion_result["emotion"], emotion_result["emotion_name"])
+        if voice_input else None
     )
 
     immediate_actions = [
@@ -220,6 +231,7 @@ def analyze_emotion():
         "immediate_actions": immediate_actions,
         "short_term_actions": short_term_actions,
         "face_reflection": face_reflection,
+        "voice_reflection": voice_reflection,
         "crisis_detected": crisis,
         "crisis_resources": CRISIS_RESOURCES if crisis else [],
         "check_in": check_in,
@@ -227,7 +239,7 @@ def analyze_emotion():
             "initial_questions_used": len(initial_responses),
             "journaling_responses_used": len(journaling_responses),
             "face_analyzed": face_signals is not None,
-            "voice_analyzed": False,
+            "voice_analyzed": voice_input is not None,
             "confidence_level": "high" if confidence > 0.7 else "medium" if confidence > 0.5 else "low",
         },
     })
