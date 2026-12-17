@@ -11,7 +11,7 @@
 ## Key Features
 
 ### Multimodal Emotion Detection
-- **Facial Recognition** - Real-time emotion detection using computer vision (OpenCV + Hugging Face)
+- **Facial Expression** - On-device expression reading in the browser (transformers.js); the camera image never leaves the device
 - **Voice Analysis** - Tone, pitch, and stress pattern detection with audio processing
 - **Text Sentiment** - NLP-powered journaling analysis with transformer models
 - **Fusion Algorithm** - Weighted combination achieving high accuracy across 8 emotion categories
@@ -38,7 +38,7 @@
 - **Flask** - Web framework
 - **Hugging Face Transformers** - Pre-trained emotion detection models
 - **PyTorch** - Deep learning framework
-- **OpenCV** - Computer vision & face detection
+- **transformers.js** - On-device facial expression model in the browser
 - **librosa** - Audio feature extraction
 - **NumPy & SciPy** - Statistical analysis & correlation algorithms
 
@@ -72,7 +72,6 @@ moodlens-project/
 │   │   └── pattern_tracker.py       # Historical tracking
 │   │
 │   ├── analysis/               # Analysis modules
-│   │   ├── advanced_face_analysis.py # Facial recognition
 │   │   ├── voice_tone_analyzer.py    # Voice analysis
 │   │   └── advanced_text_analysis.py # Text sentiment
 │   │
@@ -135,7 +134,8 @@ The repo includes a `render.yaml` Blueprint. In Render choose **New → Blueprin
 
 - Check-in history is stored **only in the student's browser** (`localStorage`). The server keeps no history; the Patterns page sends the browser's records to `/api/patterns` to be summarized and nothing is saved.
 - Journal text is used for analysis and is never stored, even in the browser record.
-- Photos and voice recordings are not uploaded. Face and voice analysis is moving into the browser so they never leave the device.
+- Photos are never uploaded. The face model runs in the browser on a few camera frames, and only the averaged expression scores (e.g. `{"sad": 0.4, "neutral": 0.5, ...}`) are sent. The model (~90 MB) downloads once and is cached by the browser.
+- Voice recordings are not uploaded either; voice analysis is moving into the browser next.
 - If journaling contains crisis language, the results page shows crisis resources (988, Crisis Text Line, findahelpline.com) at the top.
 
 ---
@@ -220,7 +220,7 @@ Located in `emotion_detector.py`:
 ```
 
 ### Model Configuration
-- **Face Model**: `trpakov/vit-face-expression` (ViT-based)
+- **Face Model**: `Xenova/facial_emotions_image_detection` (ViT, 8-bit quantized ONNX, runs in the browser)
 - **Text Model**: `SamLowe/roberta-base-go_emotions` (RoBERTa)
 - **Sentiment Fallback**: `distilbert-base-uncased-finetuned-sst-2`
 
@@ -264,7 +264,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Acknowledgments
 
 - **Hugging Face** - Pre-trained transformer models
-- **OpenCV** - Computer vision library
+- **transformers.js** - In-browser ML
 - **Flask** - Web framework
 - **PyTorch** - Deep learning framework
 

@@ -481,19 +481,21 @@
         <!-- Optional Face Capture -->
         <div class="step" id="faceStep">
             <div class="question-card">
-                <div class="question-title">Optional: Capture your facial expression</div>
+                <div class="question-title">Optional: Let MoodLens read your expression</div>
                 <p style="text-align: center; color: var(--text-secondary); margin-bottom: 20px;">
-                    This helps us understand your emotional state better. Your photo is processed locally and not stored.
+                    Center your face in the circle and look at the camera for a couple of seconds.
+                    🔒 Everything happens on this device: your camera image is never uploaded or saved.
                 </p>
                 <div class="camera-container">
                     <div class="camera-video-wrapper">
-                        <video id="cameraPreview" autoplay playsinline></video>
+                        <video id="cameraPreview" autoplay playsinline muted></video>
                     </div>
-                    <canvas id="cameraCanvas" width="200" height="200" style="display: none;"></canvas>
-                    <img id="capturedImage" class="camera-preview" style="display: none;">
-                    <button class="camera-button" id="startCameraBtn" onclick="startCamera()">📷 Take Photo</button>
-                    <button class="camera-button" id="captureBtn" onclick="capturePhoto()" style="display: none;">📸 Capture</button>
-                    <button class="camera-button" id="retakeBtn" onclick="retakePhoto()" style="display: none;">🔄 Retake</button>
+                    <canvas id="cameraCanvas" width="224" height="224" style="display: none;"></canvas>
+                    <img id="capturedImage" class="camera-preview" style="display: none;" alt="Your captured frame">
+                    <div id="faceStatus" aria-live="polite" style="text-align: center; color: var(--text-secondary); min-height: 1.5em; margin: 10px 0;"></div>
+                    <button class="camera-button" id="startCameraBtn" onclick="startCamera()">📷 Start Camera</button>
+                    <button class="camera-button" id="captureBtn" onclick="capturePhoto()" style="display: none;">📸 Read My Expression</button>
+                    <button class="camera-button" id="retakeBtn" onclick="retakePhoto()" style="display: none;">🔄 Try Again</button>
                 </div>
                 <div class="navigation">
                     <button class="btn" onclick="skipFaceCapture()">Skip</button>
@@ -519,6 +521,7 @@
         </div>
     </div>
 
+    <script type="module" src="{{ url_for('static', filename='js/face-analyzer.js') }}"></script>
     <script>
         let currentInitialQuestion = 0;
         let currentJournalingQuestion = 0;
@@ -856,100 +859,128 @@
             updateProgress();
         }
 
-        async function startCamera() {
-            try {
-                // Stop any existing stream
-                if (stream) {
-                    stream.getTracks().forEach(track => track.stop());
-                }
+        // ---- Face step: on-device expression analysis ----
+        const FACE_FRAME_COUNT = 5;
+        const FACE_FRAME_GAP_MS = 400;
+        let faceSignals = null;
 
-                stream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { 
-                        width: { ideal: 300 }, 
-                        height: { ideal: 300 },
-                        facingMode: 'user'
-                    },
+        function setFaceStatus(text) {
+            document.getElementById('faceStatus').textContent = text;
+        }
+
+        function faceModelProgress(fraction) {
+            setFaceStatus(`Preparing on-device face analysis (one-time download)… ${Math.round(fraction * 100)}%`);
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+        }
+
+        async function startCamera() {
+            if (!window.MoodLensFace) {
+                setFaceStatus("Face analysis couldn't load in this browser. You can skip this step.");
+                return;
+            }
+            try {
+                stopCamera();
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
                     audio: false
                 });
-                
+
                 const video = document.getElementById('cameraPreview');
                 video.srcObject = stream;
-                
-                // Make sure video plays
-                video.addEventListener('loadedmetadata', function() {
+                video.addEventListener('loadedmetadata', () => {
                     video.play().catch(err => console.error('Play error:', err));
-                });
-                
-                // Show video wrapper and hide buttons
+                }, { once: true });
+
                 const wrapper = document.querySelector('.camera-video-wrapper');
                 if (wrapper) wrapper.style.display = 'block';
                 document.getElementById('startCameraBtn').style.display = 'none';
                 document.getElementById('capturedImage').style.display = 'none';
                 document.getElementById('captureBtn').style.display = 'inline-block';
+                document.getElementById('captureBtn').disabled = false;
                 document.getElementById('retakeBtn').style.display = 'none';
-                
-                console.log('✅ Camera started successfully');
-                
+                setFaceStatus('');
+
+                // Start downloading the model while the student gets ready.
+                window.MoodLensFace.loadFaceModel(faceModelProgress)
+                    .then(() => setFaceStatus('Ready when you are.'))
+                    .catch(err => {
+                        console.error('Face model error:', err);
+                        setFaceStatus("Face analysis couldn't load (check your connection). You can skip this step.");
+                    });
             } catch (error) {
-                console.error('❌ Camera error:', error);
-                alert('Camera access denied or not available. You can continue without taking a photo.');
+                console.error('Camera error:', error);
+                setFaceStatus('Camera access was blocked or no camera was found. You can skip this step.');
                 document.getElementById('startCameraBtn').style.display = 'inline-block';
             }
         }
 
-        function capturePhoto() {
-            const video = document.getElementById('cameraPreview');
+        // Grab a square crop from the center of the video, where the guide circle is.
+        function grabCenterFrame(video) {
             const canvas = document.getElementById('cameraCanvas');
             const ctx = canvas.getContext('2d');
-            
-            if (!video.srcObject) {
-                alert('Camera not ready. Please try again.');
+            const side = Math.min(video.videoWidth, video.videoHeight);
+            const sx = (video.videoWidth - side) / 2;
+            const sy = (video.videoHeight - side) / 2;
+            ctx.drawImage(video, sx, sy, side, side, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', 0.9);
+        }
+
+        async function capturePhoto() {
+            const video = document.getElementById('cameraPreview');
+            if (!video.srcObject || !video.videoWidth) {
+                setFaceStatus('Camera not ready yet. Give it a second and try again.');
                 return;
             }
-            
-            // Set canvas size to match video
-            canvas.width = 300;
-            canvas.height = 300;
-            
-            // Draw video frame to canvas
-            ctx.drawImage(video, 0, 0, 300, 300);
-            
-            // Convert to data URL
-            capturedImage = canvas.toDataURL('image/jpeg', 0.8);
-            
-            console.log('📸 Photo captured');
-            
-            // Display captured image
+            const captureBtn = document.getElementById('captureBtn');
+            captureBtn.disabled = true;
+
+            const frames = [];
+            for (let i = 0; i < FACE_FRAME_COUNT; i++) {
+                setFaceStatus(`Hold still… ${FACE_FRAME_COUNT - i}`);
+                frames.push(grabCenterFrame(video));
+                await new Promise(resolve => setTimeout(resolve, FACE_FRAME_GAP_MS));
+            }
+
+            // Show the last frame (stays on this page only) and turn the camera off.
             const img = document.getElementById('capturedImage');
-            img.src = capturedImage;
+            img.src = frames[frames.length - 1];
             img.style.display = 'block';
-            
-            // Hide video wrapper
             const wrapper = document.querySelector('.camera-video-wrapper');
             if (wrapper) wrapper.style.display = 'none';
-            
-            // Stop camera stream
-            if (stream) {
-                stream.getTracks().forEach(track => track.stop());
-                stream = null;
+            stopCamera();
+            captureBtn.style.display = 'none';
+
+            setFaceStatus('Reading your expression on this device…');
+            try {
+                faceSignals = await window.MoodLensFace.analyzeFrames(frames, faceModelProgress);
+                setFaceStatus('✅ Done. Only the expression scores will be used, not the image.');
+                document.getElementById('continueFromFaceBtn').disabled = false;
+            } catch (error) {
+                console.error('Face analysis error:', error);
+                faceSignals = null;
+                setFaceStatus("Sorry, face analysis didn't work this time. Try again or skip.");
             }
-            
-            // Update buttons
-            document.getElementById('captureBtn').style.display = 'none';
             document.getElementById('retakeBtn').style.display = 'inline-block';
-            document.getElementById('continueFromFaceBtn').disabled = false;
         }
 
         function retakePhoto() {
-            console.log('🔄 Retaking photo');
+            faceSignals = null;
             document.getElementById('capturedImage').style.display = 'none';
+            document.getElementById('capturedImage').src = '';
             document.getElementById('retakeBtn').style.display = 'none';
             document.getElementById('continueFromFaceBtn').disabled = true;
             startCamera();
         }
 
         function skipFaceCapture() {
-            capturedImage = null;
+            faceSignals = null;
+            stopCamera();
             continueFromFace();
         }
 
@@ -982,6 +1013,7 @@
                 const analysisData = {
                     initial_responses: initialResponses,
                     journaling_responses: journalingResponses,
+                    face_signals: faceSignals,
                     client_time: localISOString()
                 };
                 
@@ -1049,6 +1081,31 @@
             }[ch]));
         }
 
+        function faceReflectionHTML(reflection) {
+            if (!reflection) {
+                return '';
+            }
+            const bars = reflection.expressions.map(e => `
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                    <span style="width: 140px; text-align: left;">${escapeHTML(e.description)}</span>
+                    <div style="flex: 1; background: var(--background); border-radius: 6px; height: 10px;">
+                        <div style="width: ${Math.round(e.share * 100)}%; background: var(--primary); height: 10px; border-radius: 6px;"></div>
+                    </div>
+                    <span style="width: 45px; text-align: right;">${Math.round(e.share * 100)}%</span>
+                </div>`).join('');
+            const prompt = reflection.reflection_prompt
+                ? `<p style="margin-top: 12px; font-weight: 500; color: var(--text-primary);">🤔 ${escapeHTML(reflection.reflection_prompt)}</p>`
+                : '';
+            return `
+                <div style="background: var(--background); border-radius: 12px; padding: 20px; margin-bottom: 30px; text-align: left;">
+                    <h3 style="margin-bottom: 10px; color: var(--text-primary);">🪞 What your face showed</h3>
+                    <p style="margin-bottom: 12px; color: var(--text-primary);">${escapeHTML(reflection.summary)}</p>
+                    ${bars}
+                    ${prompt}
+                    <p style="margin-top: 12px; font-size: 0.85rem; color: var(--text-secondary);">${escapeHTML(reflection.note)}</p>
+                </div>`;
+        }
+
         function crisisBannerHTML(result) {
             if (!result.crisis_detected || !result.crisis_resources || !result.crisis_resources.length) {
                 return '';
@@ -1093,6 +1150,8 @@
                             </div>
                         </div>
                     </div>
+                    
+                    ${faceReflectionHTML(result.face_reflection)}
                     
                     <div style="margin-bottom: 30px;">
                         <h3 style="color: var(--text-primary); margin-bottom: 15px;">⚡ DO THIS RIGHT NOW (2 min):</h3>
@@ -1140,6 +1199,7 @@
             journalingResponses = {};
             voiceRecordings = {};
             capturedImage = null;
+            faceSignals = null;
             
             // Reset UI
             document.querySelectorAll('.option').forEach(opt => {
