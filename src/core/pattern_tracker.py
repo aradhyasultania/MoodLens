@@ -9,101 +9,159 @@ from typing import Dict, List, Optional, Tuple
 from datetime import datetime, timedelta
 from collections import defaultdict, Counter
 
+VALID_EMOTIONS = {
+    'anxious', 'sad', 'frustrated', 'overwhelmed',
+    'calm', 'happy', 'neutral', 'tired',
+}
+
+MAX_CHECK_INS = 1000
+
+
+def _empty_patterns() -> Dict:
+    return {
+        'check_ins': [],
+        'emotion_counts': {},
+        'daily_patterns': {},
+        'weekly_patterns': {},
+        'triggers': {},
+        'insights': []
+    }
+
+
 class PatternTracker:
-    def __init__(self):
-        print("📊 Initializing Pattern Tracker...")
-        
-        self.history_file = "emotional_patterns.json"
+    def __init__(self, history_file: Optional[str] = None):
+        """Create a tracker.
+
+        With ``history_file`` set, patterns are loaded from and saved to that
+        JSON file (useful for local single-user runs and scripts). Without it,
+        the tracker only lives in memory; the web app builds one per request
+        from the check-ins stored in the student's own browser.
+        """
+        self.history_file = history_file
         self.patterns = self._load_patterns()
-        
-        print("✅ Pattern Tracker ready!")
-    
+
+    @classmethod
+    def from_check_ins(cls, check_ins: List[Dict]) -> "PatternTracker":
+        """Rebuild a tracker from a list of stored check-in records.
+
+        Records are validated; malformed ones are skipped.
+        """
+        tracker = cls()
+        for record in check_ins[-MAX_CHECK_INS:]:
+            clean = cls.sanitize_check_in(record)
+            if clean is not None:
+                tracker._record(clean)
+        tracker._generate_insights()
+        return tracker
+
+    @staticmethod
+    def sanitize_check_in(record) -> Optional[Dict]:
+        """Return a cleaned copy of a check-in record, or None if invalid."""
+        if not isinstance(record, dict):
+            return None
+        emotion = record.get('emotion')
+        if emotion not in VALID_EMOTIONS:
+            return None
+        try:
+            timestamp = datetime.fromisoformat(str(record.get('timestamp')))
+        except ValueError:
+            return None
+        hour = record.get('hour', timestamp.hour)
+        if not isinstance(hour, int) or not 0 <= hour <= 23:
+            hour = timestamp.hour
+        confidence = record.get('confidence', 0)
+        if not isinstance(confidence, (int, float)):
+            confidence = 0
+        responses = record.get('user_responses', {})
+        if not isinstance(responses, dict):
+            responses = {}
+        responses = {
+            str(k)[:50]: str(v)[:50]
+            for k, v in list(responses.items())[:20]
+            if isinstance(v, str)
+        }
+        return {
+            'timestamp': timestamp.isoformat(),
+            'date': timestamp.strftime('%Y-%m-%d'),
+            'time': timestamp.strftime('%H:%M'),
+            'day_of_week': timestamp.strftime('%A'),
+            'hour': hour,
+            'emotion': emotion,
+            'emotion_name': emotion,
+            'confidence': max(0.0, min(float(confidence), 1.0)),
+            'indicators': [],
+            'user_responses': responses,
+        }
+
     def _load_patterns(self) -> Dict:
         """Load existing pattern data"""
+        if not self.history_file:
+            return _empty_patterns()
         try:
             if os.path.exists(self.history_file):
                 with open(self.history_file, 'r') as f:
                     return json.load(f)
-            else:
-                return {
-                    'check_ins': [],
-                    'emotion_counts': {},
-                    'daily_patterns': {},
-                    'weekly_patterns': {},
-                    'triggers': {},
-                    'insights': []
-                }
         except Exception as e:
             print(f"Error loading patterns: {e}")
-            return {
-                'check_ins': [],
-                'emotion_counts': {},
-                'daily_patterns': {},
-                'weekly_patterns': {},
-                'triggers': {},
-                'insights': []
-            }
-    
+        return _empty_patterns()
+
     def _save_patterns(self):
-        """Save pattern data to file"""
+        """Save pattern data to file (only when a history file is configured)"""
+        if not self.history_file:
+            return
         try:
             with open(self.history_file, 'w') as f:
                 json.dump(self.patterns, f, indent=2)
         except Exception as e:
             print(f"Error saving patterns: {e}")
-    
-    def add_check_in(self, emotion_data: Dict, user_responses: Dict):
-        """Add a new check-in to the pattern tracking"""
+
+    @staticmethod
+    def build_check_in(emotion_data: Dict, user_responses: Dict,
+                       timestamp: Optional[datetime] = None) -> Dict:
+        """Build a check-in record from a detection result."""
+        timestamp = timestamp or datetime.now()
+        return {
+            'timestamp': timestamp.isoformat(),
+            'date': timestamp.strftime('%Y-%m-%d'),
+            'time': timestamp.strftime('%H:%M'),
+            'day_of_week': timestamp.strftime('%A'),
+            'hour': timestamp.hour,
+            'emotion': emotion_data['emotion'],
+            'emotion_name': emotion_data['emotion_name'],
+            'confidence': emotion_data['confidence'],
+            'indicators': emotion_data['indicators'],
+            'user_responses': user_responses
+        }
+
+    def _record(self, check_in: Dict):
+        """Add a check-in record to the in-memory patterns."""
+        self.patterns['check_ins'].append(check_in)
+
+        emotion = check_in['emotion']
+        counts = self.patterns['emotion_counts']
+        counts[emotion] = counts.get(emotion, 0) + 1
+
+        timestamp = datetime.fromisoformat(check_in['timestamp'])
+        self.patterns['daily_patterns'].setdefault(check_in['date'], []).append(emotion)
+
+        week_start = timestamp - timedelta(days=timestamp.weekday())
+        week_str = week_start.strftime('%Y-W%U')
+        self.patterns['weekly_patterns'].setdefault(week_str, []).append(emotion)
+
+        self._extract_triggers(check_in['user_responses'], emotion)
+
+    def add_check_in(self, emotion_data: Dict, user_responses: Dict) -> Optional[Dict]:
+        """Add a new check-in to the pattern tracking and return the record"""
         try:
-            timestamp = datetime.now()
-            
-            check_in = {
-                'timestamp': timestamp.isoformat(),
-                'date': timestamp.strftime('%Y-%m-%d'),
-                'time': timestamp.strftime('%H:%M'),
-                'day_of_week': timestamp.strftime('%A'),
-                'hour': timestamp.hour,
-                'emotion': emotion_data['emotion'],
-                'emotion_name': emotion_data['emotion_name'],
-                'confidence': emotion_data['confidence'],
-                'indicators': emotion_data['indicators'],
-                'user_responses': user_responses
-            }
-            
-            # Add to check-ins
-            self.patterns['check_ins'].append(check_in)
-            
-            # Update emotion counts
-            emotion = emotion_data['emotion']
-            if emotion not in self.patterns['emotion_counts']:
-                self.patterns['emotion_counts'][emotion] = 0
-            self.patterns['emotion_counts'][emotion] += 1
-            
-            # Update daily patterns
-            date_str = timestamp.strftime('%Y-%m-%d')
-            if date_str not in self.patterns['daily_patterns']:
-                self.patterns['daily_patterns'][date_str] = []
-            self.patterns['daily_patterns'][date_str].append(emotion)
-            
-            # Update weekly patterns
-            week_start = timestamp - timedelta(days=timestamp.weekday())
-            week_str = week_start.strftime('%Y-W%U')
-            if week_str not in self.patterns['weekly_patterns']:
-                self.patterns['weekly_patterns'][week_str] = []
-            self.patterns['weekly_patterns'][week_str].append(emotion)
-            
-            # Extract triggers from responses
-            self._extract_triggers(user_responses, emotion)
-            
-            # Generate insights
+            check_in = self.build_check_in(emotion_data, user_responses)
+            self._record(check_in)
             self._generate_insights()
-            
-            # Save patterns
             self._save_patterns()
-            
+            return check_in
         except Exception as e:
             print(f"Error adding check-in: {e}")
-    
+            return None
+
     def _extract_triggers(self, responses: Dict, emotion: str):
         """Extract potential triggers from user responses"""
         try:
@@ -217,10 +275,14 @@ class PatternTracker:
         else:
             return "night"
     
-    def get_pattern_summary(self, days: int = 7) -> Dict:
-        """Get a summary of patterns over the last N days"""
+    def get_pattern_summary(self, days: int = 7, now: Optional[datetime] = None) -> Dict:
+        """Get a summary of patterns over the last N days.
+
+        ``now`` lets the caller pass the student's local time, since check-in
+        timestamps are recorded in their local time.
+        """
         try:
-            cutoff_date = datetime.now() - timedelta(days=days)
+            cutoff_date = (now or datetime.now()) - timedelta(days=days)
             cutoff_str = cutoff_date.strftime('%Y-%m-%d')
             
             # Filter recent check-ins
@@ -376,7 +438,7 @@ class PatternTracker:
 
 # Test the pattern tracker
 if __name__ == "__main__":
-    tracker = PatternTracker()
+    tracker = PatternTracker(history_file="emotional_patterns.json")
     
     print("MoodLens Pattern Tracker")
     print("=" * 40)

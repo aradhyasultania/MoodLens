@@ -1,15 +1,11 @@
 #!/bin/bash
-# MoodLens Launcher Script
+# MoodLens launcher for local development
+set -e
+cd "$(dirname "$0")"
 
-echo "🧠 Starting MoodLens..."
-echo ""
+if [ -d moodlens-env ]; then
+    source moodlens-env/bin/activate
+fi
 
-# Activate virtual environment
-source moodlens-env/bin/activate
-
-# Set PYTHONPATH to project root
 export PYTHONPATH=.
-
-# Run the application
 python moodlens_simplified.py
-

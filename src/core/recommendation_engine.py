@@ -264,14 +264,14 @@ class RecommendationEngine:
                 'url': 'https://www.crisistextline.org'
             },
             'national_suicide_prevention': {
-                'name': 'National Suicide Prevention Lifeline',
-                'number': '988',
-                'description': 'Free, 24/7 suicide prevention support',
-                'url': 'https://suicidepreventionlifeline.org'
+                'name': '988 Suicide & Crisis Lifeline',
+                'number': 'Call or text 988',
+                'description': 'Free, 24/7 suicide and crisis support (US)',
+                'url': 'https://988lifeline.org'
             },
             'mental_health_america': {
                 'name': 'Mental Health America',
-                'number': '1-800-273-8255',
+                'number': None,
                 'description': 'Mental health resources and support',
                 'url': 'https://www.mhanational.org'
             },

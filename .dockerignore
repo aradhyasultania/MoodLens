@@ -1,0 +1,9 @@
+.git
+.github
+moodlens-env
+venv
+__pycache__
+*.pyc
+tests
+*.md
+emotional_patterns.json

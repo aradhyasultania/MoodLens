@@ -1,324 +1,295 @@
 """
-MoodLens Simplified Flask App
-Guided emotional wellness companion with unified emotion detection
+MoodLens Flask app.
+
+Guided emotional check-in: multiple-choice questions, directed journaling,
+and (coming next) face and voice signals computed in the browser.
+
+Check-in history is not stored on the server. Each check-in record is
+returned to the browser, which keeps it in localStorage and sends it back
+when the student opens their patterns page.
 """
 
-from flask import Flask, render_template, request, jsonify, session
+import logging
 import os
-import json
+import secrets
 from datetime import datetime
-import base64
-import io
-from PIL import Image
 
-# Import core modules
+from flask import Flask, jsonify, render_template, request
+from werkzeug.exceptions import HTTPException
+
 from src.core.emotion_detector import UnifiedEmotionDetector
+from src.core.pattern_tracker import MAX_CHECK_INS, PatternTracker
 from src.core.question_prompts import QuestionPrompts
 from src.core.recommendation_engine import RecommendationEngine
-from src.core.pattern_tracker import PatternTracker
+from src.core.safety import CRISIS_RESOURCES, detect_crisis_language
 
-# Import analysis modules for background processing
-try:
-    from src.analysis.advanced_face_analysis import AdvancedFaceEmotionAnalyzer
-    from src.analysis.voice_tone_analyzer import VoiceToneAnalyzer
-    FACE_ANALYZER_AVAILABLE = True
-    VOICE_ANALYZER_AVAILABLE = True
-except ImportError:
-    print("⚠️ Advanced analyzers not available, using simplified mode")
-    FACE_ANALYZER_AVAILABLE = False
-    VOICE_ANALYZER_AVAILABLE = False
+logging.basicConfig(
+    level=os.environ.get("LOG_LEVEL", "INFO"),
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+logger = logging.getLogger("moodlens")
+
+# Input limits
+MAX_REQUEST_BYTES = 1 * 1024 * 1024  # 1 MB
+MAX_JOURNAL_ENTRIES = 20
+MAX_JOURNAL_CHARS = 5000
+MAX_DAYS = 365
 
 app = Flask(__name__)
-app.secret_key = 'moodlens_simplified_secret_key_2024'
 
-# Initialize components
+_secret = os.environ.get("SECRET_KEY")
+if not _secret:
+    # Sessions aren't used for anything important yet, so a random key per
+    # process is safe; set SECRET_KEY in production so it stays stable.
+    _secret = secrets.token_hex(32)
+    logger.warning("SECRET_KEY not set; using a random key for this process")
+app.config.update(
+    SECRET_KEY=_secret,
+    MAX_CONTENT_LENGTH=MAX_REQUEST_BYTES,
+    JSON_SORT_KEYS=False,
+)
+
+# Core components are pure Python and cheap to create.
 emotion_detector = UnifiedEmotionDetector()
 question_prompts = QuestionPrompts()
 recommendation_engine = RecommendationEngine()
-pattern_tracker = PatternTracker()
 
-# Initialize analyzers if available
-face_analyzer = None
-voice_analyzer = None
 
-if FACE_ANALYZER_AVAILABLE:
+class BadRequest(ValueError):
+    """Raised for invalid client input; becomes a 400 response."""
+
+
+@app.errorhandler(BadRequest)
+def handle_bad_request(error):
+    return jsonify({"error": str(error)}), 400
+
+
+@app.errorhandler(HTTPException)
+def handle_http_error(error):
+    if request.path.startswith("/api/"):
+        return jsonify({"error": error.description}), error.code
+    return error
+
+
+@app.errorhandler(Exception)
+def handle_unexpected_error(error):
+    logger.exception("Unhandled error on %s", request.path)
+    return jsonify({"error": "Something went wrong. Please try again."}), 500
+
+
+def _json_body() -> dict:
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise BadRequest("Request body must be a JSON object")
+    return data
+
+
+def _clean_initial_responses(raw) -> dict:
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise BadRequest("initial_responses must be an object")
+    for question_id, response in raw.items():
+        if not question_prompts.validate_initial_response(question_id, response):
+            raise BadRequest(f"Invalid response for {question_id}")
+    return raw
+
+
+def _clean_journaling_responses(raw) -> dict:
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise BadRequest("journaling_responses must be an object")
+    if len(raw) > MAX_JOURNAL_ENTRIES:
+        raise BadRequest("Too many journaling responses")
+    cleaned = {}
+    for key, value in raw.items():
+        if not isinstance(value, str):
+            raise BadRequest("Journaling responses must be text")
+        cleaned[str(key)[:50]] = value[:MAX_JOURNAL_CHARS]
+    return cleaned
+
+
+def _parse_client_time(raw):
+    """Parse the browser's local time (ISO string without offset)."""
+    if not raw:
+        return None
     try:
-        face_analyzer = AdvancedFaceEmotionAnalyzer()
-        print("✅ Face analyzer loaded")
-    except Exception as e:
-        print(f"❌ Face analyzer failed to load: {e}")
-        face_analyzer = None
+        parsed = datetime.fromisoformat(str(raw)[:32])
+    except ValueError:
+        return None
+    return parsed.replace(tzinfo=None)
 
-if VOICE_ANALYZER_AVAILABLE:
-    try:
-        voice_analyzer = VoiceToneAnalyzer()
-        print("✅ Voice tone analyzer loaded")
-    except Exception as e:
-        print(f"❌ Voice tone analyzer failed to load: {e}")
-        voice_analyzer = None
 
-@app.route('/')
+@app.route("/")
 def index():
     """Main check-in page"""
-    return render_template('check_in.html')
+    return render_template("check_in.html")
 
-@app.route('/api/questions')
+
+@app.route("/api/questions")
 def get_questions():
     """Get initial categorization questions"""
-    questions = question_prompts.get_initial_questions()
     return jsonify({
-        'questions': questions,
-        'welcome_message': question_prompts.get_random_welcome(),
-        'total_questions': question_prompts.get_initial_question_count()
+        "questions": question_prompts.get_initial_questions(),
+        "welcome_message": question_prompts.get_random_welcome(),
+        "total_questions": question_prompts.get_initial_question_count(),
     })
 
-@app.route('/api/journaling-prompts', methods=['POST'])
+
+@app.route("/api/journaling-prompts", methods=["POST"])
 def get_journaling_prompts():
     """Get journaling prompts based on initial responses"""
-    try:
-        data = request.get_json()
-        initial_responses = data.get('responses', {})
-        
-        # Determine emotion category
-        emotion_category = question_prompts.determine_emotion_category(initial_responses)
-        
-        # Get journaling prompts for that category
-        journaling_prompts = question_prompts.get_journaling_prompts(emotion_category)
-        
-        return jsonify({
-            'emotion_category': emotion_category,
-            'journaling_prompts': journaling_prompts,
-            'total_prompts': len(journaling_prompts)
-        })
-        
-    except Exception as e:
-        print(f"Error getting journaling prompts: {e}")
-        return jsonify({'error': 'Failed to get journaling prompts'}), 500
+    data = _json_body()
+    initial_responses = _clean_initial_responses(data.get("responses"))
+    emotion_category = question_prompts.determine_emotion_category(initial_responses)
+    prompts = question_prompts.get_journaling_prompts(emotion_category)
+    return jsonify({
+        "emotion_category": emotion_category,
+        "journaling_prompts": prompts,
+        "total_prompts": len(prompts),
+    })
 
-@app.route('/api/voice-prompts')
+
+@app.route("/api/voice-prompts")
 def get_voice_prompts():
     """Get voice analysis prompts"""
     prompts = question_prompts.get_voice_prompts()
+    return jsonify({"voice_prompts": prompts, "total_prompts": len(prompts)})
+
+
+@app.route("/api/analyze", methods=["POST"])
+def analyze_emotion():
+    """Analyze emotion from initial responses and journaling.
+
+    Face and voice are not uploaded: they will be analyzed in the browser.
+    """
+    data = _json_body()
+    initial_responses = _clean_initial_responses(data.get("initial_responses"))
+    journaling_responses = _clean_journaling_responses(data.get("journaling_responses"))
+
+    crisis = detect_crisis_language(journaling_responses.values())
+
+    emotion_result = emotion_detector.detect_emotion(
+        initial_responses, journaling_responses, None, None
+    )
+
+    immediate_actions = [
+        recommendation_engine.format_action_for_ui(a)
+        for a in emotion_result["immediate_actions"]
+    ]
+    short_term_actions = [
+        recommendation_engine.format_action_for_ui(a)
+        for a in emotion_result["short_term_actions"]
+    ]
+
+    # Only the multiple-choice answers go into the stored record, never the
+    # journal text, so history stays small and less sensitive.
+    check_in = PatternTracker.build_check_in(
+        emotion_result,
+        dict(initial_responses),
+        timestamp=_parse_client_time(data.get("client_time")),
+    )
+
+    confidence = emotion_result["confidence"]
     return jsonify({
-        'voice_prompts': prompts,
-        'total_prompts': len(prompts)
+        "emotion": emotion_result["emotion"],
+        "emotion_name": emotion_result["emotion_name"],
+        "emotion_emoji": emotion_result["emotion_emoji"],
+        "confidence": confidence,
+        "description": emotion_result["description"],
+        "indicators": emotion_result["indicators"],
+        "immediate_actions": immediate_actions,
+        "short_term_actions": short_term_actions,
+        "crisis_detected": crisis,
+        "crisis_resources": CRISIS_RESOURCES if crisis else [],
+        "check_in": check_in,
+        "analysis_details": {
+            "initial_questions_used": len(initial_responses),
+            "journaling_responses_used": len(journaling_responses),
+            "face_analyzed": False,
+            "voice_analyzed": False,
+            "confidence_level": "high" if confidence > 0.7 else "medium" if confidence > 0.5 else "low",
+        },
     })
 
-@app.route('/api/analyze', methods=['POST'])
-def analyze_emotion():
-    """Analyze emotion from initial responses, journaling, and optional face/voice data"""
-    try:
-        data = request.get_json()
-        initial_responses = data.get('initial_responses', {})
-        journaling_responses = data.get('journaling_responses', {})
-        face_image_data = data.get('face_image', None)
-        voice_audio_data = data.get('voice_audio', None)
-        
-        # Validate initial responses
-        for question_id, response in initial_responses.items():
-            if not question_prompts.validate_initial_response(question_id, response):
-                return jsonify({'error': f'Invalid response for {question_id}'}), 400
-        
-        # Process face data if provided
-        face_data = None
-        if face_image_data and face_analyzer:
-            try:
-                # Decode base64 image
-                image_data = base64.b64decode(face_image_data.split(',')[1])
-                image = Image.open(io.BytesIO(image_data))
-                
-                # Save temporary image
-                temp_path = 'temp_face.jpg'
-                image.save(temp_path)
-                
-                # Analyze face
-                face_result = face_analyzer.analyze_complete_face(temp_path)
-                face_data = face_result
-                
-                # Clean up
-                if os.path.exists(temp_path):
-                    os.remove(temp_path)
-                    
-            except Exception as e:
-                print(f"Face analysis error: {e}")
-                face_data = None
-        
-        # Process voice data if provided
-        voice_data = None
-        if voice_audio_data and voice_analyzer:
-            try:
-                # Decode base64 audio
-                audio_data = base64.b64decode(voice_audio_data.split(',')[1])
-                
-                # Save temporary audio
-                temp_path = 'temp_voice.wav'
-                with open(temp_path, 'wb') as f:
-                    f.write(audio_data)
-                
-                # Analyze voice tone characteristics
-                voice_result = voice_analyzer.analyze_complete_voice(temp_path)
-                voice_data = voice_result
-                
-                # Clean up
-                if os.path.exists(temp_path):
-                    os.remove(temp_path)
-                    
-            except Exception as e:
-                print(f"Voice tone analysis error: {e}")
-                voice_data = None
-        
-        # Detect emotion using unified detector
-        emotion_result = emotion_detector.detect_emotion(
-            initial_responses,
-            journaling_responses,
-            face_data, 
-            voice_data
-        )
-        
-        # Add pattern tracking
-        pattern_tracker.add_check_in(emotion_result, {**initial_responses, **journaling_responses})
-        
-        # Format actions for UI
-        immediate_actions = []
-        for action in emotion_result['immediate_actions']:
-            formatted_action = recommendation_engine.format_action_for_ui(action)
-            immediate_actions.append(formatted_action)
-        
-        short_term_actions = []
-        for action in emotion_result['short_term_actions']:
-            formatted_action = recommendation_engine.format_action_for_ui(action)
-            short_term_actions.append(formatted_action)
-        
-        # Prepare response
-        response = {
-            'emotion': emotion_result['emotion'],
-            'emotion_name': emotion_result['emotion_name'],
-            'emotion_emoji': emotion_result['emotion_emoji'],
-            'confidence': emotion_result['confidence'],
-            'description': emotion_result['description'],
-            'indicators': emotion_result['indicators'],
-            'immediate_actions': immediate_actions,
-            'short_term_actions': short_term_actions,
-            'analysis_details': {
-                'initial_questions_used': len(initial_responses),
-                'journaling_responses_used': len(journaling_responses),
-                'face_analyzed': face_data is not None,
-                'voice_analyzed': voice_data is not None,
-                'confidence_level': 'high' if emotion_result['confidence'] > 0.7 else 'medium' if emotion_result['confidence'] > 0.5 else 'low'
-            }
-        }
-        
-        return jsonify(response)
-        
-    except Exception as e:
-        print(f"Analysis error: {e}")
-        return jsonify({'error': 'Analysis failed'}), 500
 
-@app.route('/api/action/<action_name>')
+@app.route("/api/action/<action_name>")
 def get_action_details(action_name):
     """Get detailed information about a specific action"""
-    try:
-        action_details = recommendation_engine.get_action_details(action_name)
-        action_type_info = recommendation_engine.get_action_type_info(action_details['type'])
-        
-        return jsonify({
-            'name': action_name,
-            'type': action_details['type'],
-            'type_name': action_type_info['name'],
-            'type_icon': action_type_info['icon'],
-            'duration': action_details['duration'],
-            'instructions': action_details['instructions'],
-            'audio_guide': action_details['audio_guide'],
-            'difficulty': action_details['difficulty'],
-            'description': action_type_info['description']
-        })
-        
-    except Exception as e:
-        print(f"Error getting action details: {e}")
-        return jsonify({'error': 'Action not found'}), 404
-
-@app.route('/api/audio-script/<script_type>')
-def get_audio_script(script_type):
-    """Get audio script for guided exercises"""
-    try:
-        if script_type == 'breathing':
-            script = recommendation_engine.get_breathing_audio_script()
-        elif script_type == 'grounding':
-            script = recommendation_engine.get_grounding_audio_script()
-        elif script_type == 'body_scan':
-            script = recommendation_engine.get_body_scan_audio_script()
-        else:
-            return jsonify({'error': 'Script type not found'}), 404
-        
-        return jsonify({
-            'script': script,
-            'type': script_type
-        })
-        
-    except Exception as e:
-        print(f"Error getting audio script: {e}")
-        return jsonify({'error': 'Script not found'}), 404
-
-@app.route('/api/patterns')
-def get_patterns():
-    """Get emotional pattern summary"""
-    try:
-        days = request.args.get('days', 7, type=int)
-        summary = pattern_tracker.get_pattern_summary(days)
-        return jsonify(summary)
-        
-    except Exception as e:
-        print(f"Error getting patterns: {e}")
-        return jsonify({'error': 'Patterns not available'}), 500
-
-@app.route('/api/emergency')
-def get_emergency_resources():
-    """Get emergency resources"""
-    try:
-        resources = recommendation_engine.get_emergency_resources()
-        return jsonify(resources)
-        
-    except Exception as e:
-        print(f"Error getting emergency resources: {e}")
-        return jsonify({'error': 'Resources not available'}), 500
-
-@app.route('/history')
-def history():
-    """Pattern history page"""
-    return render_template('history.html')
-
-@app.route('/results')
-def results():
-    """Results page"""
-    return render_template('results.html')
-
-@app.route('/health')
-def health():
-    """Health check endpoint"""
+    details = recommendation_engine.get_action_details(action_name)
+    type_info = recommendation_engine.get_action_type_info(details["type"])
     return jsonify({
-        'status': 'healthy',
-        'system': 'MoodLens Simplified',
-        'components': {
-            'emotion_detector': True,
-            'question_prompts': True,
-            'recommendation_engine': True,
-            'pattern_tracker': True,
-            'face_analyzer': face_analyzer is not None,
-            'voice_analyzer': voice_analyzer is not None
-        }
+        "name": action_name,
+        "type": details["type"],
+        "type_name": type_info["name"],
+        "type_icon": type_info["icon"],
+        "duration": details["duration"],
+        "instructions": details["instructions"],
+        "audio_guide": details["audio_guide"],
+        "difficulty": details["difficulty"],
+        "description": type_info["description"],
     })
 
-if __name__ == '__main__':
-    print("🧠 Starting MoodLens Simplified...")
-    print("=" * 50)
-    print("✨ Guided Emotional Wellness Companion")
-    print("📱 Web interface: http://localhost:5001")
-    print("🔍 Health check: http://localhost:5001/health")
-    print("=" * 50)
-    
-    # Create templates directory if it doesn't exist
-    if not os.path.exists('templates'):
-        os.makedirs('templates')
-    
-    app.run(host='0.0.0.0', port=5001, debug=True)
 
+@app.route("/api/audio-script/<script_type>")
+def get_audio_script(script_type):
+    """Get audio script for guided exercises"""
+    scripts = {
+        "breathing": recommendation_engine.get_breathing_audio_script,
+        "grounding": recommendation_engine.get_grounding_audio_script,
+        "body_scan": recommendation_engine.get_body_scan_audio_script,
+    }
+    if script_type not in scripts:
+        return jsonify({"error": "Script type not found"}), 404
+    return jsonify({"script": scripts[script_type](), "type": script_type})
+
+
+@app.route("/api/patterns", methods=["POST"])
+def get_patterns():
+    """Summarize the check-ins the browser sends (stored on the student's device)."""
+    data = _json_body()
+    check_ins = data.get("check_ins", [])
+    if not isinstance(check_ins, list):
+        raise BadRequest("check_ins must be a list")
+    if len(check_ins) > MAX_CHECK_INS:
+        check_ins = check_ins[-MAX_CHECK_INS:]
+    days = data.get("days", 7)
+    if not isinstance(days, int) or not 1 <= days <= MAX_DAYS:
+        raise BadRequest(f"days must be a whole number from 1 to {MAX_DAYS}")
+
+    tracker = PatternTracker.from_check_ins(check_ins)
+    summary = tracker.get_pattern_summary(days, now=_parse_client_time(data.get("client_time")))
+    return jsonify(summary)
+
+
+@app.route("/api/emergency")
+def get_emergency_resources():
+    """Get emergency resources"""
+    return jsonify(CRISIS_RESOURCES)
+
+
+@app.route("/history")
+def history():
+    """Pattern history page"""
+    return render_template("history.html")
+
+
+@app.route("/results")
+def results():
+    """Results page"""
+    return render_template("results.html")
+
+
+@app.route("/health")
+def health():
+    """Health check endpoint"""
+    return jsonify({"status": "healthy", "system": "MoodLens"})
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5001))
+    debug = os.environ.get("FLASK_DEBUG") == "1"
+    host = "0.0.0.0" if os.environ.get("HOST") == "0.0.0.0" else "127.0.0.1"
+    print(f"MoodLens running at http://localhost:{port}")
+    app.run(host=host, port=port, debug=debug)
