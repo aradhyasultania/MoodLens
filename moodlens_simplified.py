@@ -18,6 +18,7 @@ from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
 from src.core.emotion_detector import UnifiedEmotionDetector
+from src.core.emotion_words import EMOTION_WORDS, MOOD_LABELS
 from src.core.face_signals import (
     InvalidFaceSignals,
     build_reflection,
@@ -218,6 +219,8 @@ def analyze_emotion():
         emotion_result,
         dict(initial_responses),
         timestamp=_parse_client_time(data.get("client_time")),
+        face_mood=face_data["actionable_category"] if face_data else None,
+        voice_mood=voice_data["actionable_category"] if voice_data else None,
     )
 
     confidence = emotion_result["confidence"]
@@ -242,6 +245,17 @@ def analyze_emotion():
             "voice_analyzed": voice_input is not None,
             "confidence_level": "high" if confidence > 0.7 else "medium" if confidence > 0.5 else "low",
         },
+    })
+
+
+@app.route("/api/emotion-words")
+def get_emotion_words():
+    """The emotion-word ladder: precise words for each broad mood."""
+    return jsonify({
+        "moods": [
+            {"mood": mood, "label": MOOD_LABELS[mood], "words": words}
+            for mood, words in EMOTION_WORDS.items()
+        ]
     })
 
 

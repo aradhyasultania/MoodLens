@@ -8,6 +8,199 @@ import os
 from typing import Dict, List, Optional
 from datetime import datetime
 
+
+# Step-by-step guides for the remaining actions the detector recommends.
+# (type, duration, steps)
+EXTRA_ACTION_GUIDES = {
+    'Ask for help': ('social', '15 min', [
+        "Pick one specific thing you're stuck on",
+        "Think of one person who could help (friend, TA, advisor, family)",
+        "Send a short message: what you need and by when",
+        "Remember: asking for help is a skill, not a weakness",
+    ]),
+    'Call someone you love': ('social', '20 min', [
+        "Pick someone who usually leaves you feeling better",
+        "Text first if calling out of the blue feels awkward",
+        "You don't have to talk about your feelings, just connect",
+        "Notice how you feel after hanging up",
+    ]),
+    'Check In With Body': ('mindfulness', '2 min', [
+        "Sit still and close your eyes if that feels okay",
+        "Notice your shoulders, jaw and stomach",
+        "Ask: is anything tense, heavy or tired?",
+        "Breathe toward any tight spot and let it soften a little",
+    ]),
+    'Connect With Someone': ('social', '3 min', [
+        "Send a quick message to a friend, even just 'thinking of you'",
+        "Or say hi to someone nearby",
+        "Small moments of connection still count",
+    ]),
+    'Dance or Move': ('movement', '3 min', [
+        "Put on one song you love",
+        "Move however your body wants, nobody's watching",
+        "Let the energy out for the whole song",
+    ]),
+    'Do Something Small': ('action', '5 min', [
+        "Pick the smallest useful task you can see (make your bed, reply to one email)",
+        "Do just that one thing",
+        "Notice the small win before deciding what's next",
+    ]),
+    'Do something creative': ('expression', '45 min', [
+        "Choose any medium: drawing, music, writing, cooking, photos",
+        "Aim to make something, not something good",
+        "Let your current feeling shape what you make",
+    ]),
+    'Do something fun': ('enjoyment', '30 min', [
+        "Pick something you enjoy purely for fun",
+        "Put your phone on do-not-disturb if you can",
+        "Let yourself enjoy it without guilt",
+    ]),
+    'Do something meaningful': ('purpose', '45 min', [
+        "Think of something that matters to you beyond grades or tasks",
+        "Spend some time on it: a project, a person, a cause",
+        "Notice how it feels to act on what you care about",
+    ]),
+    'Do something productive': ('action', '45 min', [
+        "Use the good energy on a task you've been putting off",
+        "Set a timer for 25 minutes and focus on it",
+        "Take a 5-minute break, then decide whether to continue",
+    ]),
+    'Drink Water': ('self-care', '1 min', [
+        "Get a full glass of water",
+        "Drink it slowly",
+        "Low energy and low mood are sometimes partly thirst",
+    ]),
+    'Gentle Stretching': ('movement', '2 min', [
+        "Stand up and reach your arms overhead",
+        "Slowly roll your neck and shoulders",
+        "Bend forward gently and let your arms hang",
+        "Breathe slowly through each stretch",
+    ]),
+    'Go for a run or workout': ('movement', '30 min', [
+        "Pick something that gets your heart rate up",
+        "Warm up for 5 minutes",
+        "Put the frustration into the movement",
+        "Cool down and notice how your body feels",
+    ]),
+    'Go to bed early': ('rest', '8 hours', [
+        "Set a time to stop screens about 30 minutes before bed",
+        "Dim the lights and do something calm",
+        "Let tomorrow's tasks wait until tomorrow",
+    ]),
+    'Gratitude Practice': ('mindfulness', '3 min', [
+        "Think of three things that went okay today, however small",
+        "For each one, notice why it mattered",
+        "Write them down if you want to remember them",
+    ]),
+    'Have a meaningful conversation': ('social', '30 min', [
+        "Reach out to someone you trust",
+        "Share something real about how you've been",
+        "Ask them how they really are too",
+    ]),
+    'Help someone else': ('service', '20 min', [
+        "Look for a small way to help: a friend, roommate or classmate",
+        "Offer it without expecting anything back",
+        "Notice how helping shifts your own mood",
+    ]),
+    'Make a simple to-do list': ('organization', '10 min', [
+        "Write down everything on your mind",
+        "Circle the 3 most important items",
+        "Pick the very first small step for one of them",
+        "Let the rest wait on the list",
+    ]),
+    'Plan more good things': ('planning', '15 min', [
+        "Notice what made today good",
+        "Schedule one more of it this week",
+        "Put it in your calendar so it happens",
+    ]),
+    'Plan something you enjoy': ('planning', '20 min', [
+        "Pick something small to look forward to this week",
+        "Choose a time and put it in your calendar",
+        "Invite someone if that would make it better",
+    ]),
+    'Reduce commitments': ('boundaries', '10 min', [
+        "List what you've committed to this week",
+        "Mark anything that can be dropped, delayed or shared",
+        "Send one message to free up some time",
+    ]),
+    'Reflect on your needs': ('journaling', '20 min', [
+        "Write: what do I need more of right now?",
+        "Write: what do I need less of?",
+        "Pick one small way to meet one need today",
+    ]),
+    'Rest Your Eyes': ('rest', '3 min', [
+        "Look away from screens",
+        "Close your eyes or look at something far away",
+        "Breathe slowly for a few minutes",
+    ]),
+    'Savor This Moment': ('mindfulness', '2 min', [
+        "Pause and notice what feels good right now",
+        "Name it to yourself",
+        "Stay with the feeling for a few breaths",
+    ]),
+    'Say no to one thing': ('boundaries', '5 min', [
+        "Pick one request or plan that's draining you",
+        "Decline it kindly and briefly",
+        "You don't owe a long explanation",
+    ]),
+    'Share Your Joy': ('social', '2 min', [
+        "Tell someone what's making you happy",
+        "Send a message, call or tell someone nearby",
+        "Sharing good moments tends to make them last longer",
+    ]),
+    'Take 5 Deep Breaths': ('breathing', '2 min', [
+        "Sit or stand comfortably",
+        "Breathe in through your nose for 4 counts",
+        "Breathe out slowly through your mouth for 6 counts",
+        "Repeat 5 times",
+    ]),
+    'Take a 10-minute walk': ('movement', '10 min', [
+        "Step outside if you can",
+        "Walk at an easy pace, no destination needed",
+        "Notice what you see and hear around you",
+    ]),
+    'Take a nap': ('rest', '20 min', [
+        "Set an alarm for 20 minutes so you don't wake up groggy",
+        "Lie down somewhere quiet and dark",
+        "It's okay if you only rest and don't fall asleep",
+    ]),
+    'Take a warm shower': ('self-care', '15 min', [
+        "Make the water comfortably warm",
+        "Focus on how the water feels",
+        "Let the warmth loosen your shoulders",
+    ]),
+    'Talk to someone about it': ('social', '20 min', [
+        "Choose someone you trust: a friend, family member or campus counselor",
+        "Say what's been going on in a sentence or two",
+        "You don't need a solution, just to be heard",
+    ]),
+    'Text a supportive friend': ('social', '5 min', [
+        "Pick a friend who's easy to talk to",
+        "Send something simple: 'having a rough day, can we chat?'",
+        "Reaching out is a strong move, not a needy one",
+    ]),
+    'Try something new': ('exploration', '30 min', [
+        "Pick something small you've never done: a new place, recipe or song",
+        "Go in curious, not aiming to be good at it",
+        "Notice what surprised you",
+    ]),
+    "Write Down What's Good": ('journaling', '3 min', [
+        "Write what's going well right now",
+        "Include who or what helped make it happen",
+        "Keep it somewhere you can reread on a harder day",
+    ]),
+    'Write Frustrations Down': ('journaling', '3 min', [
+        "Write everything that's frustrating you, unfiltered",
+        "Don't edit or judge it",
+        "Circle anything you can actually change",
+    ]),
+    'Write down your worries': ('journaling', '15 min', [
+        "Write each worry as its own line",
+        "Next to each, note: can I do anything about this today?",
+        "Pick one small step for one worry, and let the rest sit on the page",
+    ]),
+}
+
 class RecommendationEngine:
     def __init__(self):
         print("💡 Initializing Recommendation Engine...")
@@ -255,6 +448,15 @@ class RecommendationEngine:
             }
         }
         
+        for name, (action_type, duration, steps) in EXTRA_ACTION_GUIDES.items():
+            self.action_implementations.setdefault(name, {
+                'type': action_type,
+                'duration': duration,
+                'instructions': steps,
+                'audio_guide': False,
+                'difficulty': 'easy',
+            })
+
         # Emergency resources
         self.emergency_resources = {
             'crisis_text_line': {

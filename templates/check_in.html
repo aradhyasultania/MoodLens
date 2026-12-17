@@ -505,6 +505,27 @@
             </div>
         </div>
 
+        <!-- Action guide modal -->
+        <div id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle"
+             style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); align-items: center; justify-content: center; z-index: 1000; padding: 20px;"
+             onclick="if (event.target === this) closeActionModal()">
+            <div style="background: white; border-radius: 16px; padding: 25px; max-width: 480px; width: 100%; max-height: 90vh; overflow-y: auto;">
+                <h3 id="actionModalTitle" style="margin-bottom: 5px; color: var(--text-primary);"></h3>
+                <p id="actionModalMeta" style="color: var(--text-secondary); margin-bottom: 15px;"></p>
+                <ol id="actionModalSteps" style="padding-left: 20px; color: var(--text-primary);"></ol>
+                <p style="margin-top: 20px; font-weight: 500; color: var(--text-primary);">Tried it? Did it help?</p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                    <button class="btn" onclick="rateAction(1)">👍 Yes</button>
+                    <button class="btn" onclick="rateAction(0.5)">🤏 A little</button>
+                    <button class="btn" onclick="rateAction(0)">👎 Not really</button>
+                </div>
+                <div id="actionFeedbackStatus" aria-live="polite" style="margin-top: 10px; color: var(--text-secondary);"></div>
+                <div style="text-align: right; margin-top: 15px;">
+                    <button class="btn primary" onclick="closeActionModal()">Close</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Analysis Step -->
         <div class="step analysis-step" id="analysisStep">
             <div class="analysis-spinner"></div>
@@ -1180,29 +1201,31 @@
                     <div style="text-align: center; margin-bottom: 30px;">
                         <div style="font-size: 4rem; margin-bottom: 20px;">${result.emotion_emoji}</div>
                         <h2 style="font-size: 2rem; color: var(--text-primary); margin-bottom: 10px;">
-                            Right Now, You're Feeling: ${result.emotion_name.toUpperCase()}
+                            It sounds like you might be feeling: ${result.emotion_name.toUpperCase()}
                         </h2>
                         <p style="color: var(--text-secondary); font-size: 1.1rem;">
                             ${result.description}
                         </p>
                         <div style="margin-top: 20px;">
                             <div style="background: var(--background); padding: 15px; border-radius: 12px; margin-bottom: 15px;">
-                                <strong>Confidence:</strong> ${Math.round(result.confidence * 100)}%
+                                ${escapeHTML(clarityText(result.analysis_details && result.analysis_details.confidence_level))}
                             </div>
+                            ${result.indicators.length ? `
                             <div style="background: var(--background); padding: 15px; border-radius: 12px;">
-                                <strong>Indicators:</strong> ${result.indicators.join(', ')}
-                            </div>
+                                <strong>What pointed this way:</strong> ${escapeHTML(result.indicators.join(', '))}
+                            </div>` : ''}
                         </div>
                     </div>
                     
                     ${faceReflectionHTML(result.face_reflection)}
                     ${voiceReflectionHTML(result.voice_reflection)}
+                    <div id="wordLadder"></div>
                     
                     <div style="margin-bottom: 30px;">
                         <h3 style="color: var(--text-primary); margin-bottom: 15px;">⚡ DO THIS RIGHT NOW (2 min):</h3>
                         <div style="display: grid; gap: 10px;">
                             ${result.immediate_actions.map(action => `
-                                <button class="btn" onclick="showActionDetails('${action.name}')" style="text-align: left; justify-content: flex-start;">
+                                <button class="btn" onclick="showActionDetails('${escapeHTML(action.name)}')" style="text-align: left; justify-content: flex-start;">
                                     ${action.type_icon} ${action.name} (${action.duration})
                                 </button>
                             `).join('')}
@@ -1213,7 +1236,7 @@
                         <h3 style="color: var(--text-primary); margin-bottom: 15px;">📝 NEXT 30 MINUTES:</h3>
                         <div style="display: grid; gap: 10px;">
                             ${result.short_term_actions.map(action => `
-                                <button class="btn" onclick="showActionDetails('${action.name}')" style="text-align: left; justify-content: flex-start;">
+                                <button class="btn" onclick="showActionDetails('${escapeHTML(action.name)}')" style="text-align: left; justify-content: flex-start;">
                                     ${action.type_icon} ${action.name} (${action.duration})
                                 </button>
                             `).join('')}
@@ -1228,11 +1251,122 @@
             `;
             
             document.getElementById('resultsStep').innerHTML = resultsHTML;
+            lastResult = result;
+            renderWordLadder(result);
         }
 
+        // ---- Emotional-intelligence layer: name the feeling precisely ----
+        let lastResult = null;
+        let emotionWords = null;
+
+        function clarityText(level) {
+            return {
+                high: 'Your answers pointed clearly this way.',
+                medium: 'Your answers mostly pointed this way.',
+                low: 'Your answers were mixed, so treat this as a first guess.'
+            }[level] || 'Treat this as a first guess.';
+        }
+
+        // Update the stored record for this check-in (kept only in this browser).
+        function updateStoredCheckIn(change) {
+            if (!lastResult || !lastResult.check_in) return;
+            try {
+                const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+                const record = stored.find(r => r.timestamp === lastResult.check_in.timestamp);
+                if (!record) return;
+                change(record);
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(stored));
+            } catch (error) {
+                console.error('Could not update check-in:', error);
+            }
+        }
+
+        function wordChipHTML(item) {
+            return `<button class="btn word-chip" data-word="${escapeHTML(item.word)}" title="${escapeHTML(item.hint)}"
+                        onclick="chooseWord(this.dataset.word)" style="margin: 4px;">${escapeHTML(item.word)}</button>`;
+        }
+
+        async function renderWordLadder(result) {
+            const container = document.getElementById('wordLadder');
+            if (!container) return;
+            try {
+                if (!emotionWords) {
+                    const response = await fetch('/api/emotion-words');
+                    emotionWords = (await response.json()).moods;
+                }
+            } catch (error) {
+                console.error('Could not load emotion words:', error);
+                return;
+            }
+            const main = emotionWords.find(m => m.mood === result.emotion);
+            const others = emotionWords.filter(m => m.mood !== result.emotion);
+            container.innerHTML = `
+                <div style="background: var(--background); border-radius: 12px; padding: 20px; margin-bottom: 30px; text-align: left;">
+                    <h3 style="margin-bottom: 10px; color: var(--text-primary);">🏷️ Which word fits best?</h3>
+                    <p style="margin-bottom: 12px; color: var(--text-secondary);">
+                        "${escapeHTML(main.label)}" is a broad label. Picking a more precise word helps you understand what's going on.
+                        Tap the word that fits to save it and see what it means.
+                    </p>
+                    <div>${main.words.map(wordChipHTML).join('')}</div>
+                    <details style="margin-top: 12px;">
+                        <summary style="cursor: pointer; color: var(--text-primary);">None of these. Show other feelings</summary>
+                        ${others.map(m => `
+                            <div style="margin-top: 10px;"><strong>${escapeHTML(m.label)}</strong><br>${m.words.map(wordChipHTML).join('')}</div>
+                        `).join('')}
+                    </details>
+                    <div id="wordChoiceStatus" aria-live="polite" style="margin-top: 12px; color: var(--text-primary);"></div>
+                </div>`;
+        }
+
+        function chooseWord(word) {
+            const all = emotionWords.flatMap(m => m.words.map(w => ({ ...w, mood: m.mood })));
+            const item = all.find(w => w.word === word);
+            if (!item) return;
+            updateStoredCheckIn(record => { record.chosen_word = word; });
+            document.querySelectorAll('.word-chip').forEach(chip => {
+                chip.classList.toggle('primary', chip.dataset.word === word);
+            });
+            let note = `You named it: <strong>${escapeHTML(word)}</strong> (${escapeHTML(item.hint)}).`;
+            if (item.mood !== lastResult.emotion) {
+                note += ' That\'s different from MoodLens\'s first guess, and that\'s useful: you know yourself best.';
+            }
+            note += ' Naming feelings precisely gets easier with practice.';
+            document.getElementById('wordChoiceStatus').innerHTML = note;
+        }
+
+        // ---- Action guides with "did this help?" ----
         function showActionDetails(actionName) {
-            // This would open a modal or new page with detailed action instructions
-            alert(`Action details for: ${actionName}\n\nThis would show detailed instructions, audio guides, and step-by-step guidance.`);
+            const actions = [...(lastResult.immediate_actions || []), ...(lastResult.short_term_actions || [])];
+            const action = actions.find(a => a.name === actionName);
+            if (!action) return;
+            const modal = document.getElementById('actionModal');
+            modal.dataset.action = action.name;
+            document.getElementById('actionModalTitle').textContent = `${action.type_icon} ${action.name}`;
+            document.getElementById('actionModalMeta').textContent = `${action.duration} · ${action.type_name}`;
+            const list = document.getElementById('actionModalSteps');
+            list.innerHTML = '';
+            (action.instructions || []).forEach(step => {
+                const li = document.createElement('li');
+                li.textContent = step;
+                li.style.marginBottom = '8px';
+                list.appendChild(li);
+            });
+            document.getElementById('actionFeedbackStatus').textContent = '';
+            modal.style.display = 'flex';
+        }
+
+        function closeActionModal() {
+            document.getElementById('actionModal').style.display = 'none';
+        }
+
+        function rateAction(score) {
+            const name = document.getElementById('actionModal').dataset.action;
+            updateStoredCheckIn(record => {
+                record.actions_feedback = record.actions_feedback || {};
+                record.actions_feedback[name] = score;
+            });
+            document.getElementById('actionFeedbackStatus').textContent =
+                'Thanks! Your Patterns page will show which actions help you most.';
         }
 
         function startNewCheckIn() {
