@@ -1,546 +1,185 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MoodLens - Guided Emotional Check-in</title>
+{% include "_head.html" %}
+    <title>MoodLens · Check in</title>
     <style>
-        :root {
-            --primary: #A8DADC;
-            --secondary: #B7C9A9;
-            --accent: #F4B9B2;
-            --background: #FAFAFA;
-            --text-primary: #2F2F2F;
-            --text-secondary: #707070;
-            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            --shadow-hover: 0 8px 15px rgba(0, 0, 0, 0.15);
-        }
+        .step { display: none; }
+        .step.active { display: block; }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        .welcome-points { list-style: none; margin: 0 0 28px; border-top: 1px solid var(--line); }
+        .welcome-points li { padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; }
+        .welcome-points span { color: var(--muted); white-space: nowrap; }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--background);
-            color: var(--text-primary);
-            line-height: 1.6;
-            min-height: 100vh;
+        .voice-line {
+            font-family: var(--serif);
+            font-size: 1.35rem;
+            line-height: 1.35;
+            padding: 18px 20px;
+            background: var(--surface);
+            border: 1.5px solid var(--line);
+            border-radius: var(--radius);
+            margin-bottom: 8px;
         }
+        .voice-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+        .btn.recording { border-color: var(--help); color: var(--help); }
+        .status { min-height: 1.5em; margin-top: 12px; color: var(--muted); }
 
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 40px;
-            padding: 20px 0;
-        }
-
-        .header h1 {
-            font-size: 2.5rem;
-            color: var(--text-primary);
-            margin-bottom: 10px;
-            font-weight: 300;
-        }
-
-        .header p {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            font-weight: 400;
-        }
-
-        .step {
-            display: none;
-            animation: fadeIn 0.5s ease-in;
-        }
-
-        .step.active {
-            display: block;
-        }
-
-        .step.welcome {
-            text-align: center;
-            padding: 60px 20px;
-        }
-
-        .step.welcome h2 {
-            font-size: 2rem;
-            color: var(--text-primary);
-            margin-bottom: 20px;
-            font-weight: 300;
-        }
-
-        .step.welcome p {
-            font-size: 1.2rem;
-            color: var(--text-secondary);
-            margin-bottom: 40px;
-        }
-
-        .question-card {
-            background: white;
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: var(--shadow);
-            margin-bottom: 20px;
-            animation: slideIn 0.5s ease-out;
-        }
-
-        .question-title {
-            font-size: 1.3rem;
-            color: var(--text-primary);
-            margin-bottom: 25px;
-            font-weight: 500;
-            text-align: center;
-        }
-
-        .options-grid {
-            display: grid;
-            gap: 15px;
-            margin-bottom: 30px;
-        }
-
-        .option {
-            background: var(--background);
-            border: 2px solid transparent;
-            border-radius: 12px;
-            padding: 20px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-align: center;
-            font-size: 1.1rem;
-            font-weight: 500;
-        }
-
-        .option:hover {
-            border-color: var(--primary);
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-hover);
-        }
-
-        .option.selected {
-            background: var(--primary);
-            border-color: var(--primary);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-hover);
-        }
-
-        .option-text {
-            font-size: 1.2rem;
-            margin-top: 8px;
-        }
-
-        .journaling-card {
-            background: white;
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: var(--shadow);
-            margin-bottom: 20px;
-            animation: slideIn 0.5s ease-out;
-        }
-
-        .journaling-question {
-            font-size: 1.2rem;
-            color: var(--text-primary);
-            margin-bottom: 20px;
-            font-weight: 500;
-        }
-
-        .journaling-textarea {
-            width: 100%;
-            min-height: 120px;
-            padding: 15px;
-            border: 2px solid var(--background);
-            border-radius: 12px;
-            font-size: 1rem;
-            font-family: inherit;
-            resize: vertical;
-            transition: border-color 0.3s ease;
-        }
-
-        .journaling-textarea:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-
-        .journaling-textarea::placeholder {
-            color: var(--text-secondary);
-        }
-
-        .voice-card {
-            background: white;
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: var(--shadow);
-            margin-bottom: 20px;
-            animation: slideIn 0.5s ease-out;
-        }
-
-        .voice-prompt {
-            background: var(--background);
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .voice-prompt-text {
-            font-size: 1.3rem;
-            font-weight: 500;
-            color: var(--text-primary);
-            margin-bottom: 10px;
-        }
-
-        .voice-prompt-instruction {
-            color: var(--text-secondary);
-            font-size: 1rem;
-        }
-
-        .voice-controls {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .navigation {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 30px;
-        }
-
-        .btn {
-            background: var(--secondary);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            padding: 15px 30px;
-            font-size: 1rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            min-width: 120px;
-        }
-
-        .btn:hover {
-            background: #9BB89A;
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-hover);
-        }
-
-        .btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-        .btn.primary {
-            background: var(--accent);
-        }
-
-        .btn.primary:hover {
-            background: #E8A39B;
-        }
-
-        .btn.recording {
-            background: #ff6b6b;
-            animation: pulse 1s infinite;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 6px;
-            background: #E0E0E0;
-            border-radius: 3px;
-            margin-bottom: 30px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            border-radius: 3px;
-            transition: width 0.5s ease;
-            width: 0%;
-        }
-
-        .analysis-step {
-            text-align: center;
-            padding: 60px 20px;
-        }
-
-        .analysis-spinner {
-            width: 60px;
-            height: 60px;
-            border: 4px solid var(--background);
-            border-top: 4px solid var(--primary);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 30px;
-        }
-
-        .analysis-text {
-            font-size: 1.3rem;
-            color: var(--text-secondary);
-            margin-bottom: 20px;
-        }
-
-        .analysis-dots {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .dot {
-            width: 8px;
-            height: 8px;
-            background: var(--primary);
-            border-radius: 50%;
-            animation: pulse 1.5s ease-in-out infinite;
-        }
-
-        .dot:nth-child(2) {
-            animation-delay: 0.2s;
-        }
-
-        .dot:nth-child(3) {
-            animation-delay: 0.4s;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        .camera-container {
-            text-align: center;
-            margin: 20px 0;
-            padding: 20px;
-            background: var(--background);
-            border-radius: 16px;
-        }
-
-        .camera-video-wrapper {
-            position: relative;
-            width: 300px;
-            height: 300px;
-            margin: 0 auto 20px;
-            border-radius: 50%;
-            overflow: hidden;
-            border: 4px solid var(--primary);
-            background: #000;
-        }
-
-        .camera-video-wrapper video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .camera-button {
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 50px;
-            padding: 15px 30px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin: 10px;
-        }
-
-        .camera-button:hover {
-            background: #97C5C7;
-            transform: translateY(-2px);
-        }
-
-        .camera-button:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-
+        .camera { margin: 8px 0 0; }
+        .camera-video-wrapper,
         .camera-preview {
-            width: 300px;
-            height: 300px;
+            width: min(280px, 100%);
+            aspect-ratio: 1;
+            margin: 0 auto 12px;
             border-radius: 50%;
-            object-fit: cover;
-            margin: 20px auto;
+            overflow: hidden;
+            border: 3px solid var(--ink);
+            background: #2B2822;
             display: block;
-            border: 4px solid var(--primary);
+            object-fit: cover;
         }
+        .camera-video-wrapper video { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .camera-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        .analysis { padding: 48px 0; }
+        .analysis .bar { height: 3px; background: var(--line); overflow: hidden; border-radius: 2px; margin-top: 20px; }
+        .analysis .bar::after { content: ""; display: block; width: 30%; height: 100%; background: var(--ink); animation: slide 1.2s ease-in-out infinite; }
+        @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(-30px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
+        .guess { display: flex; align-items: center; gap: 8px; }
+        .why { margin-top: 12px; }
+        .why summary { cursor: pointer; color: var(--muted); font-size: 0.95rem; min-height: 32px; }
+        .why p { margin-top: 8px; color: var(--muted); font-size: 0.95rem; }
+        .other-moods { margin-top: 16px; }
+        .other-moods summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+        .other-moods h4 { font-size: 0.9rem; color: var(--muted); font-weight: 600; margin: 14px 0 8px; display: flex; align-items: center; gap: 8px; }
+        .word-note { margin-top: 16px; padding: 14px 16px; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius); }
+        .word-note:empty { display: none; }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
+        .meter { display: grid; grid-template-columns: 9.5rem 1fr 3rem; align-items: center; gap: 10px; margin: 6px 0; font-size: 0.95rem; }
+        .meter-track { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+        .meter-fill { height: 100%; background: var(--ink); }
+        .meter span:last-child { text-align: right; color: var(--muted); }
+        .reflect-q { font-family: var(--serif); font-size: 1.15rem; margin-top: 12px; }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 0.3; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.2); }
-        }
-
-        @media (max-width: 600px) {
-            .container {
-                padding: 15px;
-            }
-            
-            .header h1 {
-                font-size: 2rem;
-            }
-            
-            .question-card, .journaling-card, .voice-card {
-                padding: 20px;
-            }
-            
-            .option {
-                padding: 15px;
-            }
-        }
+        .rate { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .rate .btn { min-height: 44px; padding: 8px 16px; }
+        #actionModalSteps { padding-left: 22px; margin-top: 12px; }
+        #actionModalSteps li { margin-bottom: 8px; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🧠 MoodLens</h1>
-            <p>Guided Emotional Wellness Companion</p>
+    <div class="page">
+        {% set active = 'checkin' %}
+        {% include "_topbar.html" %}
+
+        <div class="progress" id="progress" hidden>
+            <span id="progressLabel"></span>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
         </div>
 
-        <div class="progress-bar">
-            <div class="progress-fill" id="progressFill"></div>
-        </div>
-
+        <main>
         <!-- Welcome Step -->
-        <div class="step welcome active" id="welcomeStep">
-            <h2 id="welcomeMessage">Let's check in with how you're feeling right now</h2>
-            <p>This will take about 3-4 minutes. We'll start with some quick questions, then dive deeper with guided writing prompts.</p>
-            <button class="btn primary" onclick="startCheckIn()">Start Check-in</button>
-        </div>
+        <section class="step welcome active" id="welcomeStep" aria-labelledby="welcomeMessage">
+            <h1 class="display" id="welcomeMessage">How are you, really?</h1>
+            <p class="lead">A short check-in to help you put a precise word on what you're feeling.</p>
+            <ul class="welcome-points">
+                <li>Three quick questions <span>30 sec</span></li>
+                <li>Write a few lines <span>1–2 min</span></li>
+                <li>Voice and face cues <span>optional</span></li>
+                <li>Pick the word that fits <span>30 sec</span></li>
+            </ul>
+            <button class="btn primary block" onclick="startCheckIn()">Start check-in</button>
+            <p class="small" style="margin-top: 14px;">Your history is saved only in this browser. Camera and microphone never leave your device.</p>
+        </section>
 
         <!-- Initial Questions Step -->
-        <div class="step" id="initialQuestionsStep">
-            <div class="question-card">
-                <div class="question-title" id="initialQuestionTitle"></div>
-                <div class="options-grid" id="initialOptionsGrid"></div>
-                <div class="navigation">
-                    <button class="btn" id="prevInitialBtn" onclick="previousInitialQuestion()" disabled>Previous</button>
-                    <button class="btn primary" id="nextInitialBtn" onclick="nextInitialQuestion()" disabled>Next</button>
-                </div>
+        <section class="step" id="initialQuestionsStep" aria-labelledby="initialQuestionTitle">
+            <h1 class="prompt" id="initialQuestionTitle"></h1>
+            <div class="choices" id="initialOptionsGrid" role="radiogroup" aria-labelledby="initialQuestionTitle"></div>
+            <div class="actions">
+                <button class="btn quiet" id="prevInitialBtn" onclick="previousInitialQuestion()" disabled>Back</button>
+                <button class="btn primary" id="nextInitialBtn" onclick="nextInitialQuestion()" disabled>Continue</button>
             </div>
-        </div>
+        </section>
 
         <!-- Journaling Step -->
-        <div class="step" id="journalingStep">
-            <div class="journaling-card">
-                <div class="journaling-question" id="journalingQuestion"></div>
-                <textarea class="journaling-textarea" id="journalingTextarea" placeholder="Type your thoughts here..."></textarea>
-                <div class="navigation">
-                    <button class="btn" id="prevJournalingBtn" onclick="previousJournalingQuestion()" disabled>Previous</button>
-                    <button class="btn primary" id="nextJournalingBtn" onclick="nextJournalingQuestion()" disabled>Next</button>
-                </div>
+        <section class="step" id="journalingStep">
+            <label class="prompt" id="journalingQuestion" for="journalingTextarea" style="display: block;"></label>
+            <textarea class="textarea" id="journalingTextarea" placeholder="Type your thoughts here..."></textarea>
+            <p class="small" style="margin-top: 8px;">Write as much or as little as you like. You can leave it blank.</p>
+            <div class="actions">
+                <button class="btn quiet" id="prevJournalingBtn" onclick="previousJournalingQuestion()" disabled>Back</button>
+                <button class="btn primary" id="nextJournalingBtn" onclick="nextJournalingQuestion()" disabled>Continue</button>
             </div>
-        </div>
+        </section>
 
         <!-- Voice Analysis Step -->
-        <div class="step" id="voiceStep">
-            <div class="voice-card">
-                <div class="question-title">Optional: Voice Tone Analysis</div>
-                <p style="text-align: center; color: var(--text-secondary); margin-bottom: 20px;">
-                    Say a few short sentences out loud. MoodLens listens to <em>how</em> you say them (pitch, pace, pauses, loudness), not the words.
-                    🔒 The recording is analyzed on this device and never uploaded.
-                </p>
-                <div id="voicePromptsContainer">
-                    <!-- Voice prompts will be loaded here -->
-                </div>
-                <div class="navigation">
-                    <button class="btn" onclick="skipVoiceAnalysis()">Skip</button>
-                    <button class="btn primary" id="continueFromVoiceBtn" onclick="continueFromVoice()" disabled>Continue</button>
-                </div>
+        <section class="step" id="voiceStep" aria-labelledby="voiceTitle">
+            <p class="eyebrow">Optional</p>
+            <h1 class="prompt" id="voiceTitle">Say a line out loud</h1>
+            <p class="lead">MoodLens listens to <em>how</em> you say it (pitch, pace, pauses, loudness), not the words, and compares it with your usual voice. The recording is analyzed on this device and never uploaded.</p>
+            <div id="voicePromptsContainer">
+                <!-- Voice prompts will be loaded here -->
             </div>
-        </div>
+            <div class="actions">
+                <button class="btn quiet" onclick="skipVoiceAnalysis()">Skip this</button>
+                <button class="btn primary" id="continueFromVoiceBtn" onclick="continueFromVoice()" disabled>Continue</button>
+            </div>
+        </section>
 
         <!-- Optional Face Capture -->
-        <div class="step" id="faceStep">
-            <div class="question-card">
-                <div class="question-title">Optional: Let MoodLens read your expression</div>
-                <p style="text-align: center; color: var(--text-secondary); margin-bottom: 20px;">
-                    Center your face in the circle and look at the camera for a couple of seconds.
-                    🔒 Everything happens on this device: your camera image is never uploaded or saved.
-                </p>
-                <div class="camera-container">
-                    <div class="camera-video-wrapper">
-                        <video id="cameraPreview" autoplay playsinline muted></video>
-                    </div>
-                    <canvas id="cameraCanvas" width="224" height="224" style="display: none;"></canvas>
-                    <img id="capturedImage" class="camera-preview" style="display: none;" alt="Your captured frame">
-                    <div id="faceStatus" aria-live="polite" style="text-align: center; color: var(--text-secondary); min-height: 1.5em; margin: 10px 0;"></div>
-                    <button class="camera-button" id="startCameraBtn" onclick="startCamera()">📷 Start Camera</button>
-                    <button class="camera-button" id="captureBtn" onclick="capturePhoto()" style="display: none;">📸 Read My Expression</button>
-                    <button class="camera-button" id="retakeBtn" onclick="retakePhoto()" style="display: none;">🔄 Try Again</button>
+        <section class="step" id="faceStep" aria-labelledby="faceTitle">
+            <p class="eyebrow">Optional</p>
+            <h1 class="prompt" id="faceTitle">Let MoodLens read your expression</h1>
+            <p class="lead">Center your face in the circle and look at the camera for a couple of seconds. It all happens on this device: the image is never uploaded or saved.</p>
+            <div class="camera">
+                <div class="camera-video-wrapper" style="display: none;">
+                    <video id="cameraPreview" autoplay playsinline muted></video>
                 </div>
-                <div class="navigation">
-                    <button class="btn" onclick="skipFaceCapture()">Skip</button>
-                    <button class="btn primary" id="continueFromFaceBtn" onclick="continueFromFace()" disabled>Continue</button>
+                <canvas id="cameraCanvas" width="224" height="224" style="display: none;"></canvas>
+                <img id="capturedImage" class="camera-preview" style="display: none;" alt="Your captured frame">
+                <div id="faceStatus" class="status" aria-live="polite" style="text-align: center;"></div>
+                <div class="camera-buttons">
+                    <button class="btn" id="startCameraBtn" onclick="startCamera()">Turn on camera</button>
+                    <button class="btn" id="captureBtn" onclick="capturePhoto()" style="display: none;">Read my expression</button>
+                    <button class="btn" id="retakeBtn" onclick="retakePhoto()" style="display: none;">Try again</button>
                 </div>
             </div>
-        </div>
+            <div class="actions">
+                <button class="btn quiet" onclick="skipFaceCapture()">Skip this</button>
+                <button class="btn primary" id="continueFromFaceBtn" onclick="continueFromFace()" disabled>Continue</button>
+            </div>
+        </section>
 
-        <!-- Action guide modal -->
-        <div id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle"
-             style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); align-items: center; justify-content: center; z-index: 1000; padding: 20px;"
-             onclick="if (event.target === this) closeActionModal()">
-            <div style="background: white; border-radius: 16px; padding: 25px; max-width: 480px; width: 100%; max-height: 90vh; overflow-y: auto;">
-                <h3 id="actionModalTitle" style="margin-bottom: 5px; color: var(--text-primary);"></h3>
-                <p id="actionModalMeta" style="color: var(--text-secondary); margin-bottom: 15px;"></p>
-                <ol id="actionModalSteps" style="padding-left: 20px; color: var(--text-primary);"></ol>
-                <p style="margin-top: 20px; font-weight: 500; color: var(--text-primary);">Tried it? Did it help?</p>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
-                    <button class="btn" onclick="rateAction(1)">👍 Yes</button>
-                    <button class="btn" onclick="rateAction(0.5)">🤏 A little</button>
-                    <button class="btn" onclick="rateAction(0)">👎 Not really</button>
-                </div>
-                <div id="actionFeedbackStatus" aria-live="polite" style="margin-top: 10px; color: var(--text-secondary);"></div>
-                <div style="text-align: right; margin-top: 15px;">
-                    <button class="btn primary" onclick="closeActionModal()">Close</button>
-                </div>
+        <!-- Action guide sheet -->
+        <dialog class="sheet" id="actionModal" aria-labelledby="actionModalTitle" onclick="if (event.target === this) closeActionModal()">
+            <div class="sheet-head">
+                <h2 class="section-title" id="actionModalTitle"></h2>
+                <button type="button" class="sheet-close" onclick="closeActionModal()">Close</button>
             </div>
-        </div>
+            <p id="actionModalMeta" class="small"></p>
+            <ol id="actionModalSteps"></ol>
+            <p style="margin-top: 20px; font-weight: 600;">Tried it? Did it help?</p>
+            <div class="rate">
+                <button class="btn" onclick="rateAction(1)">Yes</button>
+                <button class="btn" onclick="rateAction(0.5)">A little</button>
+                <button class="btn" onclick="rateAction(0)">Not really</button>
+            </div>
+            <div id="actionFeedbackStatus" class="status" aria-live="polite"></div>
+        </dialog>
 
         <!-- Analysis Step -->
-        <div class="step analysis-step" id="analysisStep">
-            <div class="analysis-spinner"></div>
-            <div class="analysis-text" id="analysisText">Taking a moment to understand what you're experiencing...</div>
-            <div class="analysis-dots">
-                <div class="dot"></div>
-                <div class="dot"></div>
-                <div class="dot"></div>
-            </div>
-        </div>
+        <section class="step analysis" id="analysisStep" aria-live="polite">
+            <p class="prompt" id="analysisText" style="margin-bottom: 0;">Reading back what you shared…</p>
+            <div class="bar" aria-hidden="true"></div>
+        </section>
 
         <!-- Results Step -->
-        <div class="step" id="resultsStep">
+        <section class="step" id="resultsStep">
             <!-- Results will be loaded here -->
-        </div>
+        </section>
+        </main>
     </div>
 
     <script type="module" src="{{ url_for('static', filename='js/face-analyzer.js') }}"></script>
@@ -565,7 +204,6 @@
                 const response = await fetch('/api/questions');
                 const data = await response.json();
                 initialQuestions = data.questions;
-                document.getElementById('welcomeMessage').textContent = data.welcome_message;
             } catch (error) {
                 console.error('Error loading questions:', error);
                 alert('Failed to load questions. Please refresh the page.');
@@ -582,7 +220,15 @@
             document.querySelectorAll('.step').forEach(step => {
                 step.classList.remove('active');
             });
-            document.getElementById(stepId).classList.add('active');
+            const step = document.getElementById(stepId);
+            step.classList.add('active');
+            window.scrollTo(0, 0);
+            // Move screen-reader focus to the new step's heading.
+            const heading = step.querySelector('h1, .prompt');
+            if (heading) {
+                heading.setAttribute('tabindex', '-1');
+                heading.focus({ preventScroll: true });
+            }
         }
 
         function showInitialQuestion(index) {
@@ -600,14 +246,15 @@
             optionsGrid.innerHTML = '';
             
             question.options.forEach(option => {
-                const optionDiv = document.createElement('div');
-                optionDiv.className = 'option';
-                optionDiv.innerHTML = `
-                    <div style="font-size: 2rem;">${option.emoji}</div>
-                    <div class="option-text">${option.text}</div>
-                `;
-                optionDiv.onclick = () => selectInitialOption(option.value, optionDiv);
-                optionsGrid.appendChild(optionDiv);
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'choice option';
+                row.setAttribute('role', 'radio');
+                row.setAttribute('aria-checked', String(initialResponses[question.id] === option.value));
+                // Options arrive as "⚡ High"; show the word only.
+                row.textContent = option.text.replace(option.emoji, '').trim();
+                row.onclick = () => selectInitialOption(option.value, row);
+                optionsGrid.appendChild(row);
             });
             
             updateInitialNavigation();
@@ -617,15 +264,21 @@
         function selectInitialOption(value, element) {
             // Remove previous selection
             document.querySelectorAll('.option').forEach(opt => {
-                opt.classList.remove('selected');
+                opt.setAttribute('aria-checked', 'false');
             });
             
             // Select current option
-            element.classList.add('selected');
+            element.setAttribute('aria-checked', 'true');
             initialResponses[initialQuestions[currentInitialQuestion].id] = value;
             
-            // Enable next button
+            // One tap is enough: move on after a beat so the choice is visible.
             document.getElementById('nextInitialBtn').disabled = false;
+            const answered = currentInitialQuestion;
+            setTimeout(() => {
+                if (currentInitialQuestion === answered && document.getElementById('initialQuestionsStep').classList.contains('active')) {
+                    nextInitialQuestion();
+                }
+            }, 250);
         }
 
         function nextInitialQuestion() {
@@ -743,16 +396,15 @@
             
             const container = document.getElementById('voicePromptsContainer');
             container.innerHTML = `
-                <div class="voice-prompt">
-                    <div class="voice-prompt-text">"${prompt.text}"</div>
-                    <div class="voice-prompt-instruction">${prompt.instruction}</div>
-                </div>
+                <p class="small" style="margin-bottom: 8px;">Line ${index + 1} of ${voicePrompts.length}</p>
+                <div class="voice-line">“${escapeHTML(prompt.text)}”</div>
+                <p class="small">${escapeHTML(prompt.instruction)}</p>
                 <div class="voice-controls">
-                    <button class="btn" id="recordBtn" onclick="toggleRecording()">🎙️ Start Recording</button>
-                    <button class="btn" id="playBtn" onclick="playRecording()" style="display: none;">▶️ Play</button>
-                    <button class="btn" id="nextVoiceBtn" onclick="nextVoicePrompt()" style="display: none;">Next Prompt</button>
+                    <button class="btn" id="recordBtn" onclick="toggleRecording()">Start recording</button>
+                    <button class="btn" id="playBtn" onclick="playRecording()" style="display: none;">Play back</button>
+                    <button class="btn" id="nextVoiceBtn" onclick="nextVoicePrompt()" style="display: none;">Next line</button>
                 </div>
-                <div id="recordingStatus" style="text-align: center; margin-top: 15px;"></div>
+                <div id="recordingStatus" class="status" aria-live="polite"></div>
             `;
             
             updateProgress();
@@ -776,7 +428,7 @@
         function setRecordingStatus(text, color) {
             const el = document.getElementById('recordingStatus');
             el.textContent = text;
-            el.style.color = color || 'var(--text-secondary)';
+            el.style.color = color || 'var(--muted)';
             el.style.fontWeight = '500';
         }
 
@@ -814,32 +466,32 @@
                         const features = await window.MoodLensVoice.analyzeBlob(blob);
                         if (!features) {
                             delete voiceFeatures[promptId];
-                            setRecordingStatus("Couldn't hear much speech. Try again a little louder or closer to the mic.", 'var(--accent)');
+                            setRecordingStatus("Couldn't hear much speech. Try again a little louder or closer to the mic.", 'var(--help)');
                         } else {
                             voiceFeatures[promptId] = features;
-                            setRecordingStatus('✅ Got it!', 'var(--secondary)');
+                            setRecordingStatus('Got it.', 'var(--action)');
                             document.getElementById('continueFromVoiceBtn').disabled = false;
                         }
                     } catch (error) {
                         console.error('Voice analysis error:', error);
-                        setRecordingStatus("Sorry, that recording couldn't be analyzed. Try again or skip.", 'var(--accent)');
+                        setRecordingStatus("Sorry, that recording couldn't be analyzed. Try again or skip.", 'var(--help)');
                     }
-                    document.getElementById('playBtn').style.display = 'inline-block';
-                    document.getElementById('nextVoiceBtn').style.display = 'inline-block';
+                    document.getElementById('playBtn').style.display = 'inline-flex';
+                    document.getElementById('nextVoiceBtn').style.display = 'inline-flex';
                 };
 
                 mediaRecorder.start();
                 isRecording = true;
 
                 const btn = document.getElementById('recordBtn');
-                btn.textContent = '⏹️ Stop Recording';
+                btn.textContent = 'Stop recording';
                 btn.classList.add('recording');
-                setRecordingStatus('🎙️ Recording… (speak for 3–5 seconds)', 'var(--accent)');
+                setRecordingStatus('Recording… speak for 3–5 seconds.', 'var(--help)');
 
             } catch (error) {
                 console.error('Recording error:', error);
                 stopMic();
-                setRecordingStatus('Microphone access was blocked or no mic was found. You can skip this step.', 'var(--accent)');
+                setRecordingStatus('Microphone access was blocked or no mic was found. You can skip this step.', 'var(--help)');
             }
         }
 
@@ -849,7 +501,7 @@
                 isRecording = false;
 
                 const btn = document.getElementById('recordBtn');
-                btn.textContent = '🎙️ Record Again';
+                btn.textContent = 'Record again';
                 btn.classList.remove('recording');
             }
         }
@@ -945,7 +597,7 @@
                 if (wrapper) wrapper.style.display = 'block';
                 document.getElementById('startCameraBtn').style.display = 'none';
                 document.getElementById('capturedImage').style.display = 'none';
-                document.getElementById('captureBtn').style.display = 'inline-block';
+                document.getElementById('captureBtn').style.display = 'inline-flex';
                 document.getElementById('captureBtn').disabled = false;
                 document.getElementById('retakeBtn').style.display = 'none';
                 setFaceStatus('');
@@ -960,7 +612,7 @@
             } catch (error) {
                 console.error('Camera error:', error);
                 setFaceStatus('Camera access was blocked or no camera was found. You can skip this step.');
-                document.getElementById('startCameraBtn').style.display = 'inline-block';
+                document.getElementById('startCameraBtn').style.display = 'inline-flex';
             }
         }
 
@@ -1003,14 +655,14 @@
             setFaceStatus('Reading your expression on this device…');
             try {
                 faceSignals = await window.MoodLensFace.analyzeFrames(frames, faceModelProgress);
-                setFaceStatus('✅ Done. Only the expression scores will be used, not the image.');
+                setFaceStatus('Done. Only the expression scores will be used, not the image.');
                 document.getElementById('continueFromFaceBtn').disabled = false;
             } catch (error) {
                 console.error('Face analysis error:', error);
                 faceSignals = null;
                 setFaceStatus("Sorry, face analysis didn't work this time. Try again or skip.");
             }
-            document.getElementById('retakeBtn').style.display = 'inline-block';
+            document.getElementById('retakeBtn').style.display = 'inline-flex';
         }
 
         function retakePhoto() {
@@ -1037,11 +689,8 @@
         async function startAnalysis() {
             // Update analysis text
             const analysisTexts = [
-                "Taking a moment to understand what you're experiencing...",
-                "Reflecting on your responses...",
-                "Processing your emotional state...",
-                "Analyzing your feelings...",
-                "Understanding your current state..."
+                "Reading back what you shared…",
+                "Lining it up with words that might fit…"
             ];
             
             let textIndex = 0;
@@ -1130,129 +779,129 @@
             }[ch]));
         }
 
+        // Mood Meter families: colour carries meaning (energy x pleasantness), not decoration.
+        const MOOD_FAMILY = {
+            anxious: 'red', frustrated: 'red', overwhelmed: 'red',
+            happy: 'yellow',
+            sad: 'blue', tired: 'blue',
+            calm: 'green',
+            neutral: 'grey'
+        };
+
+        function moodDot(mood) {
+            return `<span class="mood-dot mood-${MOOD_FAMILY[mood] || 'grey'}" aria-hidden="true"></span>`;
+        }
+
+        function bodyCueHTML(title, reflection, bars) {
+            if (!reflection) {
+                return '';
+            }
+            const prompt = reflection.reflection_prompt
+                ? `<p class="reflect-q">${escapeHTML(reflection.reflection_prompt)}</p>`
+                : '';
+            return `
+                <div class="section">
+                    <p class="eyebrow">Body cue</p>
+                    <h2 class="section-title">${title}</h2>
+                    <p>${escapeHTML(reflection.summary)}</p>
+                    ${bars || ''}
+                    ${prompt}
+                    <p class="small" style="margin-top: 10px;">${escapeHTML(reflection.note)}</p>
+                </div>`;
+        }
+
         function faceReflectionHTML(reflection) {
             if (!reflection) {
                 return '';
             }
-            const bars = reflection.expressions.map(e => `
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-                    <span style="width: 140px; text-align: left;">${escapeHTML(e.description)}</span>
-                    <div style="flex: 1; background: var(--background); border-radius: 6px; height: 10px;">
-                        <div style="width: ${Math.round(e.share * 100)}%; background: var(--primary); height: 10px; border-radius: 6px;"></div>
-                    </div>
-                    <span style="width: 45px; text-align: right;">${Math.round(e.share * 100)}%</span>
-                </div>`).join('');
-            const prompt = reflection.reflection_prompt
-                ? `<p style="margin-top: 12px; font-weight: 500; color: var(--text-primary);">🤔 ${escapeHTML(reflection.reflection_prompt)}</p>`
-                : '';
-            return `
-                <div style="background: var(--background); border-radius: 12px; padding: 20px; margin-bottom: 30px; text-align: left;">
-                    <h3 style="margin-bottom: 10px; color: var(--text-primary);">🪞 What your face showed</h3>
-                    <p style="margin-bottom: 12px; color: var(--text-primary);">${escapeHTML(reflection.summary)}</p>
-                    ${bars}
-                    ${prompt}
-                    <p style="margin-top: 12px; font-size: 0.85rem; color: var(--text-secondary);">${escapeHTML(reflection.note)}</p>
-                </div>`;
+            const bars = `<div style="margin-top: 12px;">${reflection.expressions.map(e => `
+                <div class="meter">
+                    <span>${escapeHTML(e.description)}</span>
+                    <div class="meter-track" aria-hidden="true"><div class="meter-fill" style="width: ${Math.round(e.share * 100)}%;"></div></div>
+                    <span>${Math.round(e.share * 100)}%</span>
+                </div>`).join('')}</div>`;
+            return bodyCueHTML('What your face showed', reflection, bars);
         }
 
         function voiceReflectionHTML(reflection) {
-            if (!reflection) {
-                return '';
-            }
-            const prompt = reflection.reflection_prompt
-                ? `<p style="margin-top: 12px; font-weight: 500; color: var(--text-primary);">🤔 ${escapeHTML(reflection.reflection_prompt)}</p>`
-                : '';
-            return `
-                <div style="background: var(--background); border-radius: 12px; padding: 20px; margin-bottom: 30px; text-align: left;">
-                    <h3 style="margin-bottom: 10px; color: var(--text-primary);">🎙️ What your voice showed</h3>
-                    <p style="color: var(--text-primary);">${escapeHTML(reflection.summary)}</p>
-                    ${prompt}
-                    <p style="margin-top: 12px; font-size: 0.85rem; color: var(--text-secondary);">${escapeHTML(reflection.note)}</p>
-                </div>`;
+            return bodyCueHTML('What your voice showed', reflection, '');
         }
 
         function crisisBannerHTML(result) {
             if (!result.crisis_detected || !result.crisis_resources || !result.crisis_resources.length) {
                 return '';
             }
-            const items = result.crisis_resources.map(r => `
-                <li style="margin-bottom: 8px;">
-                    <strong>${escapeHTML(r.name)}</strong>: ${escapeHTML(r.contact)}
-                    ${r.url ? `<br><a href="${escapeHTML(r.url)}" target="_blank" rel="noopener">${escapeHTML(r.url)}</a>` : ''}
+            const items = result.crisis_resources.map((r, i) => `
+                <li>
+                    <strong>${escapeHTML(r.name)}</strong>
+                    <span class="small">${escapeHTML(r.contact)}</span>
+                    <div class="help-actions">
+                        ${(r.actions || []).map(a => `<a class="btn${i === 0 ? ' help' : ''}" href="${escapeHTML(a.href)}">${escapeHTML(a.label)}</a>`).join('')}
+                        ${r.url ? `<a class="btn quiet" href="${escapeHTML(r.url)}" target="_blank" rel="noopener">Website</a>` : ''}
+                    </div>
                 </li>`).join('');
             return `
-                <div role="alert" style="background: #fff4f2; border: 2px solid var(--accent); border-radius: 12px; padding: 20px; margin-bottom: 30px; text-align: left;">
-                    <h3 style="margin-bottom: 10px; color: var(--text-primary);">You don't have to go through this alone 💛</h3>
-                    <p style="margin-bottom: 12px; color: var(--text-primary);">
-                        Some of what you wrote sounds really heavy. If you're thinking about hurting yourself,
-                        please reach out to someone right now. These are free and confidential:
-                    </p>
-                    <ul style="list-style: none; padding: 0;">${items}</ul>
+                <div class="help-panel" role="alert">
+                    <h2>You don't have to go through this alone</h2>
+                    <p>Some of what you wrote sounds really heavy. If you're thinking about hurting yourself,
+                        please reach out to someone right now. These are free and confidential:</p>
+                    <ul class="help-list">${items}</ul>
                 </div>`;
+        }
+
+        function actionRowsHTML(actions) {
+            return `<ul class="rows">${actions.map(action => `
+                <li><button class="row" data-action="${escapeHTML(action.name)}" onclick="showActionDetails(this.dataset.action)">
+                    <span class="row-title">${escapeHTML(action.name)}</span>
+                    <span class="row-meta">${escapeHTML(action.duration)}</span>
+                </button></li>`).join('')}</ul>`;
         }
 
         function showResults(result) {
             showStep('resultsStep');
             updateProgress();
-            
+
+            const why = [clarityText(result.analysis_details && result.analysis_details.confidence_level)];
+            if (result.indicators.length) {
+                why.push(`What pointed this way: ${result.indicators.join(', ')}.`);
+            }
+
             const resultsHTML = `
-                <div class="question-card">
-                    ${crisisBannerHTML(result)}
-                    <div style="text-align: center; margin-bottom: 30px;">
-                        <div style="font-size: 4rem; margin-bottom: 20px;">${result.emotion_emoji}</div>
-                        <h2 style="font-size: 2rem; color: var(--text-primary); margin-bottom: 10px;">
-                            It sounds like you might be feeling: ${result.emotion_name.toUpperCase()}
-                        </h2>
-                        <p style="color: var(--text-secondary); font-size: 1.1rem;">
-                            ${result.description}
-                        </p>
-                        <div style="margin-top: 20px;">
-                            <div style="background: var(--background); padding: 15px; border-radius: 12px; margin-bottom: 15px;">
-                                ${escapeHTML(clarityText(result.analysis_details && result.analysis_details.confidence_level))}
-                            </div>
-                            ${result.indicators.length ? `
-                            <div style="background: var(--background); padding: 15px; border-radius: 12px;">
-                                <strong>What pointed this way:</strong> ${escapeHTML(result.indicators.join(', '))}
-                            </div>` : ''}
-                        </div>
-                    </div>
-                    
-                    ${faceReflectionHTML(result.face_reflection)}
-                    ${voiceReflectionHTML(result.voice_reflection)}
+                ${crisisBannerHTML(result)}
+                <div class="section">
+                    <p class="eyebrow guess">${moodDot(result.emotion)} Your answers lean toward ${escapeHTML(result.emotion_name.toLowerCase())}</p>
+                    <h1 class="display">Which word fits best?</h1>
                     <div id="wordLadder"></div>
-                    
-                    <div style="margin-bottom: 30px;">
-                        <h3 style="color: var(--text-primary); margin-bottom: 15px;">⚡ DO THIS RIGHT NOW (2 min):</h3>
-                        <div style="display: grid; gap: 10px;">
-                            ${result.immediate_actions.map(action => `
-                                <button class="btn" onclick="showActionDetails('${escapeHTML(action.name)}')" style="text-align: left; justify-content: flex-start;">
-                                    ${action.type_icon} ${action.name} (${action.duration})
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
-                    
-                    <div style="margin-bottom: 30px;">
-                        <h3 style="color: var(--text-primary); margin-bottom: 15px;">📝 NEXT 30 MINUTES:</h3>
-                        <div style="display: grid; gap: 10px;">
-                            ${result.short_term_actions.map(action => `
-                                <button class="btn" onclick="showActionDetails('${escapeHTML(action.name)}')" style="text-align: left; justify-content: flex-start;">
-                                    ${action.type_icon} ${action.name} (${action.duration})
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
-                    
-                    <div style="text-align: center; margin-top: 30px;">
-                        <button class="btn" onclick="startNewCheckIn()" style="margin-right: 10px;">🔄 New Check-in</button>
-                        <button class="btn" onclick="viewPatterns()">📊 View Patterns</button>
-                    </div>
+                    <details class="why">
+                        <summary>Why this guess?</summary>
+                        <p>${escapeHTML(why.join(' '))}</p>
+                    </details>
+                </div>
+
+                ${faceReflectionHTML(result.face_reflection)}
+                ${voiceReflectionHTML(result.voice_reflection)}
+
+                <div class="section">
+                    <h2 class="section-title">Try one now</h2>
+                    <p class="small" style="margin-bottom: 12px;">Small things that help with this feeling. Tap one for steps.</p>
+                    ${actionRowsHTML(result.immediate_actions)}
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">If you have half an hour</h2>
+                    ${actionRowsHTML(result.short_term_actions)}
+                </div>
+
+                <div class="actions" style="margin-top: 8px;">
+                    <button class="btn" onclick="startNewCheckIn()">New check-in</button>
+                    <button class="btn primary" onclick="viewPatterns()">See your patterns</button>
                 </div>
             `;
             
             document.getElementById('resultsStep').innerHTML = resultsHTML;
             lastResult = result;
             renderWordLadder(result);
+            window.scrollTo(0, 0);
         }
 
         // ---- Emotional-intelligence layer: name the feeling precisely ----
@@ -1282,8 +931,8 @@
         }
 
         function wordChipHTML(item) {
-            return `<button class="btn word-chip" data-word="${escapeHTML(item.word)}" title="${escapeHTML(item.hint)}"
-                        onclick="chooseWord(this.dataset.word)" style="margin: 4px;">${escapeHTML(item.word)}</button>`;
+            return `<button class="chip word-chip" aria-pressed="false" data-word="${escapeHTML(item.word)}" title="${escapeHTML(item.hint)}"
+                        onclick="chooseWord(this.dataset.word)">${escapeHTML(item.word)}</button>`;
         }
 
         async function renderWordLadder(result) {
@@ -1301,21 +950,16 @@
             const main = emotionWords.find(m => m.mood === result.emotion);
             const others = emotionWords.filter(m => m.mood !== result.emotion);
             container.innerHTML = `
-                <div style="background: var(--background); border-radius: 12px; padding: 20px; margin-bottom: 30px; text-align: left;">
-                    <h3 style="margin-bottom: 10px; color: var(--text-primary);">🏷️ Which word fits best?</h3>
-                    <p style="margin-bottom: 12px; color: var(--text-secondary);">
-                        "${escapeHTML(main.label)}" is a broad label. Picking a more precise word helps you understand what's going on.
-                        Tap the word that fits to save it and see what it means.
-                    </p>
-                    <div>${main.words.map(wordChipHTML).join('')}</div>
-                    <details style="margin-top: 12px;">
-                        <summary style="cursor: pointer; color: var(--text-primary);">None of these. Show other feelings</summary>
-                        ${others.map(m => `
-                            <div style="margin-top: 10px;"><strong>${escapeHTML(m.label)}</strong><br>${m.words.map(wordChipHTML).join('')}</div>
-                        `).join('')}
-                    </details>
-                    <div id="wordChoiceStatus" aria-live="polite" style="margin-top: 12px; color: var(--text-primary);"></div>
-                </div>`;
+                <p class="lead" style="margin-bottom: 16px;">"${escapeHTML(main.label)}" is a broad label. A more precise word tells you more about what you need. Tap the one that fits.</p>
+                <div class="chips">${main.words.map(wordChipHTML).join('')}</div>
+                <details class="other-moods">
+                    <summary>None of these fit</summary>
+                    ${others.map(m => `
+                        <h4>${moodDot(m.mood)} ${escapeHTML(m.label)}</h4>
+                        <div class="chips">${m.words.map(wordChipHTML).join('')}</div>
+                    `).join('')}
+                </details>
+                <div id="wordChoiceStatus" class="word-note" aria-live="polite"></div>`;
         }
 
         function chooseWord(word) {
@@ -1324,13 +968,13 @@
             if (!item) return;
             updateStoredCheckIn(record => { record.chosen_word = word; });
             document.querySelectorAll('.word-chip').forEach(chip => {
-                chip.classList.toggle('primary', chip.dataset.word === word);
+                chip.setAttribute('aria-pressed', String(chip.dataset.word === word));
             });
-            let note = `You named it: <strong>${escapeHTML(word)}</strong> (${escapeHTML(item.hint)}).`;
+            let note = `<strong style="font-family: var(--serif); font-size: 1.15rem;">${escapeHTML(word)}</strong><br>${escapeHTML(item.hint)}.`;
             if (item.mood !== lastResult.emotion) {
                 note += ' That\'s different from MoodLens\'s first guess, and that\'s useful: you know yourself best.';
             }
-            note += ' Naming feelings precisely gets easier with practice.';
+            note += '<br><span class="small">Saved to your patterns.</span>';
             document.getElementById('wordChoiceStatus').innerHTML = note;
         }
 
@@ -1341,22 +985,21 @@
             if (!action) return;
             const modal = document.getElementById('actionModal');
             modal.dataset.action = action.name;
-            document.getElementById('actionModalTitle').textContent = `${action.type_icon} ${action.name}`;
+            document.getElementById('actionModalTitle').textContent = action.name;
             document.getElementById('actionModalMeta').textContent = `${action.duration} · ${action.type_name}`;
             const list = document.getElementById('actionModalSteps');
             list.innerHTML = '';
             (action.instructions || []).forEach(step => {
                 const li = document.createElement('li');
                 li.textContent = step;
-                li.style.marginBottom = '8px';
                 list.appendChild(li);
             });
             document.getElementById('actionFeedbackStatus').textContent = '';
-            modal.style.display = 'flex';
+            modal.showModal();
         }
 
         function closeActionModal() {
-            document.getElementById('actionModal').style.display = 'none';
+            document.getElementById('actionModal').close();
         }
 
         function rateAction(score) {
@@ -1366,7 +1009,7 @@
                 record.actions_feedback[name] = score;
             });
             document.getElementById('actionFeedbackStatus').textContent =
-                'Thanks! Your Patterns page will show which actions help you most.';
+                'Noted. Your Patterns page will show which actions help you most.';
         }
 
         function startNewCheckIn() {
@@ -1383,9 +1026,6 @@
             faceSignals = null;
             
             // Reset UI
-            document.querySelectorAll('.option').forEach(opt => {
-                opt.classList.remove('selected');
-            });
             
             // Start over
             showStep('welcomeStep');
@@ -1397,25 +1037,19 @@
         }
 
         function updateProgress() {
-            const totalSteps = 6; // welcome + initial + journaling + voice + face + analysis + results
-            let currentStep = 0;
-            
-            if (document.getElementById('welcomeStep').classList.contains('active')) {
-                currentStep = 0;
-            } else if (document.getElementById('initialQuestionsStep').classList.contains('active')) {
-                currentStep = 1;
-            } else if (document.getElementById('journalingStep').classList.contains('active')) {
-                currentStep = 2;
-            } else if (document.getElementById('voiceStep').classList.contains('active')) {
-                currentStep = 3;
-            } else if (document.getElementById('faceStep').classList.contains('active')) {
-                currentStep = 4;
-            } else if (document.getElementById('analysisStep').classList.contains('active')) {
-                currentStep = 5;
-            }
-            
-            const progress = (currentStep / totalSteps) * 100;
-            document.getElementById('progressFill').style.width = progress + '%';
+            const steps = [
+                ['initialQuestionsStep', 'Quick questions'],
+                ['journalingStep', 'Write it out'],
+                ['voiceStep', 'Voice'],
+                ['faceStep', 'Face'],
+                ['analysisStep', 'Your word']
+            ];
+            const index = steps.findIndex(([id]) => document.getElementById(id).classList.contains('active'));
+            const progress = document.getElementById('progress');
+            progress.hidden = index === -1;
+            if (index === -1) return;
+            document.getElementById('progressLabel').textContent = `${index + 1} of ${steps.length} · ${steps[index][1]}`;
+            document.getElementById('progressFill').style.width = ((index + 1) / steps.length) * 100 + '%';
         }
 
         // Initialize when page loads
