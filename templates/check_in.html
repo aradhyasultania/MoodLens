@@ -977,11 +977,12 @@
             
             // Perform analysis
             try {
+                // Face and voice stay on this device; they will be analyzed
+                // in the browser, so nothing but answers and text is sent.
                 const analysisData = {
                     initial_responses: initialResponses,
                     journaling_responses: journalingResponses,
-                    face_image: capturedImage,
-                    voice_audio: Object.values(voiceRecordings)[0] // Use first recording for now
+                    client_time: localISOString()
                 };
                 
                 const response = await fetch('/api/analyze', {
@@ -996,8 +997,12 @@
                 
                 clearInterval(textInterval);
                 
-                if (result.error) {
-                    throw new Error(result.error);
+                if (!response.ok || result.error) {
+                    throw new Error(result.error || 'Analysis failed');
+                }
+                
+                if (result.check_in) {
+                    saveCheckIn(result.check_in);
                 }
                 
                 // Show results
@@ -1006,20 +1011,62 @@
             } catch (error) {
                 console.error('Analysis error:', error);
                 clearInterval(textInterval);
-                document.getElementById('analysisText').textContent = 'Analysis complete. Loading results...';
-                setTimeout(() => {
-                    showResults({
-                        emotion: 'neutral',
-                        emotion_name: 'Neutral',
-                        emotion_emoji: '😐',
-                        confidence: 0.5,
-                        description: 'Unable to determine emotion clearly',
-                        indicators: ['Analysis incomplete'],
-                        immediate_actions: [],
-                        short_term_actions: []
-                    });
-                }, 1000);
+                document.getElementById('analysisText').textContent =
+                    "Sorry, we couldn't analyze this check-in. Please check your connection and try again.";
+                const retry = document.createElement('button');
+                retry.className = 'btn primary';
+                retry.style.marginTop = '20px';
+                retry.textContent = 'Try again';
+                retry.onclick = () => { retry.remove(); startAnalysis(); };
+                document.getElementById('analysisText').after(retry);
             }
+        }
+
+        // Local time without a UTC offset, e.g. 2026-12-17T21:05:00
+        function localISOString() {
+            const now = new Date();
+            const shifted = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+            return shifted.toISOString().slice(0, 19);
+        }
+
+        // Check-in history lives only in this browser.
+        const HISTORY_KEY = 'moodlens_check_ins';
+        const MAX_STORED_CHECK_INS = 1000;
+
+        function saveCheckIn(checkIn) {
+            try {
+                const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+                stored.push(checkIn);
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(stored.slice(-MAX_STORED_CHECK_INS)));
+            } catch (error) {
+                console.error('Could not save check-in locally:', error);
+            }
+        }
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function crisisBannerHTML(result) {
+            if (!result.crisis_detected || !result.crisis_resources || !result.crisis_resources.length) {
+                return '';
+            }
+            const items = result.crisis_resources.map(r => `
+                <li style="margin-bottom: 8px;">
+                    <strong>${escapeHTML(r.name)}</strong>: ${escapeHTML(r.contact)}
+                    ${r.url ? `<br><a href="${escapeHTML(r.url)}" target="_blank" rel="noopener">${escapeHTML(r.url)}</a>` : ''}
+                </li>`).join('');
+            return `
+                <div role="alert" style="background: #fff4f2; border: 2px solid var(--accent); border-radius: 12px; padding: 20px; margin-bottom: 30px; text-align: left;">
+                    <h3 style="margin-bottom: 10px; color: var(--text-primary);">You don't have to go through this alone 💛</h3>
+                    <p style="margin-bottom: 12px; color: var(--text-primary);">
+                        Some of what you wrote sounds really heavy. If you're thinking about hurting yourself,
+                        please reach out to someone right now. These are free and confidential:
+                    </p>
+                    <ul style="list-style: none; padding: 0;">${items}</ul>
+                </div>`;
         }
 
         function showResults(result) {
@@ -1028,6 +1075,7 @@
             
             const resultsHTML = `
                 <div class="question-card">
+                    ${crisisBannerHTML(result)}
                     <div style="text-align: center; margin-bottom: 30px;">
                         <div style="font-size: 4rem; margin-bottom: 20px;">${result.emotion_emoji}</div>
                         <h2 style="font-size: 2rem; color: var(--text-primary); margin-bottom: 10px;">

@@ -93,44 +93,50 @@ moodlens-project/
 ## Getting Started
 
 ### Prerequisites
-- Python 3.9 or higher
-- pip (Python package manager)
-- Webcam (optional, for facial analysis)
-- Microphone (optional, for voice analysis)
+- Python 3.10 or higher
+- A webcam and microphone are optional
 
-### Installation
+### Run locally
 
-1. **Clone the repository**
 ```bash
-git clone https://github.com/yourusername/moodlens.git
+git clone https://github.com/aradhyasultania/moodlens.git
 cd moodlens
-```
-
-2. **Create virtual environment**
-```bash
 python3 -m venv moodlens-env
-source moodlens-env/bin/activate  # On Windows: moodlens-env\Scripts\activate
-```
-
-3. **Install dependencies**
-```bash
+source moodlens-env/bin/activate      # Windows: moodlens-env\Scripts\activate
 pip install -r requirements.txt
+./run.sh                              # or: python moodlens_simplified.py
 ```
 
-4. **Run the application**
+Then open http://localhost:5001.
+
+Settings come from environment variables:
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `SECRET_KEY` | random per process | Flask secret key. Set it in production. |
+| `PORT` | `5001` | Port for `python moodlens_simplified.py` |
+| `FLASK_DEBUG` | off | Set to `1` for the Flask debugger (never in production) |
+| `HOST` | `127.0.0.1` | Set to `0.0.0.0` to listen on all interfaces |
+
+### Run with Docker
+
 ```bash
-# Option 1: Use launch script
-./run.sh
-
-# Option 2: Manual run
-export PYTHONPATH=.
-python moodlens_simplified.py
+docker build -t moodlens .
+docker run -p 8000:8000 -e SECRET_KEY=change-me moodlens
 ```
 
-5. **Open in browser**
-```
-http://localhost:5001
-```
+### Deploy to Render (free)
+
+The repo includes a `render.yaml` Blueprint. In Render choose **New → Blueprint**, pick this repository, and it builds the Dockerfile on the free plan with a generated `SECRET_KEY`. `/health` is used as the health check.
+
+---
+
+## Privacy
+
+- Check-in history is stored **only in the student's browser** (`localStorage`). The server keeps no history; the Patterns page sends the browser's records to `/api/patterns` to be summarized and nothing is saved.
+- Journal text is used for analysis and is never stored, even in the browser record.
+- Photos and voice recordings are not uploaded. Face and voice analysis is moving into the browser so they never leave the device.
+- If journaling contains crisis language, the results page shows crisis resources (988, Crisis Text Line, findahelpline.com) at the top.
 
 ---
 
@@ -165,27 +171,12 @@ Click any action to see:
 
 ## Testing
 
-Run the comprehensive test suite:
-
 ```bash
-python test_system.py
+pip install -r requirements-dev.txt
+python -m pytest
 ```
 
-**Test Coverage:**
-- ✅ Emotion detection accuracy (4 scenarios)
-- ✅ Question prompt system
-- ✅ Recommendation engine
-- ✅ Pattern tracking & history
-- ✅ All system components
-
-**Expected Output:**
-```
-✅ Anxious: 100.0% confidence
-✅ Sad: 100.0% confidence
-✅ Happy: 100.0% confidence
-✅ Overwhelmed: 95.8% confidence
-✅ ALL TESTS PASSED!
-```
+CI runs the tests on Python 3.10, 3.12 and 3.13 and builds and smoke-tests the Docker image on every pull request.
 
 ---
 
@@ -244,8 +235,9 @@ Located in `emotion_detector.py`:
 | `/api/journaling-prompts` | POST | Get context-specific prompts |
 | `/api/voice-prompts` | GET | Get voice analysis prompts |
 | `/api/analyze` | POST | Analyze emotional data |
-| `/api/action-details/<name>` | GET | Get action guide details |
-| `/api/patterns` | GET | Get pattern summary |
+| `/api/action/<name>` | GET | Get action guide details |
+| `/api/patterns` | POST | Summarize check-ins sent from the browser |
+| `/api/emergency` | GET | Crisis resources |
 | `/history` | GET | Pattern tracking dashboard |
 | `/health` | GET | System health check |
 

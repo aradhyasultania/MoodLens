@@ -1,0 +1,11 @@
+# Optional: only for running the legacy server-side analyzers in src/analysis/
+# directly from Python. The web app does not import them; face and voice
+# analysis is moving into the browser.
+-r requirements.txt
+librosa>=0.11
+numpy>=2.1
+opencv-python-headless>=4.12
+pillow>=11.3
+soundfile>=0.13
+torch>=2.8
+transformers>=4.56

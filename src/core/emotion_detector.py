@@ -3,7 +3,6 @@ Simplified Emotion Detector for MoodLens
 Combines guided questions, face analysis, and voice tone into unified emotion detection
 """
 
-import numpy as np
 from typing import Dict, List, Tuple, Optional
 import json
 import os

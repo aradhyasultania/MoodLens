@@ -105,7 +105,7 @@ First run downloads AI models (1-2 GB). Ensure:
 
 Run test suite to verify installation:
 ```bash
-python test_system.py
+python -m pytest
 ```
 
 Expected output:
@@ -151,9 +151,7 @@ python moodlens_simplified.py
 For production, use a WSGI server:
 
 ```bash
-pip install gunicorn
-
-gunicorn -w 4 -b 0.0.0.0:5001 moodlens_simplified:app
+gunicorn -w 2 -b 0.0.0.0:5001 moodlens_simplified:app
 ```
 
 ---
