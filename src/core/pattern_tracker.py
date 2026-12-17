@@ -9,6 +9,8 @@ from typing import Dict, List, Optional, Tuple
 from datetime import datetime, timedelta
 from collections import defaultdict, Counter
 
+from src.core.emotion_words import mood_for_word
+
 VALID_EMOTIONS = {
     'anxious', 'sad', 'frustrated', 'overwhelmed',
     'calm', 'happy', 'neutral', 'tired',
@@ -80,14 +82,38 @@ class PatternTracker:
             for k, v in list(responses.items())[:20]
             if isinstance(v, str)
         }
+        # The word the student picked is the truth; the detected mood is kept
+        # separately so we can show how the two compare.
+        chosen_word = record.get('chosen_word')
+        chosen_mood = mood_for_word(chosen_word) if isinstance(chosen_word, str) else None
+        if chosen_mood is None:
+            chosen_word = None
+
+        def valid_mood(value):
+            return value if value in VALID_EMOTIONS else None
+
+        feedback = record.get('actions_feedback', {})
+        if not isinstance(feedback, dict):
+            feedback = {}
+        feedback = {
+            str(name)[:60]: float(score)
+            for name, score in list(feedback.items())[:20]
+            if score in (0, 0.5, 1) and not isinstance(score, bool)
+        }
+
         return {
             'timestamp': timestamp.isoformat(),
             'date': timestamp.strftime('%Y-%m-%d'),
             'time': timestamp.strftime('%H:%M'),
             'day_of_week': timestamp.strftime('%A'),
             'hour': hour,
-            'emotion': emotion,
-            'emotion_name': emotion,
+            'emotion': chosen_mood or emotion,
+            'emotion_name': chosen_mood or emotion,
+            'detected_emotion': emotion,
+            'chosen_word': chosen_word,
+            'face_mood': valid_mood(record.get('face_mood')),
+            'voice_mood': valid_mood(record.get('voice_mood')),
+            'actions_feedback': feedback,
             'confidence': max(0.0, min(float(confidence), 1.0)),
             'indicators': [],
             'user_responses': responses,
@@ -117,7 +143,9 @@ class PatternTracker:
 
     @staticmethod
     def build_check_in(emotion_data: Dict, user_responses: Dict,
-                       timestamp: Optional[datetime] = None) -> Dict:
+                       timestamp: Optional[datetime] = None,
+                       face_mood: Optional[str] = None,
+                       voice_mood: Optional[str] = None) -> Dict:
         """Build a check-in record from a detection result."""
         timestamp = timestamp or datetime.now()
         return {
@@ -130,7 +158,9 @@ class PatternTracker:
             'emotion_name': emotion_data['emotion_name'],
             'confidence': emotion_data['confidence'],
             'indicators': emotion_data['indicators'],
-            'user_responses': user_responses
+            'user_responses': user_responses,
+            'face_mood': face_mood,
+            'voice_mood': voice_mood,
         }
 
     def _record(self, check_in: Dict):
@@ -324,7 +354,8 @@ class PatternTracker:
                 'emotion_summary': emotion_summary,
                 'insights': relevant_insights[-5:],  # Last 5 insights
                 'recommendations': recommendations,
-                'time_range': f"Last {days} days"
+                'time_range': f"Last {days} days",
+                'self_awareness': self._self_awareness(recent_check_ins)
             }
             
         except Exception as e:
@@ -336,6 +367,38 @@ class PatternTracker:
                 'recommendations': []
             }
     
+    @staticmethod
+    def _self_awareness(check_ins: List[Dict]) -> Dict:
+        """Compare the words students chose with their face/voice signals,
+        and rank the actions they said helped."""
+        words = Counter(ci['chosen_word'] for ci in check_ins if ci.get('chosen_word'))
+
+        def match(signal_key):
+            pairs = [ci for ci in check_ins if ci.get('chosen_word') and ci.get(signal_key)]
+            return {
+                'compared': len(pairs),
+                'matched': sum(1 for ci in pairs if ci[signal_key] == ci['emotion']),
+            }
+
+        scores = defaultdict(list)
+        for ci in check_ins:
+            for name, score in (ci.get('actions_feedback') or {}).items():
+                scores[name].append(score)
+        helpful = sorted(
+            ({'action': name, 'tried': len(vals), 'helped': round(sum(vals) / len(vals), 2)}
+             for name, vals in scores.items()),
+            key=lambda item: (item['helped'], item['tried']),
+            reverse=True,
+        )
+
+        return {
+            'named_check_ins': sum(words.values()),
+            'top_words': [{'word': w, 'count': c} for w, c in words.most_common(5)],
+            'face_match': match('face_mood'),
+            'voice_match': match('voice_mood'),
+            'helpful_actions': helpful[:5],
+        }
+
     def _generate_recommendations(self, emotion_summary: Dict, recent_check_ins: List[Dict]) -> List[str]:
         """Generate recommendations based on patterns"""
         recommendations = []

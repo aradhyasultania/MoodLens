@@ -160,6 +160,14 @@ The repo also includes a `render.yaml` Blueprint and a `Dockerfile`. In Render c
 6. **Results** - View detected emotion with confidence score
 7. **Actions** - Access personalized wellness recommendations
 
+### Naming Your Feelings
+
+After each check-in MoodLens treats its result as a first guess, not a verdict:
+- **Word ladder:** pick the precise word that fits ("lonely", "insecure", "drained"...) from the detected mood or any other. Your word, not the guess, is what your history records.
+- **Mirror cards:** what your face and voice showed, with a prompt when they differ from your words.
+- **Action guides:** every suggested action opens step-by-step instructions and asks "did this help?"
+- **Patterns:** your most-used words, how often your words matched your face and voice, and which actions actually help you.
+
 ### Pattern Tracking
 
 - Navigate to **"View Patterns"** to see historical data

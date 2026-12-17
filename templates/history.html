@@ -370,6 +370,12 @@
                 </div>
             </div>
 
+            <!-- Self-awareness: the student's own words vs. signals -->
+            <div class="card insights-section">
+                <h2>🏷️ Naming Your Feelings</h2>
+                <div id="selfAwareness"></div>
+            </div>
+
             <!-- Insights -->
             <div class="card insights-section">
                 <h2>💡 Insights</h2>
@@ -471,6 +477,9 @@
             
             // Update recommendations
             updateRecommendations(data.recommendations);
+
+            // Update self-awareness
+            updateSelfAwareness(data.self_awareness);
         }
 
         function updateSummary(data) {
@@ -564,6 +573,37 @@
                     <p>${rec}</p>
                 </div>
             `).join('');
+        }
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function matchLine(label, match) {
+            if (!match || !match.compared) return '';
+            return `<p>${label}: your chosen word matched it in <strong>${match.matched} of ${match.compared}</strong> check-ins.</p>`;
+        }
+
+        function updateSelfAwareness(sa) {
+            const el = document.getElementById('selfAwareness');
+            if (!sa || !sa.named_check_ins) {
+                el.innerHTML = '<p style="color: var(--text-secondary);">After a check-in, pick the word that fits best. Your words will show up here.</p>';
+                return;
+            }
+            const words = sa.top_words.map(w => `<strong>${escapeHTML(w.word)}</strong> (${w.count})`).join(', ');
+            const matches = matchLine('🪞 Compared with your face', sa.face_match) + matchLine('🎙️ Compared with your voice', sa.voice_match);
+            const mismatchNote = matches
+                ? '<p style="color: var(--text-secondary); font-size: 0.9rem;">A mismatch isn\'t a mistake. It\'s a cue to notice feelings you might not be putting into words.</p>'
+                : '';
+            const actions = sa.helpful_actions.length
+                ? `<h4 style="margin-top: 15px;">What helps you</h4><ul>${sa.helpful_actions.map(a =>
+                    `<li>${escapeHTML(a.action)}: ${a.helped >= 0.75 ? 'helped' : a.helped >= 0.4 ? 'helped a little' : "didn't help much"} (tried ${a.tried}×)</li>`).join('')}</ul>`
+                : '<p style="color: var(--text-secondary);">Open an action after a check-in and say whether it helped. Your best ones will show up here.</p>';
+            el.innerHTML = `
+                <p>You named your feelings in <strong>${sa.named_check_ins}</strong> check-ins. Your most-used words: ${words}.</p>
+                ${matches}${mismatchNote}${actions}`;
         }
 
         function getInsightTitle(type) {
