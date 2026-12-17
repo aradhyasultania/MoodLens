@@ -316,7 +316,10 @@ class UnifiedEmotionDetector:
         scores = {emotion: 0.0 for emotion in self.emotions.keys()}
         
         for voice_emotion, score in voice_scores.items():
-            if voice_emotion in mapping:
+            if voice_emotion in scores:
+                # Already one of our moods (from in-browser voice signals)
+                scores[voice_emotion] += score
+            elif voice_emotion in mapping:
                 mapped_emotion = mapping[voice_emotion]
                 scores[mapped_emotion] += score
         

@@ -466,7 +466,8 @@
             <div class="voice-card">
                 <div class="question-title">Optional: Voice Tone Analysis</div>
                 <p style="text-align: center; color: var(--text-secondary); margin-bottom: 20px;">
-                    We'll ask you to say a few specific sentences to analyze your voice tone, pitch, and emotional state.
+                    Say a few short sentences out loud. MoodLens listens to <em>how</em> you say them (pitch, pace, pauses, loudness), not the words.
+                    🔒 The recording is analyzed on this device and never uploaded.
                 </p>
                 <div id="voicePromptsContainer">
                     <!-- Voice prompts will be loaded here -->
@@ -522,6 +523,7 @@
     </div>
 
     <script type="module" src="{{ url_for('static', filename='js/face-analyzer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/voice-analyzer.js') }}"></script>
     <script>
         let currentInitialQuestion = 0;
         let currentJournalingQuestion = 0;
@@ -531,7 +533,6 @@
         let voicePrompts = [];
         let initialResponses = {};
         let journalingResponses = {};
-        let voiceRecordings = {};
         let capturedImage = null;
         let stream = null;
         let mediaRecorder = null;
@@ -746,11 +747,35 @@
             }
         }
 
+        // ---- Voice step: on-device voice analysis ----
+        let voiceFeatures = {};
+        let voicePlayback = {};
+        let micStream = null;
+
+        function setRecordingStatus(text, color) {
+            const el = document.getElementById('recordingStatus');
+            el.textContent = text;
+            el.style.color = color || 'var(--text-secondary)';
+            el.style.fontWeight = '500';
+        }
+
+        function stopMic() {
+            if (micStream) {
+                micStream.getTracks().forEach(track => track.stop());
+                micStream = null;
+            }
+        }
+
         async function startRecording() {
+            if (!window.MoodLensVoice) {
+                setRecordingStatus("Voice analysis isn't available in this browser. You can skip this step.");
+                return;
+            }
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorder = new MediaRecorder(stream);
+                micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(micStream);
                 recordedChunks = [];
+                const promptId = voicePrompts[currentVoicePrompt].id;
 
                 mediaRecorder.ondataavailable = (event) => {
                     if (event.data.size > 0) {
@@ -758,13 +783,28 @@
                     }
                 };
 
-                mediaRecorder.onstop = () => {
-                    const blob = new Blob(recordedChunks, { type: 'audio/wav' });
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                        voiceRecordings[voicePrompts[currentVoicePrompt].id] = reader.result;
-                    };
-                    reader.readAsDataURL(blob);
+                mediaRecorder.onstop = async () => {
+                    stopMic();
+                    const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType });
+                    if (voicePlayback[promptId]) URL.revokeObjectURL(voicePlayback[promptId]);
+                    voicePlayback[promptId] = URL.createObjectURL(blob);
+                    setRecordingStatus('Listening back on this device…');
+                    try {
+                        const features = await window.MoodLensVoice.analyzeBlob(blob);
+                        if (!features) {
+                            delete voiceFeatures[promptId];
+                            setRecordingStatus("Couldn't hear much speech. Try again a little louder or closer to the mic.", 'var(--accent)');
+                        } else {
+                            voiceFeatures[promptId] = features;
+                            setRecordingStatus('✅ Got it!', 'var(--secondary)');
+                            document.getElementById('continueFromVoiceBtn').disabled = false;
+                        }
+                    } catch (error) {
+                        console.error('Voice analysis error:', error);
+                        setRecordingStatus("Sorry, that recording couldn't be analyzed. Try again or skip.", 'var(--accent)');
+                    }
+                    document.getElementById('playBtn').style.display = 'inline-block';
+                    document.getElementById('nextVoiceBtn').style.display = 'inline-block';
                 };
 
                 mediaRecorder.start();
@@ -773,13 +813,12 @@
                 const btn = document.getElementById('recordBtn');
                 btn.textContent = '⏹️ Stop Recording';
                 btn.classList.add('recording');
-                document.getElementById('recordingStatus').innerHTML = 
-                    '<div style="color: var(--accent); font-weight: 500;">🎙️ Recording... (speak for 3-5 seconds)</div>';
+                setRecordingStatus('🎙️ Recording… (speak for 3–5 seconds)', 'var(--accent)');
 
             } catch (error) {
                 console.error('Recording error:', error);
-                alert('Microphone access denied. You can continue without voice analysis.');
-                nextVoicePrompt();
+                stopMic();
+                setRecordingStatus('Microphone access was blocked or no mic was found. You can skip this step.', 'var(--accent)');
             }
         }
 
@@ -789,52 +828,30 @@
                 isRecording = false;
 
                 const btn = document.getElementById('recordBtn');
-                btn.textContent = '🎙️ Start Recording';
+                btn.textContent = '🎙️ Record Again';
                 btn.classList.remove('recording');
-                document.getElementById('recordingStatus').innerHTML = 
-                    '<div style="color: var(--secondary); font-weight: 500;">✅ Recording complete!</div>';
-
-                // Show play and next buttons
-                document.getElementById('playBtn').style.display = 'inline-block';
-                document.getElementById('nextVoiceBtn').style.display = 'inline-block';
             }
         }
 
         function playRecording() {
-            // Check if recording exists
-            const currentPromptId = voicePrompts[currentVoicePrompt].id;
-            if (!voiceRecordings[currentPromptId]) {
-                alert('No recording to play');
-                return;
-            }
-
-            const audioDataUrl = voiceRecordings[currentPromptId];
-            
-            // Create audio element and play
-            const audio = new Audio(audioDataUrl);
-            
-            // Visual feedback
+            const url = voicePlayback[voicePrompts[currentVoicePrompt].id];
+            if (!url) return;
             const playBtn = document.getElementById('playBtn');
-            playBtn.textContent = '⏸️ Stop';
+            const audio = new Audio(url);
             playBtn.disabled = true;
-            
-            audio.onended = () => {
-                playBtn.textContent = '▶️ Play';
-                playBtn.disabled = false;
-            };
-            
-            audio.onerror = () => {
-                alert('Could not play recording');
-                playBtn.textContent = '▶️ Play';
-                playBtn.disabled = false;
-            };
-            
-            audio.play().catch(error => {
-                console.error('Playback error:', error);
-                alert('Playback failed. Continue to next prompt?');
-                playBtn.textContent = '▶️ Play';
-                playBtn.disabled = false;
-            });
+            const reset = () => { playBtn.disabled = false; };
+            audio.onended = reset;
+            audio.onerror = reset;
+            audio.play().catch(reset);
+        }
+
+        // Average this check-in's recordings and attach the student's own baseline.
+        function buildVoiceSignals() {
+            if (!window.MoodLensVoice) return null;
+            const combined = window.MoodLensVoice.combine(Object.values(voiceFeatures));
+            if (!combined) return null;
+            combined.baseline = window.MoodLensVoice.loadBaseline(localStorage);
+            return combined;
         }
 
         function nextVoicePrompt() {
@@ -846,7 +863,13 @@
         }
 
         function skipVoiceAnalysis() {
-            voiceRecordings = {};
+            if (isRecording && mediaRecorder) {
+                mediaRecorder.onstop = null;
+                mediaRecorder.stop();
+                isRecording = false;
+            }
+            stopMic();
+            voiceFeatures = {};
             showFaceCapture();
         }
 
@@ -1010,10 +1033,12 @@
             try {
                 // Face and voice stay on this device; they will be analyzed
                 // in the browser, so nothing but answers and text is sent.
+                const voiceSignals = buildVoiceSignals();
                 const analysisData = {
                     initial_responses: initialResponses,
                     journaling_responses: journalingResponses,
                     face_signals: faceSignals,
+                    voice_signals: voiceSignals,
                     client_time: localISOString()
                 };
                 
@@ -1035,6 +1060,9 @@
                 
                 if (result.check_in) {
                     saveCheckIn(result.check_in);
+                }
+                if (voiceSignals && result.voice_reflection) {
+                    window.MoodLensVoice.rememberFeatures(localStorage, voiceSignals);
                 }
                 
                 // Show results
@@ -1106,6 +1134,22 @@
                 </div>`;
         }
 
+        function voiceReflectionHTML(reflection) {
+            if (!reflection) {
+                return '';
+            }
+            const prompt = reflection.reflection_prompt
+                ? `<p style="margin-top: 12px; font-weight: 500; color: var(--text-primary);">🤔 ${escapeHTML(reflection.reflection_prompt)}</p>`
+                : '';
+            return `
+                <div style="background: var(--background); border-radius: 12px; padding: 20px; margin-bottom: 30px; text-align: left;">
+                    <h3 style="margin-bottom: 10px; color: var(--text-primary);">🎙️ What your voice showed</h3>
+                    <p style="color: var(--text-primary);">${escapeHTML(reflection.summary)}</p>
+                    ${prompt}
+                    <p style="margin-top: 12px; font-size: 0.85rem; color: var(--text-secondary);">${escapeHTML(reflection.note)}</p>
+                </div>`;
+        }
+
         function crisisBannerHTML(result) {
             if (!result.crisis_detected || !result.crisis_resources || !result.crisis_resources.length) {
                 return '';
@@ -1152,6 +1196,7 @@
                     </div>
                     
                     ${faceReflectionHTML(result.face_reflection)}
+                    ${voiceReflectionHTML(result.voice_reflection)}
                     
                     <div style="margin-bottom: 30px;">
                         <h3 style="color: var(--text-primary); margin-bottom: 15px;">⚡ DO THIS RIGHT NOW (2 min):</h3>
@@ -1197,7 +1242,9 @@
             currentVoicePrompt = 0;
             initialResponses = {};
             journalingResponses = {};
-            voiceRecordings = {};
+            voiceFeatures = {};
+            Object.values(voicePlayback).forEach(url => URL.revokeObjectURL(url));
+            voicePlayback = {};
             capturedImage = null;
             faceSignals = null;
             

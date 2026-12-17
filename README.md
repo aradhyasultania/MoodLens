@@ -72,8 +72,7 @@ moodlens-project/
 │   │   └── pattern_tracker.py       # Historical tracking
 │   │
 │   ├── analysis/               # Analysis modules
-│   │   ├── voice_tone_analyzer.py    # Voice analysis
-│   │   └── advanced_text_analysis.py # Text sentiment
+│   │   └── advanced_text_analysis.py # Text sentiment (optional, ML)
 │   │
 │   └── utils/                  # Utility functions
 │
@@ -144,7 +143,7 @@ The repo also includes a `render.yaml` Blueprint and a `Dockerfile`. In Render c
 - Check-in history is stored **only in the student's browser** (`localStorage`). The server keeps no history; the Patterns page sends the browser's records to `/api/patterns` to be summarized and nothing is saved.
 - Journal text is used for analysis and is never stored, even in the browser record.
 - Photos are never uploaded. The face model runs in the browser on a few camera frames, and only the averaged expression scores (e.g. `{"sad": 0.4, "neutral": 0.5, ...}`) are sent. The model (~90 MB) downloads once and is cached by the browser.
-- Voice recordings are not uploaded either; voice analysis is moving into the browser next.
+- Voice recordings are not uploaded either. The browser measures pitch, pitch movement, loudness, pace and pauses (Web Audio API) and sends only those numbers. After 3 check-ins with voice, it compares the student with **their own** usual voice (kept in `localStorage`) rather than general averages.
 - If journaling contains crisis language, the results page shows crisis resources (988, Crisis Text Line, findahelpline.com) at the top.
 
 ---
@@ -183,6 +182,7 @@ Click any action to see:
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest
+node --test tests/js/*.test.js   # voice feature extraction
 ```
 
 CI runs the tests on Python 3.10, 3.12 and 3.13 and builds and smoke-tests the Docker image on every pull request.
