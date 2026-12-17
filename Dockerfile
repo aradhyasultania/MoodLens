@@ -12,7 +12,7 @@ RUN pip install -r requirements.txt
 COPY moodlens_simplified.py .
 COPY src ./src
 COPY templates ./templates
-COPY static ./static
+COPY public ./public
 
 RUN useradd --create-home appuser
 USER appuser
