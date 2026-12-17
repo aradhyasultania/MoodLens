@@ -159,3 +159,9 @@ def test_pattern_tracker_does_not_write_files(tmp_path, monkeypatch):
 ])
 def test_detect_crisis_language(text, expected):
     assert detect_crisis_language([text]) is expected
+
+
+def test_vercel_entrypoint_exposes_app():
+    import app as entry
+
+    assert entry.app is app

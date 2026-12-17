@@ -41,7 +41,9 @@ MAX_JOURNAL_ENTRIES = 20
 MAX_JOURNAL_CHARS = 5000
 MAX_DAYS = 365
 
-app = Flask(__name__)
+# Static files live in public/static so Vercel's CDN serves them at /static/...
+# (Vercel serves public/ directly); Flask serves the same files locally.
+app = Flask(__name__, static_folder="public/static", static_url_path="/static")
 
 _secret = os.environ.get("SECRET_KEY")
 if not _secret:

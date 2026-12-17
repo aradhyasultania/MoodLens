@@ -124,9 +124,18 @@ docker build -t moodlens .
 docker run -p 8000:8000 -e SECRET_KEY=change-me moodlens
 ```
 
-### Deploy to Render (free)
+### Deploy to Vercel (free)
 
-The repo includes a `render.yaml` Blueprint. In Render choose **New → Blueprint**, pick this repository, and it builds the Dockerfile on the free plan with a generated `SECRET_KEY`. `/health` is used as the health check.
+MoodLens keeps no data on the server, so it runs as a single Vercel Function. `app.py` is the entrypoint, `vercel.json` holds the function settings, and files in `public/` are served from Vercel's CDN.
+
+1. Sign in at [vercel.com](https://vercel.com) with GitHub (the free Hobby plan is enough).
+2. Choose **Add New → Project**, import this repository, and keep the detected settings.
+3. Under **Environment Variables**, add `SECRET_KEY` with a long random value (e.g. the output of `python -c "import secrets; print(secrets.token_hex(32))"`).
+4. Select **Deploy**. Every push to `main` then redeploys automatically, and pull requests get preview links.
+
+### Deploy to Render (alternative)
+
+The repo also includes a `render.yaml` Blueprint and a `Dockerfile`. In Render choose **New → Blueprint** and pick this repository.
 
 ---
 
