@@ -35,7 +35,6 @@ This will install:
 - Flask (web framework)
 - Hugging Face Transformers (AI models)
 - PyTorch (deep learning)
-- OpenCV (computer vision)
 - NumPy, SciPy (data analysis)
 - librosa (audio processing)
 
