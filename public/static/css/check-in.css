@@ -70,6 +70,7 @@
 }
 .ring-labels { display: flex; justify-content: space-between; margin-top: 12px; font-weight: 600; }
 
+.welcome-back { position: relative; margin-top: clamp(20px, 4vh, 40px); font-weight: 600; font-size: 1.2rem; }
 .hero-foot {
     position: relative;
     display: flex;
@@ -167,7 +168,7 @@
 
 /* ---- Privacy ---- */
 .privacy .display { margin-bottom: 32px; }
-.privacy-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(32px, 6vw, 96px); max-width: 1000px; margin-bottom: 44px; }
+.privacy-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 32px clamp(32px, 5vw, 72px); max-width: 1240px; margin-bottom: 44px; }
 .privacy-cols p + p { margin-top: 14px; }
 
 /* ---- Flow: question on the left, the lens on the right ---- */
@@ -249,6 +250,7 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
 }
 .word-chip strong { font-size: 1.6rem; letter-spacing: -0.035em; line-height: 1.1; }
 .word-chip span { color: var(--muted); }
+.word-chip em { font-style: normal; font-weight: 600; }
 .word-chip:hover { border-color: var(--ink); }
 .word-chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .word-chip[aria-pressed="true"] span { color: #D8D6E0; }

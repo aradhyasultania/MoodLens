@@ -23,6 +23,7 @@
                     <input type="range" id="focusRing" min="0" max="100" value="0" aria-valuetext="fine">
                     <div class="ring-labels" aria-hidden="true"><span>Vague</span><span>Closer</span><span>Exact</span></div>
                 </div>
+                <p class="welcome-back" id="welcomeBack" hidden></p>
                 <div class="hero-foot">
                     <p class="lead">“Fine” is out of focus. Answer a few questions and find the exact word for what you feel.</p>
                     <div class="hero-actions">
@@ -78,13 +79,20 @@
                     <div>
                         <h3 class="section-title">Never leaves your device</h3>
                         <p>Camera images and voice recordings. They’re read inside your browser, and only a few numbers, such as expression scores and speaking pace, are used.</p>
-                        <p>Your check-in history. It’s saved in this browser, and you can delete it whenever you like.</p>
+                        {% if not accounts %}<p>Your check-in history. It’s saved in this browser, and you can delete it whenever you like.</p>{% endif %}
                     </div>
                     <div>
                         <h3 class="section-title">Sent, but not kept</h3>
                         <p>Your answers and what you write go to MoodLens to work out which words might fit. They aren’t saved there.</p>
-                        <p>There’s no account, so nothing is tied to your name.</p>
+                        {% if not accounts %}<p>There’s no account, so nothing is tied to your name.</p>{% endif %}
                     </div>
+                    {% if accounts %}
+                    <div>
+                        <h3 class="section-title">Saved where you choose</h3>
+                        <p>Your check-in history stays in this browser unless you sign in. Then it’s also saved to <a href="/account">your account</a>, so you can see it on any device.</p>
+                        <p>Your account never includes what you write, and you can delete it whenever you like.</p>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
 
@@ -589,7 +597,7 @@
             if (!window.MoodLensVoice) return null;
             const combined = window.MoodLensVoice.combine(Object.values(voiceFeatures));
             if (!combined) return null;
-            combined.baseline = window.MoodLensVoice.loadBaseline(localStorage);
+            combined.baseline = window.MoodLensVoice.loadBaseline(MoodLensStore);
             return combined;
         }
 
@@ -798,7 +806,7 @@
                     saveCheckIn(result.check_in);
                 }
                 if (voiceSignals && result.voice_reflection) {
-                    window.MoodLensVoice.rememberFeatures(localStorage, voiceSignals);
+                    window.MoodLensVoice.rememberFeatures(MoodLensStore, voiceSignals);
                 }
                 
                 // Show results
@@ -824,15 +832,15 @@
             return shifted.toISOString().slice(0, 19);
         }
 
-        // Check-in history lives only in this browser.
+        // History lives in this browser, and in the student's account if they signed in.
         const HISTORY_KEY = 'moodlens_check_ins';
         const MAX_STORED_CHECK_INS = 1000;
 
         function saveCheckIn(checkIn) {
             try {
-                const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+                const stored = JSON.parse(MoodLensStore.getItem(HISTORY_KEY) || '[]');
                 stored.push(checkIn);
-                localStorage.setItem(HISTORY_KEY, JSON.stringify(stored.slice(-MAX_STORED_CHECK_INS)));
+                MoodLensStore.setItem(HISTORY_KEY, JSON.stringify(stored.slice(-MAX_STORED_CHECK_INS)));
             } catch (error) {
                 console.error('Could not save check-in locally:', error);
             }
@@ -908,11 +916,14 @@
                 </div>`;
         }
 
+        // Actions that helped this student before come first.
         function actionRowsHTML(actions) {
-            return `<ul class="rows">${actions.map(action => `
+            const helped = MoodLensStore.helpfulActions(MoodLensStore.history());
+            const first = actions.filter(a => helped.includes(a.name));
+            return `<ul class="rows">${[...first, ...actions.filter(a => !first.includes(a))].map(action => `
                 <li><button class="row" data-action="${escapeHTML(action.name)}" onclick="showActionDetails(this.dataset.action)">
                     <span class="row-title">${escapeHTML(action.name)}</span>
-                    <span class="row-meta">${escapeHTML(action.duration)}</span>
+                    <span class="row-meta">${first.includes(action) ? 'Helped you before · ' : ''}${escapeHTML(action.duration)}</span>
                 </button></li>`).join('')}</ul>`;
         }
 
@@ -965,6 +976,7 @@
                     <button class="btn" onclick="startNewCheckIn()">New check-in</button>
                     <button class="btn primary" onclick="viewPatterns()">See your patterns</button>
                 </div>
+                ${MoodLensAccount.enabled && !MoodLensStore.account() ? '<p class="small" style="margin-top: 24px;">This check-in is saved in this browser. <a href="/account">Sign in</a> to see it on your other devices.</p>' : ''}
             `;
             
             document.getElementById('resultsStep').innerHTML = resultsHTML;
@@ -988,28 +1000,34 @@
             }[level] || 'Treat this as a first guess.';
         }
 
-        // Update the stored record for this check-in (kept only in this browser).
+        // Update the stored record for this check-in.
         function updateStoredCheckIn(change) {
             if (!lastResult || !lastResult.check_in) return;
             try {
-                const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+                const stored = JSON.parse(MoodLensStore.getItem(HISTORY_KEY) || '[]');
                 const record = stored.find(r => r.timestamp === lastResult.check_in.timestamp);
                 if (!record) return;
                 change(record);
-                localStorage.setItem(HISTORY_KEY, JSON.stringify(stored));
+                MoodLensStore.setItem(HISTORY_KEY, JSON.stringify(stored));
             } catch (error) {
                 console.error('Could not update check-in:', error);
             }
         }
 
+        // Words this student has chosen before, so the ladder can point them out.
+        let usedWords = {};
+
         function wordChipHTML(item) {
+            const times = usedWords[item.word];
+            const used = times ? `<em>You’ve used this ${times === 1 ? 'once' : `${times} times`}</em>` : '';
             return `<button class="word-chip" aria-pressed="false" data-word="${escapeHTML(item.word)}"
-                        onclick="chooseWord(this.dataset.word)"><strong>${escapeHTML(item.word)}</strong><span>${escapeHTML(item.hint)}</span></button>`;
+                        onclick="chooseWord(this.dataset.word)"><strong>${escapeHTML(item.word)}</strong><span>${escapeHTML(item.hint)}</span>${used}</button>`;
         }
 
         async function renderWordLadder(result) {
             const container = document.getElementById('wordLadder');
             if (!container) return;
+            usedWords = MoodLensStore.wordCounts(MoodLensStore.history());
             try {
                 if (!emotionWords) {
                     const response = await fetch('/api/emotion-words');

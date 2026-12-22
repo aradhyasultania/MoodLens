@@ -4,9 +4,11 @@ MoodLens Flask app.
 Guided emotional check-in: multiple-choice questions, directed journaling,
 and face and voice signals computed in the browser.
 
-Check-in history is not stored on the server. Each check-in record is
+Check-in history is not stored by this app. Each check-in record is
 returned to the browser, which keeps it in localStorage and sends it back
-when the student opens their patterns page.
+when the student opens their patterns page. Students who sign in also have
+their records saved to Supabase, straight from the browser (see
+public/static/js/account.js and supabase/moodlens.sql).
 """
 
 import logging
@@ -14,7 +16,7 @@ import os
 import secrets
 from datetime import datetime
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
 
 from src.core.emotion_detector import UnifiedEmotionDetector
@@ -139,10 +141,27 @@ def _parse_client_time(raw):
     return parsed.replace(tzinfo=None)
 
 
+def _accounts_config():
+    """Supabase settings for the browser, or None while accounts are switched off."""
+    url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+    key = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "").strip()
+    if not url or not key:
+        return None
+    # This key is sent to every visitor. A secret key here would open the whole database.
+    if not key.startswith("sb_publishable_"):
+        logger.error("SUPABASE_PUBLISHABLE_KEY must start with sb_publishable_; accounts are off")
+        return None
+    return {
+        "url": url,
+        "key": key,
+        "library": url_for("static", filename="js/vendor/supabase-2.121.0.js"),
+    }
+
+
 @app.context_processor
-def inject_crisis_resources():
-    """Every page shows the "Get help now" sheet."""
-    return {"crisis_resources": CRISIS_RESOURCES}
+def inject_shared():
+    """Every page shows the "Get help now" sheet and knows whether accounts are on."""
+    return {"crisis_resources": CRISIS_RESOURCES, "accounts": _accounts_config()}
 
 
 @app.route("/")
@@ -305,7 +324,7 @@ def get_audio_script(script_type):
 
 @app.route("/api/patterns", methods=["POST"])
 def get_patterns():
-    """Summarize the check-ins the browser sends (stored on the student's device)."""
+    """Summarize the check-ins the browser sends."""
     data = _json_body()
     check_ins = data.get("check_ins", [])
     if not isinstance(check_ins, list):
@@ -334,6 +353,12 @@ def history():
     return render_template(
         "history.html", word_moods=word_moods, mood_family=MOOD_FAMILY, mood_labels=MOOD_LABELS
     )
+
+
+@app.route("/account")
+def account():
+    """Sign in, sign out, and manage saved data"""
+    return render_template("account.html")
 
 
 @app.route("/results")

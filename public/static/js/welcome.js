@@ -7,6 +7,18 @@
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const shape = (energy_level, thoughts, physical, feeling_like) => ({ energy_level, thoughts, physical, feeling_like });
 
+    // ---- Someone who has checked in before ----
+    function welcomeBack() {
+        const last = window.MoodLensStore.history().slice(-1)[0];
+        const account = window.MoodLensStore.account();
+        const name = account && account.name;
+        $('welcomeBack').hidden = !last && !name;
+        $('welcomeBack').textContent = `Welcome back${name ? `, ${name}` : ''}.`
+            + (last && last.chosen_word ? ` Last time, you felt ${last.chosen_word}.` : '');
+    }
+    window.addEventListener('moodlens:account', welcomeBack);
+    welcomeBack();
+
     // ---- Hero: turning the ring takes a feeling from vague to exact ----
     const FEELINGS = [
         { words: ['fine', 'sad', 'homesick'], moods: ['grey', 'blue', 'blue'], shape: shape('moderate', 'racing', 'neutral', 'crying') },

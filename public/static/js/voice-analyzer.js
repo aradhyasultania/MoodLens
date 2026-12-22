@@ -174,7 +174,7 @@
         return out;
     }
 
-    // The student's own baseline: medians of their recent check-ins, kept only on this device.
+    // The student's own baseline: medians of their recent check-ins.
     function loadBaseline(storage) {
         try {
             const history = JSON.parse(storage.getItem(BASELINE_KEY) || '[]');

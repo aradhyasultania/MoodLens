@@ -1,9 +1,6 @@
-// Patterns page: the last four weeks as shapes, read from this browser's history.
+// Patterns page: the last four weeks as shapes, read from the student's history.
 
 (function () {
-    const HISTORY_KEY = 'moodlens_check_ins';
-    // The student's usual voice, saved by voice-analyzer.js (current and older key).
-    const VOICE_KEYS = ['moodlens_voice_baseline_v2', 'moodlens_voice_baseline'];
     const DAYS_SHOWN = 28;
     const FAMILY_NAMES = { red: 'Tense, upset', yellow: 'Upbeat', blue: 'Low, drained', green: 'Calm', grey: 'Flat' };
     const INSIGHT_TITLES = {
@@ -38,12 +35,8 @@
     let pickedShape = null;
 
     function readHistory() {
-        try {
-            const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-            return Array.isArray(stored) ? stored.filter(c => c && c.date && c.emotion && c.timestamp) : [];
-        } catch (error) {
-            return [];
-        }
+        const stored = window.MoodLensStore.history();
+        return Array.isArray(stored) ? stored.filter(c => c && c.date && c.emotion && c.timestamp) : [];
     }
 
     // ---- The month ----
@@ -225,28 +218,56 @@
         });
     });
 
-    $('deleteHistory').addEventListener('click', () => $('deleteSheet').showModal());
-    $('confirmDelete').addEventListener('click', () => {
-        [HISTORY_KEY, ...VOICE_KEYS].forEach(key => localStorage.removeItem(key));
+    $('deleteHistory').addEventListener('click', () => {
+        $('deleteError').textContent = '';
+        $('deleteSheet').showModal();
+    });
+    $('confirmDelete').addEventListener('click', async () => {
+        try {
+            await window.MoodLensAccount.deleteHistory();
+        } catch (error) {
+            console.error('Could not delete history:', error);
+            $('deleteError').textContent = 'Couldn’t reach your account, so nothing was deleted. Check your connection and try again.';
+            return;
+        }
         $('deleteSheet').close();
         stopPlaying();
         showEmpty();
     });
 
-    checkIns = readHistory();
-    if (!checkIns.length) {
-        showEmpty();
-        return;
+    function show() {
+        const signedIn = Boolean(window.MoodLensStore.account());
+        if (signedIn) $('storedWhere').textContent = 'Your check-in history is saved to your account, with a copy in this browser.';
+        $('deleteWhere').textContent = signedIn ? 'your account and this browser' : 'this browser';
+        if (playing) stopPlaying();
+        checkIns = readHistory();
+        if (!checkIns.length) {
+            showEmpty();
+            return;
+        }
+        $('emptyState').hidden = true;
+        $('patternsContent').hidden = false;
+        renderDays();
+        picked = -1;
+        const latest = days.findLastIndex(d => d.list.length);
+        $('playMonth').hidden = latest < 0;
+        if (latest >= 0) {
+            pickedShape = pickedShape || Shape.live($('pickedShape'), days[latest].list[0].user_responses, { follow: $('patterns') });
+            pick(latest);
+        } else {
+            $('pickedDate').textContent = 'No check-ins in the last four weeks.';
+        }
+        loadPeriod(period);
     }
-    $('patternsContent').hidden = false;
-    renderDays();
-    const latest = days.findLastIndex(d => d.list.length);
-    if (latest >= 0) {
-        pickedShape = Shape.live($('pickedShape'), days[latest].list[0].user_responses, { follow: $('patterns') });
-        pick(latest);
-    } else {
-        $('pickedDate').textContent = 'No check-ins in the last four weeks.';
-        $('playMonth').hidden = true;
-    }
-    loadPeriod(DAYS_SHOWN);
+
+    show();
+    if (location.hash === '#delete') $('delete').scrollIntoView();
+    // Signed in: the account may have check-ins from another device.
+    let shown = JSON.stringify(checkIns);
+    window.addEventListener('moodlens:account', () => {
+        const now = JSON.stringify(readHistory());
+        if (now === shown) return;
+        shown = now;
+        show();
+    });
 })();

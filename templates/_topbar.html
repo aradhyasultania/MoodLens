@@ -4,6 +4,7 @@
         <a href="/" {% if active == 'checkin' %}aria-current="page"{% endif %}>Check in</a>
         <a href="/history" {% if active == 'patterns' %}aria-current="page"{% endif %}>Patterns</a>
         <a href="/results" {% if active == 'tools' %}aria-current="page"{% endif %}>Tools</a>
+        {% if accounts %}<a href="/account" {% if active == 'account' %}aria-current="page"{% endif %}>Account</a>{% endif %}
     </nav>
     <button type="button" class="help-link" onclick="document.getElementById('helpSheet').showModal()">Get help now</button>
 </header>
