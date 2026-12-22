@@ -189,7 +189,7 @@
     function showEmpty() {
         $('patternsContent').hidden = true;
         $('emptyState').hidden = false;
-        Shape.live($('emptyShape'), { energy_level: 'moderate', thoughts: 'flowing', physical: 'relaxed', feeling_like: 'laughing' }, { follow: $('patterns') });
+        Shape.live($('emptyShape'), { energy_level: 'moderate', thoughts: 'flowing', physical: 'relaxed', feeling_like: 'laughing' }, { follow: $('patterns'), soft: 2.6 });
     }
 
     // ---- Wiring ----

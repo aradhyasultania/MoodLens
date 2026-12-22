@@ -84,7 +84,7 @@ button.day { cursor: pointer; }
 .pt-delete { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; }
 
 .empty { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 48px; min-height: min(68vh, 700px); }
-.empty-shape { width: min(100%, 460px); justify-self: center; color: var(--mood-grey); filter: blur(12px); }
+.empty-shape { width: min(100%, 460px); justify-self: center; color: var(--mood-grey); }
 
 /* ---- Tools ---- */
 .breathe {

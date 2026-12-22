@@ -20,7 +20,7 @@
                 <div class="ring">
                     <label class="visually-hidden" for="focusRing">Focus ring: turn it to go from a vague word to an exact one</label>
                     <div class="ring-scale" id="ringScale" aria-hidden="true"></div>
-                    <input type="range" id="focusRing" min="0" max="100" value="0" aria-valuetext="fine">
+                    <input type="range" id="focusRing" min="0" max="100" step="any" value="0" aria-valuetext="fine">
                     <div class="ring-labels" aria-hidden="true"><span>Vague</span><span>Closer</span><span>Exact</span></div>
                 </div>
                 <div class="hero-foot">
@@ -36,11 +36,11 @@
             <div class="band">
                 <h2 class="display focus-read">Blurry to exact in about four minutes</h2>
                 <ol class="how">
-                    <li><div class="how-shape" data-soft="9" data-answers='{"energy_level":"high"}'></div><h3>Answer four questions</h3><p>Energy, thoughts, body, and what you feel like doing. Your answers draw the shape.</p>
+                    <li><div class="how-shape" data-soft="4" data-answers='{"energy_level":"high"}'></div><h3>Answer four questions</h3><p>Energy, thoughts, body, and what you feel like doing. Your answers draw the shape.</p>
                         <div class="demo demo-pills" aria-hidden="true"><span>High</span><span>Racing</span><span>Tense</span></div></li>
-                    <li><div class="how-shape" data-soft="5" data-answers='{"energy_level":"high","thoughts":"racing"}'></div><h3>Write a little</h3><p>A few prompts that follow from your answers. Leave any of them blank.</p>
+                    <li><div class="how-shape" data-soft="2.3" data-answers='{"energy_level":"high","thoughts":"racing"}'></div><h3>Write a little</h3><p>A few prompts that follow from your answers. Leave any of them blank.</p>
                         <div class="demo demo-note" aria-hidden="true"><span>Two papers due Friday.</span></div></li>
-                    <li><div class="how-shape" data-soft="2.5" data-answers='{"energy_level":"high","thoughts":"racing","physical":"tense"}'></div><h3>Add your voice or face</h3><p>Optional. Your body sometimes says something your words don’t.</p>
+                    <li><div class="how-shape" data-soft="1.1" data-answers='{"energy_level":"high","thoughts":"racing","physical":"tense"}'></div><h3>Add your voice or face</h3><p>Optional. Your body sometimes says something your words don’t.</p>
                         <div class="demo demo-voice" aria-hidden="true">{% for i in range(22) %}<i style="--n: {{ (i * 37) % 23 }}"></i>{% endfor %}</div></li>
                     <li><div class="how-shape mood-red named" data-soft="0" data-answers='{"energy_level":"high","thoughts":"racing","physical":"tense","feeling_like":"screaming"}'></div><h3>Pick the word</h3><p>MoodLens suggests a direction. You decide which word is true.</p>
                         <div class="demo demo-pills" aria-hidden="true"><span>behind</span><span class="on">swamped</span></div></li>
@@ -252,16 +252,15 @@
 
         // ---- The lens: the student's answers as a shape that sharpens step by step ----
         let lensShape = null;
-        const LENS_SOFTNESS = { journalingStep: 14, voiceStep: 11, faceStep: 9, analysisStep: 16, resultsStep: 7 };
+        const LENS_SOFTNESS = { journalingStep: 2.8, voiceStep: 2.2, faceStep: 1.8, analysisStep: 3.2, resultsStep: 1.4 };
 
         function updateLens() {
-            const lens = document.getElementById('lens');
             if (!lensShape) {
-                lensShape = window.MoodLensShape.live(document.getElementById('lensShape'), {}, { follow: document.body });
+                lensShape = window.MoodLensShape.live(document.getElementById('lensShape'), {}, { follow: document.body, soft: 6.8 });
             }
             const step = document.body.dataset.step;
             const answered = Object.keys(initialResponses).length;
-            lens.style.setProperty('--soft', LENS_SOFTNESS[step] || 34 - answered * 4);
+            lensShape.soften(LENS_SOFTNESS[step] || 6.8 - answered * 0.8, 5);
             lensShape.set(initialResponses);
             if (step === 'welcomeStep' || step === 'initialQuestionsStep') {
                 setLensMood(null);
@@ -1044,9 +1043,8 @@
                 chip.setAttribute('aria-pressed', String(chip.dataset.word === word));
             });
             // The word brings the shape fully into focus.
-            const lens = document.getElementById('lens');
             setLensMood(item.mood);
-            lens.style.setProperty('--soft', 0);
+            lensShape.soften(0, 5);
             document.getElementById('lensWord').textContent = word;
             refocus('lensWord');
             lensShape.pulse(3);

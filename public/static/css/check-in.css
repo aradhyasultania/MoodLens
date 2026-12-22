@@ -23,7 +23,6 @@
     width: min(86vh, 62vw);
     color: #fff;
     transform: translateY(-58%);
-    filter: blur(var(--soft, 0));
 }
 .hero-line {
     position: relative;
@@ -33,15 +32,23 @@
     line-height: 0.92;
     letter-spacing: -0.065em;
 }
-.hero-line span { display: inline-block; filter: blur(var(--word-blur, 0)); }
+.hero-line span { display: inline-block; filter: blur(var(--word-blur, 0)); will-change: filter; }
 
 .ring { position: relative; }
 .ring-scale {
     height: 44px;
-    background: var(--ticks);
-    background-position-x: var(--turn, 0);
+    overflow: hidden;
     -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
     mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.ring-scale::before {
+    content: "";
+    display: block;
+    width: calc(100% + 250px);
+    height: 100%;
+    background: var(--ticks);
+    transform: translateX(var(--turn, 0));
+    will-change: transform;
 }
 .ring input {
     -webkit-appearance: none;
@@ -90,8 +97,7 @@
 .band .display { max-width: 13em; margin-bottom: clamp(36px, 5vw, 64px); }
 .how { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px clamp(24px, 3vw, 48px); }
 .how li { transition: transform 0.7s cubic-bezier(.2, .8, .2, 1); }
-.how-shape { width: min(100%, 220px); margin-bottom: 24px; color: #A9A8B6; filter: blur(var(--soft)); transition: filter 1.2s ease-out 0.2s; }
-.how .waiting .how-shape { filter: blur(26px); }
+.how-shape { width: min(100%, 220px); margin-bottom: 24px; color: #A9A8B6; }
 .how-shape.named { color: var(--mood); }
 .how h3 { font-size: 1.4rem; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 8px; }
 
@@ -190,7 +196,7 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
     background: var(--mood);
 }
 /* Colour blooms sit under everything else in the panel. */
-.lens-shape { position: relative; width: min(82%, 74vh); color: #fff; filter: blur(calc(var(--soft, 34) * var(--soft-unit, 1px))); transition: filter 0.7s; }
+.lens-shape { position: relative; width: min(82%, 74vh); color: #fff; }
 .lens-word {
     position: absolute;
     font-weight: 700;
@@ -296,7 +302,6 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
         height: calc(27svh + var(--bar));
         margin-top: calc(-1 * var(--bar));
         padding-top: var(--bar);
-        --soft-unit: 0.45px;
     }
     .lens-shape { width: min(27svh, 60vw); }
     .lens-note { inset: auto 12px 10px; font-size: 1rem; text-wrap: balance; }

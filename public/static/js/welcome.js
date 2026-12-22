@@ -24,7 +24,7 @@
     let timer = 0;
     let playing = !still;
 
-    const heroShape = Shape.live($('heroShape'), FEELINGS[0].shape, { follow: hero });
+    const heroShape = Shape.live($('heroShape'), FEELINGS[0].shape, { follow: hero, soft: 5.7 });
 
     function render() {
         const v = Number(ring.value);
@@ -39,7 +39,7 @@
         const wide = innerWidth > 860;
         Shape.bloom(hero, feeling.moods[stage], wide ? '74% 42%' : '70% 40%');
         hero.style.setProperty('--word-blur', `${blur.toFixed(4)}em`);
-        hero.style.setProperty('--soft', `${((1 - v / 100) * 44).toFixed(1)}px`);
+        heroShape.soften((1 - v / 100) * 5.7, 20);
         $('ringScale').style.setProperty('--turn', `${(-v * 2.4).toFixed(1)}px`);
     }
 
@@ -96,8 +96,13 @@
     // ---- Four steps: each shape is a little sharper than the last ----
     document.querySelectorAll('.how li').forEach(li => {
         const holder = li.querySelector('.how-shape');
-        const live = Shape.live(holder, JSON.parse(holder.dataset.answers), { follow: li });
-        holder.style.setProperty('--soft', `${holder.dataset.soft}px`);
+        const live = Shape.live(holder, JSON.parse(holder.dataset.answers), { follow: li, soft: 12 });
+        const focus = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            live.soften(Number(holder.dataset.soft), 3);
+            focus.disconnect();
+        }, { threshold: 0.5 });
+        focus.observe(holder);
         li.addEventListener('pointerenter', () => live.pulse(1.6));
     });
 

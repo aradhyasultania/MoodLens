@@ -21,7 +21,7 @@
 
     /* Mood fields (energy x pleasantness, as in the Mood Meter).
        Ink text passes 4.5:1 on all of them. */
-    --mood-red: #FF6A48;     /* high energy, unpleasant */
+    --mood-red: #FF5A72;     /* high energy, unpleasant */
     --mood-yellow: #FFC526;  /* high energy, pleasant */
     --mood-blue: #86ACFF;    /* low energy, unpleasant */
     --mood-green: #55CB8F;   /* low energy, pleasant */
@@ -326,6 +326,9 @@ dialog.sheet::backdrop { background: rgba(23, 19, 31, 0.55); }
 
 .shape { display: block; width: 100%; height: auto; overflow: visible; }
 .shape path { fill: currentColor; stroke: currentColor; stroke-width: 0; stroke-linejoin: round; }
+/* Drawn larger than its box so soft edges have room (see live() in feeling-shape.js). */
+.shape-live { display: block; width: 150%; margin: -25%; aspect-ratio: 1; pointer-events: none; }
+main { overflow-x: clip; }
 .shape.hollow path { fill: transparent; stroke-width: 8; }
 
 /* The one motion idea: things come into focus. */
@@ -336,14 +339,12 @@ dialog.sheet::backdrop { background: rgba(23, 19, 31, 0.55); }
 
 .bloom {
     position: absolute;
-    inset: 0;
+    border-radius: 50%;
     background: var(--mood);
+    will-change: transform;
     animation: bloom 0.85s cubic-bezier(.3, .7, .2, 1) both;
 }
-@keyframes bloom {
-    from { clip-path: circle(0 at var(--from)); }
-    to { clip-path: circle(150% at var(--from)); }
-}
+@keyframes bloom { from { transform: scale(0); } }
 
 /* Headings sharpen one word at a time as they scroll in (class set by script). */
 .focus-read span { transition: filter 0.6s, opacity 0.6s; }
