@@ -34,8 +34,6 @@
     --ticks: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 10px);
 }
 
-@view-transition { navigation: auto; }
-
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -63,9 +61,6 @@ button { font: inherit; color: inherit; }
     clip-path: inset(50%); white-space: nowrap;
 }
 
-.page { max-width: 760px; margin: 0 auto; padding: 0 var(--gutter) 72px; }
-.page.wide { max-width: 1320px; }
-
 /* ---- Top bar ---- */
 .topbar {
     position: relative;
@@ -76,8 +71,6 @@ button { font: inherit; color: inherit; }
     height: var(--bar);
     padding: 0 var(--gutter);
 }
-/* Full width even inside a narrow .page column. */
-.page > .topbar { width: 100vw; margin-left: calc(50% - 50vw); }
 
 .wordmark {
     display: inline-flex;
@@ -128,6 +121,8 @@ button { font: inherit; color: inherit; }
         background: var(--surface);
         border-top: 1px solid var(--line);
     }
+    .topbar { gap: 16px; }
+    .help-link { padding: 0 14px; }
     .tabs a { flex: 1; justify-content: center; padding: 0 8px; font-size: 1rem; }
 }
 
@@ -155,7 +150,6 @@ button { font: inherit; color: inherit; }
     letter-spacing: -0.025em;
     margin-bottom: 10px;
 }
-.eyebrow { font-size: 1rem; font-weight: 600; color: var(--muted); margin-bottom: 10px; }
 .lead { font-size: 1.2rem; max-width: 36em; margin-bottom: 28px; }
 .small { font-size: 1rem; color: var(--muted); }
 
@@ -351,9 +345,9 @@ dialog.sheet::backdrop { background: rgba(23, 19, 31, 0.55); }
     to { clip-path: circle(150% at var(--from)); }
 }
 
-/* Headings pull into focus as they scroll in (class set by script). */
-.unfocused { filter: blur(14px); opacity: 0.25; }
-.reveal { transition: filter 0.8s ease-out, opacity 0.8s ease-out; }
+/* Headings sharpen one word at a time as they scroll in (class set by script). */
+.focus-read span { transition: filter 0.6s, opacity 0.6s; }
+.focus-read .soft { filter: blur(0.14em); opacity: 0.3; }
 
 .footer {
     display: flex;
@@ -367,5 +361,4 @@ dialog.sheet::backdrop { background: rgba(23, 19, 31, 0.55); }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
-    @view-transition { navigation: none; }
 }

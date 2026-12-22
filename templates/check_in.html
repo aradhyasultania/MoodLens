@@ -27,42 +27,32 @@
                     <p class="lead">“Fine” is out of focus. Answer a few questions and find the exact word for what you feel.</p>
                     <div class="hero-actions">
                         <button class="btn primary" onclick="startCheckIn()">Start a check-in</button>
-                        <button class="btn quiet" id="nextFeeling" type="button">Another feeling</button>
+                        <button class="btn quiet" id="nextFeeling" type="button">Show another feeling</button>
                         <button class="btn quiet" id="pauseHero" type="button">Pause</button>
                     </div>
                 </div>
             </div>
 
-            <div class="statement"><p id="statement">“Fine” tells you nothing. “Homesick” tells you to call home. The exact word shows you what you need.</p></div>
-
-            <!-- Scrolling through this section sharpens the shape. -->
-            <div class="scene" id="scene">
-                <div class="scene-view mood-none" id="sceneView">
-                    <div class="scene-text">
-                        <h2 class="display">Blurry to exact in about four minutes</h2>
-                        <ol class="scene-steps">
-                            <li class="on"><h3>Answer four questions</h3><div class="step-more"><div><p>Energy, thoughts, body, and what you feel like doing. Each answer changes the shape.</p>
-                                <div class="demo demo-answers" aria-hidden="true"><span>High</span><span>Racing</span><span>Tense</span><span>Screaming</span></div></div></div></li>
-                            <li><h3>Write a little</h3><div class="step-more"><div><p>A few prompts that follow from your answers. Leave any of them blank.</p>
-                                <div class="demo demo-note" aria-hidden="true"><span>Two papers due Friday. I’ve started neither.</span></div></div></div></li>
-                            <li><h3>Add your voice or face</h3><div class="step-more"><div><p>Optional. Your body sometimes says something your words don’t.</p>
-                                <div class="demo demo-voice" aria-hidden="true">{% for i in range(36) %}<i style="--n: {{ (i * 37) % 23 }}"></i>{% endfor %}</div></div></div></li>
-                            <li><h3>Pick the word</h3><div class="step-more"><div><p>MoodLens suggests a direction. You decide which word is true.</p>
-                                <div class="demo demo-words" aria-hidden="true"><span>scattered</span><span class="on">swamped</span><span>behind</span></div></div></div></li>
-                        </ol>
-                    </div>
-                    <div class="scene-lens" aria-hidden="true"><div class="scene-shape" id="sceneShape"></div><p id="sceneWord">swamped</p></div>
-                    <div class="scene-ticks" aria-hidden="true"><i id="sceneTicks"></i></div>
-                </div>
+            <div class="band">
+                <h2 class="display focus-read">Blurry to exact in about four minutes</h2>
+                <ol class="how">
+                    <li><div class="how-shape" data-soft="9" data-answers='{"energy_level":"high"}'></div><h3>Answer four questions</h3><p>Energy, thoughts, body, and what you feel like doing. Your answers draw the shape.</p>
+                        <div class="demo demo-pills" aria-hidden="true"><span>High</span><span>Racing</span><span>Tense</span></div></li>
+                    <li><div class="how-shape" data-soft="5" data-answers='{"energy_level":"high","thoughts":"racing"}'></div><h3>Write a little</h3><p>A few prompts that follow from your answers. Leave any of them blank.</p>
+                        <div class="demo demo-note" aria-hidden="true"><span>Two papers due Friday.</span></div></li>
+                    <li><div class="how-shape" data-soft="2.5" data-answers='{"energy_level":"high","thoughts":"racing","physical":"tense"}'></div><h3>Add your voice or face</h3><p>Optional. Your body sometimes says something your words don’t.</p>
+                        <div class="demo demo-voice" aria-hidden="true">{% for i in range(22) %}<i style="--n: {{ (i * 37) % 23 }}"></i>{% endfor %}</div></li>
+                    <li><div class="how-shape mood-red named" data-soft="0" data-answers='{"energy_level":"high","thoughts":"racing","physical":"tense","feeling_like":"screaming"}'></div><h3>Pick the word</h3><p>MoodLens suggests a direction. You decide which word is true.</p>
+                        <div class="demo demo-pills" aria-hidden="true"><span>behind</span><span class="on">swamped</span></div></li>
+                </ol>
             </div>
 
             <div class="words" aria-labelledby="wordsTitle">
-                <h2 class="display reveal" id="wordsTitle">{{ word_count }} words that aren’t “fine”</h2>
-                <div class="word-cols">
+                <h2 class="display focus-read" id="wordsTitle">{{ word_count }} words that aren’t “fine”</h2>
                 {% for mood, words in emotion_words.items() %}
-                <div class="word-band mood-{{ mood_family[mood] }}{{ ' open' if loop.first }}">
-                    <h3><button type="button" aria-expanded="{{ 'true' if loop.first else 'false' }}">{{ mood_labels[mood] }}</button></h3>
-                    <div class="word-body">
+                <div class="word-band mood-{{ mood_family[mood] }}">
+                    <h3>{{ mood_labels[mood] }}</h3>
+                    <div>
                         <div class="word-line">
                             {% for w in words %}<button type="button" style="--i: {{ loop.index0 }}" data-hint="{{ w.hint }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ w.word }}</button>{% endfor %}
                         </div>
@@ -71,12 +61,11 @@
                     <div class="word-shape" data-mood="{{ mood }}" aria-hidden="true"></div>
                 </div>
                 {% endfor %}
-                </div>
             </div>
 
             <div class="band month">
                 <div>
-                    <h2 class="display reveal">Every check-in leaves its shape</h2>
+                    <h2 class="display focus-read">Every check-in leaves its shape</h2>
                     <p class="lead">Patterns lines them up, so you can see a rough week, a good one, and the words you reach for. This is a sample month.</p>
                     <p class="month-word" id="monthWord" aria-hidden="true">swamped</p>
                 </div>
@@ -84,7 +73,7 @@
             </div>
 
             <div class="band privacy">
-                <h2 class="display reveal">It’s your business</h2>
+                <h2 class="display focus-read">It’s your business</h2>
                 <div class="privacy-cols">
                     <div>
                         <h3 class="section-title">Never leaves your device</h3>

@@ -1,4 +1,4 @@
-// Welcome page: the focus ring, the scroll scene, the word columns and the
+// Welcome page: the focus ring, the four steps, the word bands and the
 // sample month.
 
 (function () {
@@ -93,77 +93,32 @@
     });
     $('pauseHero').hidden = still;
 
-    // ---- Statement: each word sharpens as it reaches the reading line ----
-    const statement = $('statement');
-    statement.innerHTML = statement.textContent.trim().split(/\s+/).map(w => `<span>${w}</span>`).join(' ');
-    const saidWords = [...statement.children];
+    // ---- Four steps: each shape is a little sharper than the last ----
+    document.querySelectorAll('.how li').forEach(li => {
+        const holder = li.querySelector('.how-shape');
+        const live = Shape.live(holder, JSON.parse(holder.dataset.answers), { follow: li });
+        holder.style.setProperty('--soft', `${holder.dataset.soft}px`);
+        li.addEventListener('pointerenter', () => live.pulse(1.6));
+    });
 
-    function readStatement() {
-        const box = statement.getBoundingClientRect();
-        const p = (innerHeight * 0.82 - box.top) / (box.height + innerHeight * 0.3);
-        saidWords.forEach((w, i) => w.classList.toggle('soft', !still && i / saidWords.length > p));
-    }
-    addEventListener('scroll', readStatement, { passive: true });
-    readStatement();
-
-    // ---- Scroll scene: four steps sharpen one shape ----
-    const SCENE = [
-        shape('high'), shape('high', 'racing'), shape('high', 'racing', 'tense'), FEELINGS[1].shape
-    ];
-    const scene = $('scene');
-    const view = $('sceneView');
-    const steps = [...document.querySelectorAll('.scene-steps li')];
-    const sceneShape = Shape.live($('sceneShape'), {}, { follow: view });
-    let step = -1;
-
-    function onScroll() {
-        const box = scene.getBoundingClientRect();
-        if (box.bottom < 0 || box.top > innerHeight) return;
-        const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
-        const at = Math.min(3, Math.floor(p * 4));
-        view.style.setProperty('--soft', at === 3 ? 0 : (38 - p * 40).toFixed(1));
-        $('sceneTicks').style.width = `${p * 100}%`;
-        if (at === step) return;
-        step = at;
-        steps.forEach((li, i) => li.classList.toggle('on', i === at));
-        sceneShape.set(SCENE[at]);
-        sceneShape.pulse(2);
-        view.classList.toggle('named', at === 3);
-        Shape.bloom(view, at === 3 ? 'red' : 'none', innerWidth > 860 ? '74% 50%' : '50% 28%');
-    }
-    addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    // ---- Word columns ----
+    // ---- Word bands ----
     const MOOD_SHAPES = {
         anxious: shape('moderate', 'racing', 'tense', 'nothing'), sad: FEELINGS[0].shape,
         frustrated: shape('high', 'stuck', 'tense', 'screaming'), overwhelmed: FEELINGS[1].shape,
         calm: FEELINGS[3].shape, happy: FEELINGS[2].shape,
         neutral: shape('moderate', 'stuck', 'relaxed', 'nothing'), tired: shape('low', 'stuck', 'relaxed', 'crying')
     };
-    const bands = [...document.querySelectorAll('.word-band')];
-    bands.forEach(band => {
+    document.querySelectorAll('.word-band').forEach(band => {
         const holder = band.querySelector('.word-shape');
         const live = Shape.live(holder, MOOD_SHAPES[holder.dataset.mood], { follow: band });
-        const open = () => {
-            if (band.classList.contains('open')) return;
-            bands.forEach(b => {
-                b.classList.toggle('open', b === band);
-                b.querySelector('h3 button').setAttribute('aria-expanded', String(b === band));
-            });
-            live.pulse(1.5);
-        };
-        band.addEventListener('click', open);
-        band.addEventListener('focusin', open);
-        band.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') open(); });
-
-        band.querySelectorAll('.word-line button').forEach(btn => {
+        const words = band.querySelectorAll('.word-line button');
+        words.forEach(btn => {
             const show = () => {
                 if (btn.getAttribute('aria-pressed') === 'true') return;
-                band.querySelectorAll('.word-line button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+                words.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
                 const text = btn.textContent;
                 band.querySelector('.word-hint').textContent = `${text.charAt(0).toUpperCase()}${text.slice(1)}: ${btn.dataset.hint}.`;
-                live.pulse(1);
+                live.pulse(2);
             };
             btn.addEventListener('click', show);
             btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
@@ -192,7 +147,6 @@
         void word.offsetWidth;
         word.classList.add('refocus');
     });
-    window.MoodLensSample = { DAYS, MONTH };
 
     // ---- Closing crowd: five feelings that turn toward the cursor ----
     const crowd = [FEELINGS[0], FEELINGS[1], FEELINGS[2], FEELINGS[3]].map(f => f.shape).concat(MOOD_SHAPES.neutral);
@@ -201,15 +155,26 @@
         el.addEventListener('pointerenter', () => live.pulse(3));
     });
 
-    // ---- Headings pull into focus as they arrive ----
+    // ---- Scrolling in: headings sharpen word by word, the rest starts moving ----
     if (!still) {
+        const headings = [...document.querySelectorAll('.focus-read')];
+        headings.forEach(h => {
+            h.innerHTML = h.textContent.trim().split(/\s+/).map(word => `<span>${word}</span>`).join(' ');
+        });
+        const read = () => headings.forEach(h => {
+            const p = (innerHeight * 0.92 - h.getBoundingClientRect().top) / (innerHeight * 0.4);
+            [...h.children].forEach((word, i, all) => word.classList.toggle('soft', i / all.length > p));
+        });
+        addEventListener('scroll', read, { passive: true });
+        read();
+
         const seen = new IntersectionObserver((entries) => entries.forEach(entry => {
             if (!entry.isIntersecting) return;
-            entry.target.classList.remove('unfocused');
+            entry.target.classList.remove('waiting');
             seen.unobserve(entry.target);
-        }), { threshold: 0.4 });
-        document.querySelectorAll('.reveal, .month-grid').forEach(el => {
-            el.classList.add('unfocused');
+        }), { threshold: 0.3 });
+        document.querySelectorAll('.how li, .word-band, .month-grid').forEach(el => {
+            el.classList.add('waiting');
             seen.observe(el);
         });
     }

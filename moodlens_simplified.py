@@ -330,7 +330,9 @@ def get_emergency_resources():
 def history():
     """Pattern history page"""
     word_moods = {item["word"]: mood for mood, words in EMOTION_WORDS.items() for item in words}
-    return render_template("history.html", word_moods=word_moods, mood_family=MOOD_FAMILY)
+    return render_template(
+        "history.html", word_moods=word_moods, mood_family=MOOD_FAMILY, mood_labels=MOOD_LABELS
+    )
 
 
 @app.route("/results")
