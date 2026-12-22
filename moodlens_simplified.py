@@ -18,7 +18,7 @@ from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
 from src.core.emotion_detector import UnifiedEmotionDetector
-from src.core.emotion_words import EMOTION_WORDS, MOOD_LABELS
+from src.core.emotion_words import EMOTION_WORDS, MOOD_FAMILY, MOOD_LABELS
 from src.core.face_signals import (
     InvalidFaceSignals,
     build_reflection,
@@ -140,7 +140,13 @@ def inject_crisis_resources():
 @app.route("/")
 def index():
     """Main check-in page"""
-    return render_template("check_in.html")
+    return render_template(
+        "check_in.html",
+        emotion_words=EMOTION_WORDS,
+        mood_labels=MOOD_LABELS,
+        mood_family=MOOD_FAMILY,
+        word_count=sum(len(words) for words in EMOTION_WORDS.values()),
+    )
 
 
 @app.route("/api/questions")
@@ -323,7 +329,8 @@ def get_emergency_resources():
 @app.route("/history")
 def history():
     """Pattern history page"""
-    return render_template("history.html")
+    word_moods = {item["word"]: mood for mood, words in EMOTION_WORDS.items() for item in words}
+    return render_template("history.html", word_moods=word_moods, mood_family=MOOD_FAMILY)
 
 
 @app.route("/results")

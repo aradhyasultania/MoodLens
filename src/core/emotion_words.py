@@ -81,6 +81,12 @@ MOOD_LABELS = {
     "calm": "Calm", "happy": "Happy", "neutral": "Flat", "tired": "Tired",
 }
 
+# Mood Meter family (energy x pleasantness), used for colour.
+MOOD_FAMILY = {
+    "anxious": "red", "frustrated": "red", "overwhelmed": "red", "happy": "yellow",
+    "sad": "blue", "tired": "blue", "calm": "green", "neutral": "grey",
+}
+
 _WORD_TO_MOOD = {item["word"]: mood for mood, items in EMOTION_WORDS.items() for item in items}
 
 
