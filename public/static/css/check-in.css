@@ -257,7 +257,7 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
 
 details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height: 44px; }
 .other-moods { margin-top: 10px; }
-.other-moods h4 { display: flex; align-items: center; gap: 10px; margin: 22px 0 12px; font-size: 1.2rem; }
+#wordLadder h4 { display: flex; align-items: center; gap: 10px; margin: 22px 0 12px; font-size: 1.2rem; }
 
 .meters { margin: 18px 0; }
 .meter { display: grid; grid-template-columns: 11rem 1fr 3.2rem; align-items: center; gap: 14px; margin: 8px 0; }

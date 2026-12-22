@@ -511,7 +511,7 @@
                 return;
             }
             try {
-                micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                micStream = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: false } });
                 mediaRecorder = new MediaRecorder(micStream);
                 recordedChunks = [];
                 const promptId = voicePrompts[currentVoicePrompt].id;
@@ -916,6 +916,23 @@
                 </button></li>`).join('')}</ul>`;
         }
 
+        // Actions follow the word the student picks, not only the first guess.
+        let shownActions = [];
+
+        function renderActions(source) {
+            shownActions = [...source.immediate_actions, ...source.short_term_actions];
+            document.getElementById('actionSections').innerHTML = `
+                <div class="section">
+                    <h2 class="section-title">Try one now</h2>
+                    <p class="section-note">Small things that help with this feeling. Tap one for steps.</p>
+                    ${actionRowsHTML(source.immediate_actions)}
+                </div>
+                <div class="section">
+                    <h2 class="section-title">If you have half an hour</h2>
+                    ${actionRowsHTML(source.short_term_actions)}
+                </div>`;
+        }
+
         function showResults(result) {
             showStep('resultsStep');
             updateProgress();
@@ -925,10 +942,13 @@
                 why.push(`What pointed this way: ${result.indicators.join(', ')}.`);
             }
 
+            const leaning = [result.emotion, result.also_possible].filter(Boolean)
+                .map(mood => MOOD_LABELS[mood].toLowerCase()).join(', or maybe ');
+
             const resultsHTML = `
                 ${crisisBannerHTML(result)}
                 <div class="section">
-                    <h1 class="prompt">Your answers lean toward ${escapeHTML(MOOD_LABELS[result.emotion].toLowerCase())}. Which word fits best?</h1>
+                    <h1 class="prompt">Your answers lean toward ${escapeHTML(leaning)}. Which word fits best?</h1>
                     <div id="wordLadder"></div>
                     <details class="why">
                         <summary>Why this guess?</summary>
@@ -939,16 +959,7 @@
                 ${faceReflectionHTML(result.face_reflection)}
                 ${voiceReflectionHTML(result.voice_reflection)}
 
-                <div class="section">
-                    <h2 class="section-title">Try one now</h2>
-                    <p class="section-note">Small things that help with this feeling. Tap one for steps.</p>
-                    ${actionRowsHTML(result.immediate_actions)}
-                </div>
-
-                <div class="section">
-                    <h2 class="section-title">If you have half an hour</h2>
-                    ${actionRowsHTML(result.short_term_actions)}
-                </div>
+                <div id="actionSections"></div>
 
                 <div class="actions">
                     <button class="btn" onclick="startNewCheckIn()">New check-in</button>
@@ -958,6 +969,7 @@
             
             document.getElementById('resultsStep').innerHTML = resultsHTML;
             lastResult = result;
+            renderActions(result);
             setLensMood(result.emotion);
             document.getElementById('lensWord').textContent = '';
             renderWordLadder(result);
@@ -1007,17 +1019,18 @@
                 console.error('Could not load emotion words:', error);
                 return;
             }
-            const main = emotionWords.find(m => m.mood === result.emotion);
-            const others = emotionWords.filter(m => m.mood !== result.emotion);
+            const likely = [result.emotion, result.also_possible].filter(Boolean)
+                .map(mood => emotionWords.find(m => m.mood === mood));
+            const others = emotionWords.filter(m => !likely.includes(m));
+            const groupHTML = (m) => `
+                <h4>${moodDot(m.mood)} ${escapeHTML(m.label)}</h4>
+                <div class="word-grid">${m.words.map(wordChipHTML).join('')}</div>`;
             container.innerHTML = `
-                <p class="section-note">“${escapeHTML(main.label)}” is a broad label. A more exact word tells you more about what you need.</p>
-                <div class="word-grid">${main.words.map(wordChipHTML).join('')}</div>
+                <p class="section-note">${likely.length > 1 ? 'Those are broad labels.' : `“${escapeHTML(likely[0].label)}” is a broad label.`} A more exact word tells you more about what you need.</p>
+                ${likely.length > 1 ? likely.map(groupHTML).join('') : `<div class="word-grid">${likely[0].words.map(wordChipHTML).join('')}</div>`}
                 <details class="other-moods">
                     <summary>None of these fit</summary>
-                    ${others.map(m => `
-                        <h4>${moodDot(m.mood)} ${escapeHTML(m.label)}</h4>
-                        <div class="word-grid">${m.words.map(wordChipHTML).join('')}</div>
-                    `).join('')}
+                    ${others.map(groupHTML).join('')}
                 </details>
                 <div id="wordChoiceStatus" class="word-note" aria-live="polite"></div>`;
         }
@@ -1038,6 +1051,9 @@
             refocus('lensWord');
             lensShape.pulse(3);
 
+            const group = emotionWords.find(m => m.mood === item.mood);
+            if (group.immediate_actions) renderActions(group);
+
             let note = `<strong>You’re feeling ${escapeHTML(word)}.</strong> Saved to your patterns.`;
             if (item.mood !== lastResult.emotion) {
                 note += ' That’s different from MoodLens’s first guess, which is useful: you know yourself best.';
@@ -1047,8 +1063,7 @@
 
         // ---- Action guides with "did this help?" ----
         function showActionDetails(actionName) {
-            const actions = [...(lastResult.immediate_actions || []), ...(lastResult.short_term_actions || [])];
-            const action = actions.find(a => a.name === actionName);
+            const action = shownActions.find(a => a.name === actionName);
             if (!action) return;
             const modal = document.getElementById('actionModal');
             modal.dataset.action = action.name;

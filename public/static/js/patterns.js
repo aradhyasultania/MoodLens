@@ -2,12 +2,13 @@
 
 (function () {
     const HISTORY_KEY = 'moodlens_check_ins';
+    // The student's usual voice, saved by voice-analyzer.js (current and older key).
+    const VOICE_KEYS = ['moodlens_voice_baseline_v2', 'moodlens_voice_baseline'];
     const DAYS_SHOWN = 28;
     const FAMILY_NAMES = { red: 'Tense, upset', yellow: 'Upbeat', blue: 'Low, drained', green: 'Calm', grey: 'Flat' };
     const INSIGHT_TITLES = {
         most_common_emotion: 'Most common feeling',
         time_pattern: 'Time of day',
-        trigger_pattern: 'What sets it off',
         recent_trend: 'Recent trend'
     };
     const Shape = window.MoodLensShape;
@@ -226,7 +227,7 @@
 
     $('deleteHistory').addEventListener('click', () => $('deleteSheet').showModal());
     $('confirmDelete').addEventListener('click', () => {
-        localStorage.removeItem(HISTORY_KEY);
+        [HISTORY_KEY, ...VOICE_KEYS].forEach(key => localStorage.removeItem(key));
         $('deleteSheet').close();
         stopPlaying();
         showEmpty();
