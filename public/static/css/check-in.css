@@ -157,7 +157,7 @@
 .month-grid > div { aspect-ratio: 1; color: var(--mood); transition: transform 0.6s cubic-bezier(.3, 1.5, .5, 1) calc(var(--i) * 28ms); }
 .month-grid.waiting > div { transform: scale(0); }
 .month-grid svg { transition: transform 0.5s cubic-bezier(.3, 1.5, .5, 1); }
-.month-grid > div:hover svg { transform: scale(1.35) rotate(40deg); }
+.month-grid > div:hover svg { transform: scale(1.35); }
 .month-grid .none { display: grid; place-items: center; }
 .month-grid .none::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #C6C7D1; }
 

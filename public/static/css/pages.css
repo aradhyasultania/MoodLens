@@ -25,7 +25,7 @@ button.day { cursor: pointer; }
 .day[aria-pressed="true"] { background: var(--ink); }
 .day svg { transition: transform 0.5s cubic-bezier(.3, 1.5, .5, 1), opacity 0.3s; }
 .day.dim svg { opacity: 0.16; transform: scale(0.8); }
-@media (hover: hover) { .day:hover svg { transform: scale(1.12) rotate(30deg); } }
+@media (hover: hover) { .day:hover svg { transform: scale(1.12); } }
 @keyframes arrive { from { transform: scale(0); } }
 
 .picked {
