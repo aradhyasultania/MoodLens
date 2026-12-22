@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+    <title>MoodLens · Account</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+</head>
+<body>
+    {% set active = 'account' %}
+    {% include "_topbar.html" %}
+
+    <main class="pt" id="account">
+        <p class="notice" id="notice" role="status" hidden></p>
+
+        <section class="account" id="signedOut" hidden>
+            <div>
+                <h1 class="display">Keep your history with you</h1>
+                <p class="lead">Sign in to see your check-ins on any device. MoodLens works without an account too.</p>
+                <p id="signInUnavailable" hidden>Sign-in isn’t available right now. Your check-ins still save in this browser.</p>
+                <div class="sign-in" id="signIn" hidden>
+                    <button type="button" class="btn primary" data-provider="google" hidden>Continue with Google</button>
+                    <button type="button" class="btn" data-provider="github" hidden>Continue with GitHub</button>
+                    <form id="emailForm" hidden>
+                        <label class="field-label" for="email">Email</label>
+                        <input class="field" id="email" type="email" autocomplete="email" required>
+                        <button class="btn">Email me a code</button>
+                    </form>
+                    <form id="codeForm" hidden>
+                        <label class="field-label" for="code">Code from your email</label>
+                        <p class="small" id="codeSent"></p>
+                        <input class="field" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="\s*[0-9]{6,10}\s*" title="The numbers from the email" required>
+                        <button class="btn primary">Sign in</button>
+                        <button type="button" class="btn quiet" id="otherEmail">Use another email</button>
+                    </form>
+                </div>
+            </div>
+            <div class="account-shape" id="outShape" aria-hidden="true"></div>
+        </section>
+
+        <section class="account" id="signedIn" hidden>
+            <div>
+                <h1 class="display" id="hello"></h1>
+                <p class="lead" id="savedCount"></p>
+                <div class="adopt" id="adopt" hidden>
+                    <h2 class="section-title">Add the check-ins from this browser?</h2>
+                    <p id="adoptText"></p>
+                    <button type="button" class="btn primary" id="adoptButton">Add them to my account</button>
+                </div>
+                <form id="nameForm">
+                    <label class="field-label" for="name">What should MoodLens call you?</label>
+                    <div class="field-row">
+                        <input class="field" id="name" maxlength="40" autocomplete="given-name">
+                        <button class="btn">Save</button>
+                    </div>
+                </form>
+                <div class="account-foot">
+                    <button type="button" class="btn" id="signOut">Sign out</button>
+                    <p class="small">Signing out removes your check-ins from this browser. They stay in your account.</p>
+                </div>
+            </div>
+            <div class="account-shape" id="inShape" aria-hidden="true"></div>
+        </section>
+
+        {% if accounts %}
+        <div class="pt-two">
+            <section>
+                <h2 class="section-title">What an account saves</h2>
+                <ul class="notes">
+                    <li>Your four answers, the word you chose, and when</li>
+                    <li>What your face and voice suggested, if you used them</li>
+                    <li>Numbers for how you usually sound, so voice can be compared with your own</li>
+                    <li>Which actions helped you</li>
+                    <li>Your email, and the name and photo link your sign-in shares</li>
+                </ul>
+            </section>
+            <section>
+                <h2 class="section-title">What it never saves</h2>
+                <ul class="notes">
+                    <li>Anything you write in a check-in</li>
+                    <li>Photos or recordings</li>
+                </ul>
+                <p class="small">Your account is stored in MoodLens’s database, hosted by Supabase. Other students can’t see it. The person who runs MoodLens could technically open the database.</p>
+            </section>
+        </div>
+        {% endif %}
+
+        <section>
+            <h2 class="section-title">Your data</h2>
+            <div class="account-foot">
+                <button type="button" class="btn" id="download">Download my data</button>
+                <a class="btn quiet" href="/history#delete" id="deleteLink">Delete my history</a>
+                <button type="button" class="btn quiet" id="deleteAccount" hidden>Delete my account</button>
+            </div>
+        </section>
+    </main>
+    {% include "_footer.html" %}
+
+    <dialog class="sheet" id="signOutSheet" aria-labelledby="signOutTitle">
+        <h2 class="section-title" id="signOutTitle">Some check-ins aren’t saved yet</h2>
+        <p>MoodLens couldn’t reach your account. If you sign out now, your latest changes will be lost.</p>
+        <div class="actions">
+            <button type="button" class="btn quiet" id="signOutAnyway">Sign out anyway</button>
+            <button type="button" class="btn primary" onclick="this.closest('dialog').close()">Stay signed in</button>
+        </div>
+    </dialog>
+
+    <dialog class="sheet" id="deleteSheet" aria-labelledby="deleteTitle">
+        <h2 class="section-title" id="deleteTitle">Delete your account?</h2>
+        <p>Your sign-in and every check-in saved to it will be deleted for good. This can’t be undone.</p>
+        <p class="small" id="deleteError" role="alert"></p>
+        <div class="actions">
+            <button type="button" class="btn quiet" onclick="this.closest('dialog').close()">Keep my account</button>
+            <button type="button" class="btn primary" id="confirmDelete">Delete my account</button>
+        </div>
+    </dialog>
+
+    <script src="{{ url_for('static', filename='js/feeling-shape.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/account-page.js') }}"></script>
+</body>
+</html>

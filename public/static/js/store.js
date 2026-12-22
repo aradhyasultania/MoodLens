@@ -1,0 +1,164 @@
+// What MoodLens remembers in this browser.
+//
+// MoodLensStore works like localStorage. While a student is signed in it keeps
+// their history under their account id, apart from anything this browser holds
+// without an account, and notes what still has to be saved to the account.
+
+(function (root) {
+    const HISTORY_KEY = 'moodlens_check_ins';
+    const VOICE_KEY = 'moodlens_voice_baseline_v2';
+    // Besides check-ins, these are saved to the account. Each holds JSON.
+    const ITEM_KEYS = [VOICE_KEY];
+    // Older keys that are only ever deleted.
+    const OLD_KEYS = ['moodlens_voice_baseline'];
+    const ACCOUNT_KEY = 'moodlens_account';
+    const UNSAVED_KEY = 'moodlens_unsaved';
+    const MAX_CHECK_INS = 1000;
+    // Only these parts of a check-in go to the account. Anything a student
+    // writes is left out on purpose: add a field here only if it holds no free text.
+    const SAVED_FIELDS = [
+        'timestamp', 'date', 'time', 'day_of_week', 'hour', 'emotion', 'emotion_name', 'confidence',
+        'indicators', 'user_responses', 'face_mood', 'voice_mood', 'chosen_word', 'actions_feedback'
+    ];
+
+    function parse(text, fallback) {
+        try {
+            return JSON.parse(text) || fallback;
+        } catch (error) {
+            return fallback;
+        }
+    }
+
+    function forAccount(record) {
+        return Object.fromEntries(SAVED_FIELDS.filter(f => record[f] !== undefined).map(f => [f, record[f]]));
+    }
+
+    // Timestamps of records that are new or different.
+    function changedRecords(before, after) {
+        const old = new Map(before.map(r => [r.timestamp, JSON.stringify(r)]));
+        return after.filter(r => old.get(r.timestamp) !== JSON.stringify(r)).map(r => r.timestamp);
+    }
+
+    // The account's copy wins, except for records this browser hasn't saved yet.
+    // Fields that never leave this browser are put back.
+    function mergeHistory(saved, local, unsaved) {
+        const here = new Map(local.map(r => [r.timestamp, r]));
+        const merged = new Map(saved.map(r => [r.timestamp, { ...here.get(r.timestamp), ...r }]));
+        local.filter(r => unsaved.includes(r.timestamp)).forEach(r => merged.set(r.timestamp, r));
+        return [...merged.values()].sort((a, b) => a.timestamp < b.timestamp ? -1 : 1).slice(-MAX_CHECK_INS);
+    }
+
+    function wordCounts(history) {
+        const counts = {};
+        history.forEach(r => { if (r.chosen_word) counts[r.chosen_word] = (counts[r.chosen_word] || 0) + 1; });
+        return counts;
+    }
+
+    // Actions the student said helped at least a little, on average.
+    function helpfulActions(history) {
+        const scores = {};
+        history.forEach(r => Object.entries(r.actions_feedback || {}).forEach(([name, score]) => {
+            (scores[name] = scores[name] || []).push(score);
+        }));
+        return Object.keys(scores).filter(name => scores[name].reduce((a, b) => a + b, 0) / scores[name].length >= 0.5);
+    }
+
+    function create(storage) {
+        const account = () => parse(storage.getItem(ACCOUNT_KEY), null);
+        const scoped = (key) => account() ? `${key}@${account().id}` : key;
+        const read = (key) => parse(storage.getItem(key), []);
+        const unsaved = () => ({ check_ins: [], items: [], ...parse(storage.getItem(scoped(UNSAVED_KEY)), {}) });
+
+        function markUnsaved(checkIns, items) {
+            const now = unsaved();
+            storage.setItem(scoped(UNSAVED_KEY), JSON.stringify({
+                check_ins: [...new Set([...now.check_ins, ...checkIns])],
+                items: [...new Set([...now.items, ...items])]
+            }));
+            if (store.onUnsaved) store.onUnsaved();
+        }
+
+        const store = {
+            onUnsaved: null,
+            account,
+            unsaved,
+            history: () => read(scoped(HISTORY_KEY)),
+            // Check-ins made here without an account.
+            deviceHistory: () => read(HISTORY_KEY),
+
+            getItem: (key) => storage.getItem(scoped(key)),
+            setItem(key, value) {
+                const before = account() && key === HISTORY_KEY ? store.history() : null;
+                storage.setItem(scoped(key), value);
+                if (before) markUnsaved(changedRecords(before, parse(value, [])), []);
+                else if (account() && ITEM_KEYS.includes(key)) markUnsaved([], [key]);
+            },
+            removeItem: (key) => storage.removeItem(scoped(key)),
+            removeAll() {
+                [HISTORY_KEY, ...ITEM_KEYS, ...OLD_KEYS, UNSAVED_KEY].forEach(key => storage.removeItem(scoped(key)));
+            },
+
+            setAccount: (details) => storage.setItem(ACCOUNT_KEY, JSON.stringify(details)),
+            // Leave the account; its copy here goes too, unless asked to keep what isn't saved yet.
+            leaveAccount({ keepUnsaved = false } = {}) {
+                const waiting = unsaved();
+                if (!keepUnsaved || !(waiting.check_ins.length || waiting.items.length)) store.removeAll();
+                storage.removeItem(ACCOUNT_KEY);
+            },
+
+            // What to send, exactly as it is now.
+            outgoing() {
+                const waiting = unsaved();
+                return {
+                    checkIns: store.history().filter(r => waiting.check_ins.includes(r.timestamp)).map(forAccount),
+                    items: waiting.items.map(name => ({ name, value: read(scoped(name)) }))
+                };
+            },
+            // Forget what was sent, unless it changed again in the meantime.
+            markSaved(sent) {
+                const current = store.outgoing();
+                const same = (list, entry) => list.some(x => JSON.stringify(x) === JSON.stringify(entry));
+                storage.setItem(scoped(UNSAVED_KEY), JSON.stringify({
+                    check_ins: current.checkIns.filter(r => !same(sent.checkIns, r)).map(r => r.timestamp),
+                    items: current.items.filter(i => !same(sent.items, i)).map(i => i.name)
+                }));
+            },
+            // Take in the account's copy. Returns true when something here changed.
+            receive(checkIns, items) {
+                const waiting = unsaved();
+                const before = storage.getItem(scoped(HISTORY_KEY)) || '[]';
+                const after = JSON.stringify(mergeHistory(checkIns, store.history(), waiting.check_ins));
+                storage.setItem(scoped(HISTORY_KEY), after);
+                ITEM_KEYS.filter(name => !waiting.items.includes(name)).forEach(name => {
+                    const item = items.find(i => i.name === name);
+                    if (item) storage.setItem(scoped(name), JSON.stringify(item.value));
+                    else storage.removeItem(scoped(name));
+                });
+                return before !== after;
+            },
+            // Move check-ins made without an account into the signed-in account.
+            adoptDeviceHistory() {
+                const device = store.deviceHistory();
+                const had = new Set(store.history().map(r => r.timestamp));
+                const extra = device.filter(r => !had.has(r.timestamp));
+                store.setItem(HISTORY_KEY, JSON.stringify(mergeHistory(store.history(), extra, extra.map(r => r.timestamp))));
+                ITEM_KEYS.forEach(name => {
+                    if (storage.getItem(name) && !store.getItem(name)) store.setItem(name, storage.getItem(name));
+                });
+                [HISTORY_KEY, ...ITEM_KEYS, ...OLD_KEYS].forEach(key => storage.removeItem(key));
+            },
+            exportData() {
+                const items = Object.fromEntries(ITEM_KEYS.map(name => [name, read(scoped(name))]));
+                return { exported_at: new Date().toISOString(), account: account(), check_ins: store.history(), ...items };
+            }
+        };
+        return store;
+    }
+
+    const api = { create, mergeHistory, wordCounts, helpfulActions, HISTORY_KEY, VOICE_KEY };
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = api;
+    } else {
+        root.MoodLensStore = Object.assign(create(root.localStorage), api);
+    }
+})(typeof window !== 'undefined' ? window : globalThis);

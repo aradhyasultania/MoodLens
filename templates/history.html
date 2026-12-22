@@ -79,8 +79,8 @@
                 <p class="small" id="detailsError" hidden>The rest of your patterns couldn’t load. Check your connection and refresh the page.</p>
             </div>
 
-            <div class="pt-delete">
-                <p class="small">Your check-in history is stored only in this browser. Nobody else can see it.</p>
+            <div class="pt-delete" id="delete">
+                <p class="small" id="storedWhere">Your check-in history is stored only in this browser. Nobody else can see it.{% if accounts %} <a href="/account">Sign in</a> to see it on any device.{% endif %}</p>
                 <button type="button" class="btn quiet" id="deleteHistory">Delete my history</button>
             </div>
         </div>
@@ -89,7 +89,8 @@
 
     <dialog class="sheet" id="deleteSheet" aria-labelledby="deleteTitle">
         <h2 class="section-title" id="deleteTitle">Delete all your check-ins?</h2>
-        <p>They’ll be removed from this browser, along with what MoodLens knows about your usual voice. This can’t be undone.</p>
+        <p>They’ll be removed from <span id="deleteWhere">this browser</span>, along with what MoodLens knows about your usual voice. This can’t be undone.</p>
+        <p class="small" id="deleteError" role="alert"></p>
         <div class="actions">
             <button type="button" class="btn quiet" onclick="this.closest('dialog').close()">Keep them</button>
             <button type="button" class="btn primary" id="confirmDelete">Delete my history</button>

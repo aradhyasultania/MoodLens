@@ -143,3 +143,33 @@ button.day { cursor: pointer; }
     .mix button + button { border-top: 2px solid var(--ink); border-left: 0; }
     .mix span, .mix b { display: inline; }
 }
+
+/* ---- Account ---- */
+.account { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 48px; min-height: min(68vh, 700px); margin-bottom: 72px; }
+.account-shape { width: min(100%, 420px); justify-self: center; color: var(--mood-green); }
+.notice { margin-bottom: 28px; padding: 16px 22px; font-weight: 600; background: var(--surface); border-radius: var(--radius); }
+.sign-in, .account form, .adopt { max-width: 460px; }
+.sign-in, .sign-in form { display: grid; gap: 14px; }
+.sign-in form { margin-top: 10px; }
+.adopt { margin-bottom: 36px; }
+.adopt p { margin-bottom: 14px; }
+.field-label { display: block; font-weight: 600; }
+.field {
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 20px;
+    font: inherit;
+    font-size: 1.2rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 2px solid var(--muted);
+    border-radius: var(--radius);
+}
+.field:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+.field-row { display: flex; gap: 12px; margin-top: 8px; }
+.account-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.account form + .account-foot { margin-top: 36px; }
+@media (max-width: 860px) {
+    .account { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .account-shape { width: 40%; grid-row: 1; justify-self: start; }
+}

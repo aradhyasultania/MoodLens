@@ -114,6 +114,10 @@ Settings come from environment variables:
 | `PORT` | `5001` | Port for `python moodlens_simplified.py` |
 | `FLASK_DEBUG` | off | Set to `1` for the Flask debugger (never in production) |
 | `HOST` | `127.0.0.1` | Set to `0.0.0.0` to listen on all interfaces |
+| `SUPABASE_URL` | none | Supabase project URL. Accounts stay hidden until this and the next one are set. |
+| `SUPABASE_PUBLISHABLE_KEY` | none | Starts with `sb_publishable_`. Never use a secret key here: this one is sent to every visitor. |
+
+Setup for accounts is in [docs/accounts.md](docs/accounts.md).
 
 ### Run with Docker
 
@@ -124,7 +128,7 @@ docker run -p 8000:8000 -e SECRET_KEY=change-me moodlens
 
 ### Deploy to Vercel (free)
 
-MoodLens keeps no data on the server, so it runs as a single Vercel Function. `app.py` is the entrypoint, `vercel.json` holds the function settings, and files in `public/` are served from Vercel's CDN.
+The Flask app keeps no data, so it runs as a single Vercel Function. `app.py` is the entrypoint, `vercel.json` holds the function settings, and files in `public/` are served from Vercel's CDN.
 
 1. Sign in at [vercel.com](https://vercel.com) with GitHub (the free Hobby plan is enough).
 2. Choose **Add New → Project**, import this repository, and keep the detected settings.
@@ -139,10 +143,11 @@ The repo also includes a `render.yaml` Blueprint and a `Dockerfile`. In Render c
 
 ## Privacy
 
-- Check-in history is stored **only in the student's browser** (`localStorage`). The server keeps no history; the Patterns page sends the browser's records to `/api/patterns` to be summarized and nothing is saved.
-- Journal text is used for analysis and is never stored, even in the browser record.
+- Without an account, check-in history is stored **only in the student's browser** (`localStorage`). The Flask server keeps no history; the Patterns page sends the browser's records to `/api/patterns` to be summarized and nothing is saved.
+- Students who sign in also have their check-in records saved to Supabase: answers, chosen word, face and voice moods, usual-voice numbers and which actions helped. Database rules let each student reach only their own rows. Signing out clears the browser's copy, and deleting an account deletes its rows. The project owner can technically open the database.
+- Journal text is used for analysis and is never stored, in the browser record or in an account.
 - Photos are never uploaded. The face model runs in the browser on a few camera frames, and only the averaged expression scores (e.g. `{"sad": 0.4, "neutral": 0.5, ...}`) are sent. The model (~90 MB) downloads once and is cached by the browser.
-- Voice recordings are not uploaded either. The browser measures pitch, pitch movement, loudness, pace and pauses (Web Audio API) and sends only those numbers. After 3 check-ins with voice, it compares the student with **their own** usual voice (kept in `localStorage`) rather than general averages.
+- Voice recordings are not uploaded either. The browser measures pitch, pitch movement, loudness, pace and pauses (Web Audio API) and sends only those numbers. After 3 check-ins with voice, it compares the student with **their own** usual voice rather than general averages.
 - If journaling contains crisis language, the results page shows crisis resources (988, Crisis Text Line, findahelpline.com) at the top.
 
 ---
@@ -246,6 +251,7 @@ The points for each answer and the feeling phrases are in `src/core/mood_scoring
 | `/api/patterns` | POST | Summarize check-ins sent from the browser |
 | `/api/emergency` | GET | Crisis resources |
 | `/history` | GET | Pattern tracking dashboard |
+| `/account` | GET | Sign in, sign out, download or delete data |
 | `/health` | GET | System health check |
 
 ---
@@ -285,8 +291,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Future Enhancements
 
-- [ ] Database integration (PostgreSQL/MongoDB)
-- [ ] User authentication & profiles
 - [ ] Mobile app (React Native/Flutter)
 - [ ] Advanced NLP for journaling (GPT integration)
 - [ ] Export reports (PDF/CSV)

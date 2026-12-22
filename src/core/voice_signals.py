@@ -160,7 +160,7 @@ def build_reflection(signals: Dict, detected_emotion: str, detected_name: str) -
                 f"different, maybe feeling {top}. Does that ring true at all?"
             )
 
-    note = ("Voice is compared with your own earlier check-ins on this device."
+    note = ("Voice is compared with your own earlier check-ins."
             if has_baseline else
             "After a few check-ins with voice, MoodLens compares you with your own usual voice instead of general averages.")
     return {
