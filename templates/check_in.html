@@ -77,7 +77,7 @@
                 <div class="privacy-cols">
                     <div>
                         <h3 class="section-title">Never leaves your device</h3>
-                        <p>Camera images and voice recordings. They’re read inside your browser, and only a few numbers, such as expression scores and speaking pace, are used.</p>
+                        <p>Camera images and voice recordings. They’re read inside your browser, and only a few numbers, such as how much you smiled and your speaking pace, are used.</p>
                         <p>Your check-in history. It’s saved in this browser, and you can delete it whenever you like.</p>
                     </div>
                     <div>
@@ -721,12 +721,14 @@
             setFaceStatus('Reading your expression on this device…');
             try {
                 faceSignals = await window.MoodLensFace.analyzeFrames(frames, faceModelProgress);
-                setFaceStatus('Done. Only the expression scores will be used, not the image.');
+                setFaceStatus('Done. Only three small measurements will be used, not the image.');
                 document.getElementById('continueFromFaceBtn').disabled = false;
             } catch (error) {
                 console.error('Face analysis error:', error);
                 faceSignals = null;
-                setFaceStatus("Sorry, face analysis didn't work this time. Try again or skip.");
+                setFaceStatus(error.message === 'No face found'
+                    ? "I couldn't see a face in that. Try again with more light on you, or skip."
+                    : "Sorry, face analysis didn't work this time. Try again or skip.");
             }
             document.getElementById('retakeBtn').style.display = 'inline-flex';
         }
@@ -852,7 +854,7 @@
             return `<span class="mood-dot mood-${MOOD_FAMILY[mood] || 'grey'}" aria-hidden="true"></span>`;
         }
 
-        function bodyCueHTML(title, reflection, bars) {
+        function bodyCueHTML(title, reflection) {
             if (!reflection) {
                 return '';
             }
@@ -863,27 +865,17 @@
                 <div class="section">
                     <h2 class="section-title">${title}</h2>
                     <p>${escapeHTML(reflection.summary)}</p>
-                    ${bars || ''}
                     ${prompt}
                     <p class="small">${escapeHTML(reflection.note)}</p>
                 </div>`;
         }
 
         function faceReflectionHTML(reflection) {
-            if (!reflection) {
-                return '';
-            }
-            const bars = `<div class="meters">${reflection.expressions.map(e => `
-                <div class="meter">
-                    <span>${escapeHTML(e.description)}</span>
-                    <div class="meter-track" aria-hidden="true"><div class="meter-fill" style="width: ${Math.round(e.share * 100)}%;"></div></div>
-                    <span>${Math.round(e.share * 100)}%</span>
-                </div>`).join('')}</div>`;
-            return bodyCueHTML('What your face showed', reflection, bars);
+            return bodyCueHTML('What your face showed', reflection);
         }
 
         function voiceReflectionHTML(reflection) {
-            return bodyCueHTML('What your voice showed', reflection, '');
+            return bodyCueHTML('What your voice showed', reflection);
         }
 
         function crisisBannerHTML(result) {

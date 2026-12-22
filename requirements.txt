@@ -1,3 +1,8 @@
 # Web app (all that's needed to run MoodLens)
 Flask==3.1.3
 gunicorn==27.0.1
+# Text model (src/text_model). onnxruntime dropped Python 3.10 after 1.23.
+numpy>=2.1
+onnxruntime==1.32.0; python_version >= "3.11"
+onnxruntime==1.23.2; python_version < "3.11"
+tokenizers==0.23.3

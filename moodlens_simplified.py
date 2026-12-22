@@ -30,6 +30,7 @@ from src.core.pattern_tracker import MAX_CHECK_INS, PatternTracker
 from src.core.question_prompts import QuestionPrompts
 from src.core.recommendation_engine import RecommendationEngine
 from src.core.safety import CRISIS_RESOURCES, detect_crisis_language
+from src.text_model import sounds_like_crisis
 
 logging.basicConfig(
     level=os.environ.get("LOG_LEVEL", "INFO"),
@@ -59,7 +60,7 @@ app.config.update(
     JSON_SORT_KEYS=False,
 )
 
-# Core components are pure Python and cheap to create.
+# Cheap to create; the text model loads on the first check-in that needs it.
 emotion_detector = UnifiedEmotionDetector()
 question_prompts = QuestionPrompts()
 recommendation_engine = RecommendationEngine()
@@ -208,7 +209,10 @@ def analyze_emotion():
     except voice.InvalidVoiceSignals as error:
         raise BadRequest(str(error))
 
-    crisis = detect_crisis_language(journaling_responses.values())
+    crisis = (
+        detect_crisis_language(journaling_responses.values())
+        or sounds_like_crisis(journaling_responses.values())
+    )
 
     face_data = to_face_data(face_signals) if face_signals else None
     voice_data = voice.to_voice_data(voice_input) if voice_input else None
