@@ -120,6 +120,14 @@ def _clean_journaling_responses(raw) -> dict:
     return cleaned
 
 
+def _actions_for(mood: str) -> dict:
+    actions = emotion_detector.get_actions_for_emotion(mood)
+    return {
+        f"{when}_actions": [recommendation_engine.format_action_for_ui(a) for a in actions[when]]
+        for when in ("immediate", "short_term")
+    }
+
+
 def _parse_client_time(raw):
     """Parse the browser's local time (ISO string without offset)."""
     if not raw:
@@ -210,19 +218,10 @@ def analyze_emotion():
         if voice_input else None
     )
 
-    immediate_actions = [
-        recommendation_engine.format_action_for_ui(a)
-        for a in emotion_result["immediate_actions"]
-    ]
-    short_term_actions = [
-        recommendation_engine.format_action_for_ui(a)
-        for a in emotion_result["short_term_actions"]
-    ]
-
     # Only the multiple-choice answers go into the stored record, never the
     # journal text, so history stays small and less sensitive.
     check_in = PatternTracker.build_check_in(
-        emotion_result,
+        {**emotion_result, "indicators": emotion_result["answer_indicators"]},
         dict(initial_responses),
         timestamp=_parse_client_time(data.get("client_time")),
         face_mood=face_data["actionable_category"] if face_data else None,
@@ -235,10 +234,11 @@ def analyze_emotion():
         "emotion_name": emotion_result["emotion_name"],
         "emotion_emoji": emotion_result["emotion_emoji"],
         "confidence": confidence,
+        # Set when a second mood scored about as high, so the page can offer both.
+        "also_possible": emotion_result["also_possible"],
         "description": emotion_result["description"],
         "indicators": emotion_result["indicators"],
-        "immediate_actions": immediate_actions,
-        "short_term_actions": short_term_actions,
+        **_actions_for(emotion_result["emotion"]),
         "face_reflection": face_reflection,
         "voice_reflection": voice_reflection,
         "crisis_detected": crisis,
@@ -249,17 +249,18 @@ def analyze_emotion():
             "journaling_responses_used": len(journaling_responses),
             "face_analyzed": face_signals is not None,
             "voice_analyzed": voice_input is not None,
-            "confidence_level": "high" if confidence > 0.7 else "medium" if confidence > 0.5 else "low",
+            "confidence_level": "high" if confidence >= 0.5 else "medium" if confidence > 0.25 else "low",
         },
     })
 
 
 @app.route("/api/emotion-words")
 def get_emotion_words():
-    """The emotion-word ladder: precise words for each broad mood."""
+    """The emotion-word ladder: precise words for each broad mood, with the
+    actions for that mood, so the page can follow the word the student picks."""
     return jsonify({
         "moods": [
-            {"mood": mood, "label": MOOD_LABELS[mood], "words": words}
+            {"mood": mood, "label": MOOD_LABELS[mood], "words": words, **_actions_for(mood)}
             for mood, words in EMOTION_WORDS.items()
         ]
     })

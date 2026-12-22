@@ -9,7 +9,7 @@ from typing import Dict, List, Optional, Tuple
 from datetime import datetime, timedelta
 from collections import defaultdict, Counter
 
-from src.core.emotion_words import mood_for_word
+from src.core.emotion_words import MOOD_LABELS, mood_for_word
 
 VALID_EMOTIONS = {
     'anxious', 'sad', 'frustrated', 'overwhelmed',
@@ -17,6 +17,11 @@ VALID_EMOTIONS = {
 }
 
 MAX_CHECK_INS = 1000
+MIN_FOR_PATTERN = 3  # fewer check-ins than this is not a pattern
+
+
+def _label(mood: str) -> str:
+    return MOOD_LABELS[mood].lower()
 
 
 def _empty_patterns() -> Dict:
@@ -25,8 +30,6 @@ def _empty_patterns() -> Dict:
         'emotion_counts': {},
         'daily_patterns': {},
         'weekly_patterns': {},
-        'triggers': {},
-        'insights': []
     }
 
 
@@ -53,7 +56,6 @@ class PatternTracker:
             clean = cls.sanitize_check_in(record)
             if clean is not None:
                 tracker._record(clean)
-        tracker._generate_insights()
         return tracker
 
     @staticmethod
@@ -178,122 +180,62 @@ class PatternTracker:
         week_str = week_start.strftime('%Y-W%U')
         self.patterns['weekly_patterns'].setdefault(week_str, []).append(emotion)
 
-        self._extract_triggers(check_in['user_responses'], emotion)
-
     def add_check_in(self, emotion_data: Dict, user_responses: Dict) -> Optional[Dict]:
         """Add a new check-in to the pattern tracking and return the record"""
         try:
             check_in = self.build_check_in(emotion_data, user_responses)
             self._record(check_in)
-            self._generate_insights()
             self._save_patterns()
             return check_in
         except Exception as e:
             print(f"Error adding check-in: {e}")
             return None
 
-    def _extract_triggers(self, responses: Dict, emotion: str):
-        """Extract potential triggers from user responses"""
-        try:
-            # Map responses to potential triggers
-            trigger_mapping = {
-                'energy_level': {
-                    'low': 'fatigue',
-                    'high': 'overstimulation'
-                },
-                'thoughts': {
-                    'racing': 'mental_overload',
-                    'stuck': 'feeling_trapped'
-                },
-                'physical': {
-                    'tense': 'physical_stress',
-                    'relaxed': 'physical_comfort'
-                },
-                'worry': {
-                    'a_lot': 'high_stress',
-                    'nothing': 'low_stress'
-                },
-                'need_most': {
-                    'rest': 'burnout',
-                    'action': 'restlessness',
-                    'company': 'loneliness'
-                }
-            }
-            
-            for question, answer in responses.items():
-                if question in trigger_mapping and answer in trigger_mapping[question]:
-                    trigger = trigger_mapping[question][answer]
-                    
-                    if trigger not in self.patterns['triggers']:
-                        self.patterns['triggers'][trigger] = {}
-                    
-                    if emotion not in self.patterns['triggers'][trigger]:
-                        self.patterns['triggers'][trigger][emotion] = 0
-                    
-                    self.patterns['triggers'][trigger][emotion] += 1
-                    
-        except Exception as e:
-            print(f"Error extracting triggers: {e}")
-    
-    def _generate_insights(self):
-        """Generate insights from pattern data"""
-        try:
-            insights = []
-            
-            # Most common emotion
-            if self.patterns['emotion_counts']:
-                most_common = max(self.patterns['emotion_counts'].items(), key=lambda x: x[1])
+    def _generate_insights(self, check_ins: List[Dict]) -> List[Dict]:
+        """Describe what stands out, only when enough check-ins support it."""
+        total = len(check_ins)
+        if total < MIN_FOR_PATTERN:
+            return []
+        insights = []
+        counts = Counter(ci['emotion'] for ci in check_ins)
+
+        ranked = counts.most_common(2)
+        if ranked[0][1] >= 2 and (len(ranked) == 1 or ranked[0][1] > ranked[1][1]):
+            insights.append({
+                'type': 'most_common_emotion',
+                'text': f"You felt {_label(ranked[0][0])} in {ranked[0][1]} of {total} check-ins",
+                'priority': 'medium'
+            })
+
+        # A time of day stands out when a mood is clearly more common then
+        # than at other times.
+        by_period = defaultdict(list)
+        for ci in check_ins:
+            by_period[self._get_time_period(ci['hour'])].append(ci['emotion'])
+        for period, emotions in by_period.items():
+            emotion, count = Counter(emotions).most_common(1)[0]
+            others = total - len(emotions)
+            if len(emotions) < MIN_FOR_PATTERN or others < MIN_FOR_PATTERN:
+                continue
+            share, share_elsewhere = count / len(emotions), (counts[emotion] - count) / others
+            if share >= 0.6 and share - share_elsewhere >= 0.3:
+                when = 'at night' if period == 'night' else f'in the {period}'
                 insights.append({
-                    'type': 'most_common_emotion',
-                    'text': f"You've felt {most_common[0]} most often ({most_common[1]} times)",
-                    'priority': 'medium'
+                    'type': 'time_pattern',
+                    'text': f"You felt {_label(emotion)} in {count} of {len(emotions)} check-ins {when}, "
+                            f"and {counts[emotion] - count} of {others} at other times",
+                    'priority': 'high'
                 })
-            
-            # Time patterns
-            if len(self.patterns['check_ins']) >= 3:
-                hour_emotions = defaultdict(list)
-                for check_in in self.patterns['check_ins'][-10:]:  # Last 10 check-ins
-                    hour = int(check_in['hour'])
-                    hour_emotions[hour].append(check_in['emotion'])
-                
-                # Find patterns in hours
-                for hour, emotions in hour_emotions.items():
-                    if len(emotions) >= 2:
-                        most_common_hour_emotion = Counter(emotions).most_common(1)[0]
-                        if most_common_hour_emotion[1] >= 2:
-                            time_period = self._get_time_period(hour)
-                            insights.append({
-                                'type': 'time_pattern',
-                                'text': f"You often feel {most_common_hour_emotion[0]} during {time_period}",
-                                'priority': 'low'
-                            })
-            
-            # Trigger patterns
-            for trigger, emotions in self.patterns['triggers'].items():
-                if len(emotions) >= 2:
-                    most_common_trigger_emotion = max(emotions.items(), key=lambda x: x[1])
-                    if most_common_trigger_emotion[1] >= 2:
-                        insights.append({
-                            'type': 'trigger_pattern',
-                            'text': f"When you experience {trigger}, you often feel {most_common_trigger_emotion[0]}",
-                            'priority': 'high'
-                        })
-            
-            # Recent trend
-            if len(self.patterns['check_ins']) >= 3:
-                recent_emotions = [ci['emotion'] for ci in self.patterns['check_ins'][-3:]]
-                if len(set(recent_emotions)) == 1:
-                    insights.append({
-                        'type': 'recent_trend',
-                        'text': f"You've been feeling {recent_emotions[0]} consistently",
-                        'priority': 'medium'
-                    })
-            
-            self.patterns['insights'] = insights[-10:]  # Keep last 10 insights
-            
-        except Exception as e:
-            print(f"Error generating insights: {e}")
-    
+
+        recent = {ci['emotion'] for ci in check_ins[-3:]}
+        if len(recent) == 1 and len(counts) > 1:
+            insights.append({
+                'type': 'recent_trend',
+                'text': f"Your last 3 check-ins were all {_label(recent.pop())}",
+                'priority': 'medium'
+            })
+        return insights
+
     def _get_time_period(self, hour: int) -> str:
         """Convert hour to time period"""
         if 5 <= hour < 12:
@@ -312,7 +254,7 @@ class PatternTracker:
         timestamps are recorded in their local time.
         """
         try:
-            cutoff_date = (now or datetime.now()) - timedelta(days=days)
+            cutoff_date = (now or datetime.now()) - timedelta(days=days - 1)  # today counts as one of the days
             cutoff_str = cutoff_date.strftime('%Y-%m-%d')
             
             # Filter recent check-ins
@@ -340,19 +282,13 @@ class PatternTracker:
                     'percentage': round((count / total_check_ins) * 100, 1)
                 }
             
-            # Get relevant insights
-            relevant_insights = [
-                insight for insight in self.patterns['insights']
-                if insight['priority'] in ['high', 'medium']
-            ]
-            
             # Generate recommendations based on patterns
             recommendations = self._generate_recommendations(emotion_summary, recent_check_ins)
             
             return {
                 'total_check_ins': total_check_ins,
                 'emotion_summary': emotion_summary,
-                'insights': relevant_insights[-5:],  # Last 5 insights
+                'insights': self._generate_insights(recent_check_ins),
                 'recommendations': recommendations,
                 'time_range': f"Last {days} days",
                 'self_awareness': self._self_awareness(recent_check_ins)
@@ -399,50 +335,35 @@ class PatternTracker:
             'helpful_actions': helpful[:5],
         }
 
-    def _generate_recommendations(self, emotion_summary: Dict, recent_check_ins: List[Dict]) -> List[str]:
-        """Generate recommendations based on patterns"""
+    @staticmethod
+    def _generate_recommendations(emotion_summary: Dict, recent_check_ins: List[Dict]) -> List[str]:
+        """Suggest what the student said helped them in the same mood."""
         recommendations = []
-        
-        try:
-            # Most common emotion recommendations
-            if emotion_summary:
-                most_common_emotion = max(emotion_summary.items(), key=lambda x: x[1]['count'])
-                emotion = most_common_emotion[0]
-                percentage = most_common_emotion[1]['percentage']
-                
-                if percentage >= 50:  # If feeling one emotion 50%+ of the time
-                    if emotion == 'anxious':
-                        recommendations.append("Consider daily stress management techniques")
-                    elif emotion == 'sad':
-                        recommendations.append("You might benefit from talking to someone")
-                    elif emotion == 'overwhelmed':
-                        recommendations.append("Try breaking tasks into smaller steps")
-                    elif emotion == 'tired':
-                        recommendations.append("Consider your sleep schedule and rest needs")
-            
-            # Frequency recommendations
-            total_check_ins = len(recent_check_ins)
-            if total_check_ins >= 5:
-                recommendations.append("Great job checking in regularly!")
-            elif total_check_ins >= 2:
-                recommendations.append("Consider checking in daily for better insights")
-            else:
-                recommendations.append("Try checking in more often to build patterns")
-            
-            # Time-based recommendations
-            if recent_check_ins:
-                recent_times = [ci['hour'] for ci in recent_check_ins[-3:]]
-                avg_hour = sum(recent_times) / len(recent_times)
-                
-                if avg_hour < 10:
-                    recommendations.append("You tend to check in early - consider evening reflection too")
-                elif avg_hour > 18:
-                    recommendations.append("You check in late - morning check-ins might help start your day")
-            
-        except Exception as e:
-            print(f"Error generating recommendations: {e}")
-        
-        return recommendations[:3]  # Limit to 3 recommendations
+
+        ratings = defaultdict(list)
+        for ci in recent_check_ins:
+            for action, score in ci['actions_feedback'].items():
+                ratings[(ci['emotion'], action)].append(score)
+        helped = sorted(
+            ((mood, action, scores) for (mood, action), scores in ratings.items()
+             if sum(scores) / len(scores) >= 0.75),
+            key=lambda item: len(item[2]), reverse=True,
+        )
+        for mood, action, scores in helped[:2]:
+            times = 'once' if len(scores) == 1 else f'{len(scores)} times'
+            recommendations.append(
+                f"“{action}” helped when you felt {_label(mood)} (tried {times}). Keep it in mind for next time."
+            )
+
+        if len({ci['date'] for ci in recent_check_ins}) >= 4:
+            hard = sum(emotion_summary.get(mood, {}).get('count', 0)
+                       for mood in ('sad', 'anxious', 'overwhelmed', 'frustrated'))
+            if hard / len(recent_check_ins) >= 0.75:
+                recommendations.append(
+                    f"{hard} of your {len(recent_check_ins)} check-ins were hard ones. That's worth telling "
+                    "someone: a friend, family, or your campus counseling center."
+                )
+        return recommendations
     
     def get_emotion_history(self, emotion: str, days: int = 30) -> List[Dict]:
         """Get history of a specific emotion"""

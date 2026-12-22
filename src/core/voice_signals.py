@@ -22,14 +22,14 @@ FEATURE_RANGES: Dict[str, Tuple[float, float]] = {
 }
 MIN_SPEECH_SECONDS = 1.0
 
-# General ranges used before a student has a baseline.
+# General ranges used before a student has a baseline. Loudness isn't here: on
+# its own it mostly says how far away the mic was.
 GENERAL = {
-    "flat_variability_st": 1.5,
-    "lively_variability_st": 4.0,
+    "flat_variability_st": 1.2,
+    "lively_variability_st": 3.0,
     "slow_rate": 3.0,
     "fast_rate": 5.5,
     "many_pauses": 0.45,
-    "quiet_db": -38.0,
 }
 
 
@@ -91,9 +91,9 @@ def _observations(signals: Dict) -> List[Dict]:
             add("flatter", "your tone was flatter than usual", {"sad": 0.8, "tired": 0.8, "neutral": 0.5})
         elif f["pitch_variability_st"] > b["pitch_variability_st"] * 1.4:
             add("livelier", "your tone moved around more than usual", {"happy": 0.8, "anxious": 0.5, "frustrated": 0.3})
-        if f["loudness_db"] < b["loudness_db"] - 4:
+        if f["loudness_db"] < b["loudness_db"] - 6:
             add("quieter", "you spoke more quietly than usual", {"sad": 0.8, "tired": 0.8})
-        elif f["loudness_db"] > b["loudness_db"] + 4:
+        elif f["loudness_db"] > b["loudness_db"] + 6:
             add("louder", "you spoke louder than usual", {"frustrated": 0.8, "happy": 0.4})
         if f["syllable_rate"] > b["syllable_rate"] * 1.15:
             add("faster", "you spoke faster than usual", {"anxious": 0.9, "frustrated": 0.4, "happy": 0.3})
@@ -112,8 +112,6 @@ def _observations(signals: Dict) -> List[Dict]:
             add("slow", "you spoke quite slowly", {"tired": 0.8, "sad": 0.5})
         if f["pause_ratio"] > GENERAL["many_pauses"]:
             add("pauses", "you paused a lot", {"sad": 0.5, "tired": 0.5, "overwhelmed": 0.5})
-        if f["loudness_db"] < GENERAL["quiet_db"]:
-            add("quiet", "you spoke quietly", {"sad": 0.6, "tired": 0.6})
     return obs
 
 

@@ -4,7 +4,7 @@
 [![Flask](https://img.shields.io/badge/Flask-2.0+-green.svg)](https://flask.palletsprojects.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**MoodLens** is an intelligent emotional wellness application that uses multimodal AI to detect emotions through facial expressions, voice tone, and text sentiment analysis. Built with modern ML frameworks and a beautiful, responsive web interface.
+**MoodLens** is a guided emotional check-in that helps students find the word for what they feel. It suggests a mood from four quick answers and what they write, adds face and voice as optional clues, and leaves the final word to them.
 
 ---
 
@@ -13,8 +13,8 @@
 ### Multimodal Emotion Detection
 - **Facial Expression** - On-device expression reading in the browser (transformers.js); the camera image never leaves the device
 - **Voice Analysis** - Tone, pitch, and stress pattern detection with audio processing
-- **Text Sentiment** - NLP-powered journaling analysis with transformer models
-- **Fusion Algorithm** - Weighted combination achieving high accuracy across 8 emotion categories
+- **Writing** - Word lists find feelings the student names, skipping negated, past and wished-for ones. It doesn't understand situations described without a feeling word
+- **Combining** - Answers and writing decide; face and voice can only settle a near tie
 
 ### Interactive User Experience
 - **7-Step Guided Check-in** - Structured emotional wellness assessment
@@ -25,7 +25,6 @@
 
 ### Pattern Recognition & Insights
 - **Time-Series Analysis** - Historical emotion tracking with JSON persistence
-- **Trigger Detection** - Identifies emotion-trigger correlations (e.g., poor sleep → 78% anxiety)
 - **Trend Analysis** - Weekly/monthly emotional patterns
 - **40+ Personalized Recommendations** - Context-aware wellness interventions
 
@@ -156,8 +155,8 @@ The repo also includes a `render.yaml` Blueprint and a `Dockerfile`. In Render c
 2. **Journaling Prompts** - Write responses to context-specific prompts
 3. **Voice Analysis** (Optional) - Record voice samples for tone analysis
 4. **Face Capture** (Optional) - Capture facial expression
-5. **Analysis** - AI processes all inputs
-6. **Results** - View detected emotion with confidence score
+5. **Analysis** - Scores the answers and writing across 8 moods
+6. **Results** - A first guess with the words and answers behind it, then pick the word that fits
 7. **Actions** - Access personalized wellness recommendations
 
 ### Naming Your Feelings
@@ -172,7 +171,7 @@ After each check-in MoodLens treats its result as a first guess, not a verdict:
 
 - Navigate to **"View Patterns"** to see historical data
 - Toggle between 7 days / 2 weeks / 1 month views
-- View emotion frequency, triggers, and trends
+- View how often you felt each mood, times of day that differ, and what helped
 - Get personalized insights based on patterns
 
 ### Interactive Actions
@@ -199,7 +198,6 @@ CI runs the tests on Python 3.10, 3.12 and 3.13 and builds and smoke-tests the D
 
 ## Performance Metrics
 
-- **Emotion Detection Accuracy**: 85-100% across 8 categories
 - **Page Load Time**: <500ms (95% improvement from initial infinite spinner)
 - **Modalities Supported**: 3 (facial, voice, text)
 - **Emotions Tracked**: 8 (anxious, sad, frustrated, overwhelmed, calm, happy, neutral, tired)
@@ -227,19 +225,11 @@ CI runs the tests on Python 3.10, 3.12 and 3.13 and builds and smoke-tests the D
 
 ## Configuration
 
-### Emotion Detection Weights
-Located in `emotion_detector.py`:
-```python
-'questions': 0.3,   # Initial categorization
-'journaling': 0.4,  # Journaling responses (primary signal)
-'face': 0.2,        # Facial expressions
-'voice': 0.1        # Voice tone characteristics
-```
+### Mood Scoring
+The points for each answer and the feeling phrases are in `src/core/mood_scoring.py`. Each feeling phrase is worth 3 points (at most 9 per mood); face and voice add at most 1 point each.
 
 ### Model Configuration
 - **Face Model**: `Xenova/facial_emotions_image_detection` (ViT, 8-bit quantized ONNX, runs in the browser)
-- **Text Model**: `SamLowe/roberta-base-go_emotions` (RoBERTa)
-- **Sentiment Fallback**: `distilbert-base-uncased-finetuned-sst-2`
 
 ---
 

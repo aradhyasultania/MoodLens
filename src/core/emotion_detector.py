@@ -3,10 +3,39 @@ Simplified Emotion Detector for MoodLens
 Combines guided questions, face analysis, and voice tone into unified emotion detection
 """
 
-from typing import Dict, List, Tuple, Optional
-import json
-import os
-from datetime import datetime
+from typing import Dict, List, Optional
+
+from src.core.mood_scoring import (
+    ANSWER_POINTS,
+    MOODS,
+    find_feelings,
+    score_answers,
+    score_feelings,
+)
+
+# These prompts ask what would help or what the student would rather feel, so
+# "calm" in the answer isn't how they feel now. They still get the crisis check.
+PROMPTS_NOT_ABOUT_NOW = {
+    'anxious_4', 'sad_4', 'frustrated_3', 'overwhelmed_3', 'overwhelmed_4',
+    'calm_3', 'calm_4', 'happy_3', 'happy_4', 'neutral_3', 'neutral_4', 'tired_3',
+}
+
+# With a lead this small, the second mood is offered as well.
+CLOSE_CALL_POINTS = 1
+
+ANSWER_REASONS = {
+    ('energy_level', 'high'): 'your energy is high',
+    ('energy_level', 'low'): 'your energy is low',
+    ('thoughts', 'racing'): 'your thoughts are racing',
+    ('thoughts', 'flowing'): 'your thoughts are flowing',
+    ('thoughts', 'stuck'): 'your thoughts feel stuck',
+    ('physical', 'tense'): 'your body feels tense',
+    ('physical', 'relaxed'): 'your body feels relaxed',
+    ('feeling_like', 'crying'): 'you feel like crying',
+    ('feeling_like', 'screaming'): 'you feel like screaming',
+    ('feeling_like', 'laughing'): 'you feel like laughing',
+    ('feeling_like', 'nothing'): 'you picked “nothing” for what you feel like',
+}
 
 class UnifiedEmotionDetector:
     def __init__(self):
@@ -64,59 +93,15 @@ class UnifiedEmotionDetector:
             }
         }
         
-        # Question scoring weights
-        self.question_weights = {
-            'energy_level': {
-                'high': {'happy': 0.8, 'anxious': 0.3, 'frustrated': 0.2},
-                'moderate': {'calm': 0.7, 'neutral': 0.3},
-                'low': {'sad': 0.7, 'tired': 0.8, 'overwhelmed': 0.3, 'neutral': 0.2}
-            },
-            'thoughts': {
-                'racing': {'anxious': 0.8, 'overwhelmed': 0.9, 'frustrated': 0.3},
-                'flowing': {'calm': 0.9, 'happy': 0.5},
-                'stuck': {'overwhelmed': 0.9, 'sad': 0.6, 'neutral': 0.2}
-            },
-            'physical': {
-                'tense': {'anxious': 0.8, 'frustrated': 0.7, 'overwhelmed': 0.6},
-                'neutral': {'calm': 0.6, 'neutral': 0.5},
-                'relaxed': {'calm': 0.9, 'happy': 0.4}
-            },
-            'worry': {
-                'nothing': {'calm': 0.8, 'happy': 0.5, 'neutral': 0.2},
-                'few_things': {'anxious': 0.5, 'overwhelmed': 0.4},
-                'a_lot': {'anxious': 0.8, 'overwhelmed': 0.9}
-            },
-            'feeling_like': {
-                'crying': {'sad': 0.9, 'overwhelmed': 0.6},
-                'screaming': {'frustrated': 0.9, 'overwhelmed': 0.4, 'anxious': 0.3},
-                'laughing': {'happy': 0.9, 'calm': 0.5},
-                'nothing': {'neutral': 0.7, 'overwhelmed': 0.4, 'calm': 0.2, 'sad': 0.2, 'tired': 0.2}
-            },
-            'mood_comparison': {
-                'better': {'happy': 0.8, 'calm': 0.4},
-                'same': {'neutral': 0.5, 'calm': 0.4},
-                'worse': {'sad': 0.7, 'anxious': 0.5, 'overwhelmed': 0.4, 'tired': 0.3}
-            },
-            'need_most': {
-                'company': {'sad': 0.6, 'anxious': 0.3},
-                'rest': {'tired': 0.9, 'overwhelmed': 0.5, 'calm': 0.3},
-                'focus': {'anxious': 0.5, 'overwhelmed': 0.6},
-                'action': {'frustrated': 0.8, 'overwhelmed': 0.3, 'anxious': 0.3}
-            }
-        }
-        
-        # Input weights for final scoring
-        self.input_weights = {
-            'questions': 0.7,  # Primary signal
-            'face': 0.2,       # Supporting evidence  
-            'voice': 0.1       # Additional context
-        }
-        
         print("✅ Unified Emotion Detector ready!")
     
     def detect_emotion(self, initial_responses: Dict, journaling_responses: Dict, face_data: Optional[Dict] = None, voice_data: Optional[Dict] = None) -> Dict:
         """
-        Main emotion detection function that combines all inputs
+        Suggest a mood from what the student said.
+
+        Answers and writing decide the mood. Face and voice are clues, so they
+        add at most one point each: enough to settle a near tie, never enough
+        to overrule what the student told us.
         
         Args:
             initial_responses: Dict of initial categorization answers
@@ -127,298 +112,66 @@ class UnifiedEmotionDetector:
         Returns:
             Dict with emotion, confidence, indicators, and actions
         """
-        try:
-            # Calculate emotion scores from each input
-            initial_scores = self._score_initial_responses(initial_responses)
-            journaling_scores = self._score_journaling_responses(journaling_responses)
-            face_scores = self._score_face(face_data) if face_data else {}
-            voice_scores = self._score_voice(voice_data) if voice_data else {}
-            
-            # Combine scores with weights
-            final_scores = self._combine_scores(initial_scores, journaling_scores, face_scores, voice_scores)
-            
-            # Find dominant emotion
-            dominant_emotion = max(final_scores.items(), key=lambda x: x[1])
-            
-            # Calculate confidence
-            confidence = self._calculate_confidence(final_scores, dominant_emotion)
-            
-            # Get indicators
-            indicators = self._get_indicators(initial_responses, journaling_responses, face_data, voice_data, dominant_emotion[0])
-            
-            # Get actions
-            actions = self._get_actions_for_emotion(dominant_emotion[0])
-            
-            return {
-                'emotion': dominant_emotion[0],
-                'emotion_name': self.emotions[dominant_emotion[0]]['name'],
-                'emotion_emoji': self.emotions[dominant_emotion[0]]['emoji'],
-                'confidence': confidence,
-                'description': self.emotions[dominant_emotion[0]]['description'],
-                'indicators': indicators,
-                'immediate_actions': actions['immediate'],
-                'short_term_actions': actions['short_term'],
-                'all_scores': final_scores,
-                'analysis_details': {
-                    'initial_scores': initial_scores,
-                    'journaling_scores': journaling_scores,
-                    'face_scores': face_scores,
-                    'voice_scores': voice_scores
-                }
+        writing = " \n ".join(
+            text for prompt_id, text in journaling_responses.items()
+            if prompt_id not in PROMPTS_NOT_ABOUT_NOW
+        )
+        feelings = find_feelings(writing)
+        answer_scores = score_answers(initial_responses)
+        writing_scores = score_feelings(feelings)
+        face_scores = self._score_signal(face_data)
+        voice_scores = self._score_signal(voice_data)
+        final_scores = {
+            mood: answer_scores[mood] + writing_scores[mood] + face_scores[mood] + voice_scores[mood]
+            for mood in MOODS
+        }
+
+        ranked = sorted(final_scores.items(), key=lambda item: item[1], reverse=True)
+        (emotion, top), (runner_up, second) = ranked[:2]
+        if top == 0:
+            emotion = 'neutral'
+        lead = top - second
+        close = top > 0 and lead <= CLOSE_CALL_POINTS
+
+        actions = self.get_actions_for_emotion(emotion)
+        return {
+            'emotion': emotion,
+            'emotion_name': self.emotions[emotion]['name'],
+            'emotion_emoji': self.emotions[emotion]['emoji'],
+            'confidence': lead / (lead + 3),
+            'also_possible': runner_up if close else None,
+            'description': self.emotions[emotion]['description'],
+            'indicators': self._get_indicators(initial_responses, feelings, emotion),
+            'answer_indicators': self._get_indicators(initial_responses, {}, emotion),
+            'immediate_actions': actions['immediate'],
+            'short_term_actions': actions['short_term'],
+            'all_scores': final_scores,
+            'analysis_details': {
+                'initial_scores': answer_scores,
+                'journaling_scores': writing_scores,
+                'face_scores': face_scores,
+                'voice_scores': voice_scores
             }
-            
-        except Exception as e:
-            print(f"Error in emotion detection: {e}")
-            return self._get_fallback_result()
-    
-    def _score_initial_responses(self, responses: Dict) -> Dict[str, float]:
-        """Score emotions based on initial categorization responses"""
-        scores = {emotion: 0.0 for emotion in self.emotions.keys()}
-        
-        for question, answer in responses.items():
-            if question in self.question_weights and answer in self.question_weights[question]:
-                weights = self.question_weights[question][answer]
-                for emotion, weight in weights.items():
-                    scores[emotion] += weight
-        
-        # Normalize scores to 0-1 range
-        max_score = max(scores.values()) if max(scores.values()) > 0 else 1
-        for emotion in scores:
-            scores[emotion] = scores[emotion] / max_score
-            
-        return scores
-    
-    def _score_journaling_responses(self, responses: Dict) -> Dict[str, float]:
-        """Score emotions based on journaling responses using text analysis"""
-        scores = {emotion: 0.0 for emotion in self.emotions.keys()}
-        
-        if not responses:
-            return scores
-        
-        # Keywords and phrases that indicate specific emotions
-        emotion_keywords = {
-            'anxious': [
-                'worried', 'anxious', 'nervous', 'stressed', 'panic', 'fear', 'scared',
-                'racing thoughts', 'can\'t stop thinking', 'overwhelming', 'tense',
-                'heart racing', 'sweating', 'shaking', 'restless'
-            ],
-            'sad': [
-                'sad', 'depressed', 'down', 'hopeless', 'empty', 'lonely', 'crying',
-                'tears', 'grief', 'loss', 'disappointed', 'hurt', 'broken', 'heavy',
-                'can\'t get out of bed', 'no energy', 'worthless'
-            ],
-            'frustrated': [
-                'frustrated', 'angry', 'mad', 'irritated', 'annoyed', 'furious',
-                'rage', 'explosive', 'can\'t take it', 'fed up', 'sick of',
-                'want to scream', 'punch something', 'so angry'
-            ],
-            'overwhelmed': [
-                'overwhelmed', 'too much', 'can\'t cope', 'drowning', 'stuck',
-                'paralyzed', 'frozen', 'don\'t know where to start', 'everything at once',
-                'too many things', 'can\'t handle', 'breaking down'
-            ],
-            'calm': [
-                'calm', 'peaceful', 'relaxed', 'centered', 'balanced', 'serene',
-                'content', 'at ease', 'comfortable', 'breathing easy', 'quiet mind',
-                'peaceful', 'tranquil', 'grounded'
-            ],
-            'happy': [
-                'happy', 'joyful', 'excited', 'energized', 'positive', 'optimistic',
-                'grateful', 'blessed', 'lucky', 'amazing', 'wonderful', 'fantastic',
-                'smiling', 'laughing', 'celebrating'
-            ],
-            'neutral': [
-                'okay', 'fine', 'neutral', 'nothing', 'empty', 'numb', 'flat',
-                'don\'t feel anything', 'meh', 'whatever', 'indifferent', 'bored'
-            ],
-            'tired': [
-                'tired', 'exhausted', 'drained', 'fatigued', 'worn out', 'burned out',
-                'no energy', 'can\'t keep going', 'need rest', 'sleepy', 'lethargic',
-                'running on empty', 'depleted'
-            ]
         }
-        
-        # Analyze each journaling response
-        for question_id, response_text in responses.items():
-            if not response_text or not response_text.strip():
-                continue
-                
-            response_lower = response_text.lower()
-            
-            # Score based on keyword matches
-            for emotion, keywords in emotion_keywords.items():
-                for keyword in keywords:
-                    if keyword in response_lower:
-                        scores[emotion] += 1.0
-        
-        # Normalize scores to 0-1 range
-        max_score = max(scores.values()) if max(scores.values()) > 0 else 1
-        for emotion in scores:
-            scores[emotion] = scores[emotion] / max_score
-            
-        return scores
+
+    @staticmethod
+    def _score_signal(data: Optional[Dict]) -> Dict[str, float]:
+        """Scale face or voice mood scores so the strongest one is worth one point."""
+        clusters = data['cluster_scores'] if data else {}
+        strongest = max(clusters.values(), default=0) or 1
+        return {mood: clusters.get(mood, 0) / strongest for mood in MOODS}
+
+    @staticmethod
+    def _get_indicators(initial_responses: Dict, feelings: Dict[str, List[str]], emotion: str) -> List[str]:
+        """The student's own words and answers that pointed to this mood."""
+        indicators = [f'you wrote “{phrase}”' for phrase in feelings.get(emotion, [])[:2]]
+        for question, answer in initial_responses.items():
+            points = ANSWER_POINTS.get(question, {}).get(answer, {}).get(emotion, 0)
+            if points >= 2:
+                indicators.append(ANSWER_REASONS[(question, answer)])
+        return indicators[:4]
     
-    def _score_face(self, face_data: Dict) -> Dict[str, float]:
-        """Score emotions based on face analysis"""
-        if not face_data or 'cluster_scores' not in face_data:
-            return {emotion: 0.0 for emotion in self.emotions.keys()}
-        
-        face_scores = face_data['cluster_scores']
-        
-        # Map face emotions to our simplified categories
-        mapping = {
-            'stressed': 'anxious',
-            'anxious': 'anxious', 
-            'frustrated': 'frustrated',
-            'sad': 'sad',
-            'overwhelmed': 'overwhelmed',
-            'positive': 'happy',
-            'calm': 'calm',
-            'energized': 'happy'
-        }
-        
-        scores = {emotion: 0.0 for emotion in self.emotions.keys()}
-        
-        for face_emotion, score in face_scores.items():
-            if face_emotion in scores:
-                # Already one of our moods (from in-browser face signals)
-                scores[face_emotion] += score
-            elif face_emotion in mapping:
-                mapped_emotion = mapping[face_emotion]
-                scores[mapped_emotion] += score
-        
-        # Normalize
-        max_score = max(scores.values()) if max(scores.values()) > 0 else 1
-        for emotion in scores:
-            scores[emotion] = scores[emotion] / max_score
-            
-        return scores
-    
-    def _score_voice(self, voice_data: Dict) -> Dict[str, float]:
-        """Score emotions based on voice analysis"""
-        if not voice_data or 'cluster_scores' not in voice_data:
-            return {emotion: 0.0 for emotion in self.emotions.keys()}
-        
-        voice_scores = voice_data['cluster_scores']
-        
-        # Map voice emotions to our simplified categories
-        mapping = {
-            'stressed': 'anxious',
-            'anxious': 'anxious',
-            'frustrated': 'frustrated', 
-            'sad': 'sad',
-            'overwhelmed': 'overwhelmed',
-            'positive': 'happy',
-            'calm': 'calm',
-            'energized': 'happy'
-        }
-        
-        scores = {emotion: 0.0 for emotion in self.emotions.keys()}
-        
-        for voice_emotion, score in voice_scores.items():
-            if voice_emotion in scores:
-                # Already one of our moods (from in-browser voice signals)
-                scores[voice_emotion] += score
-            elif voice_emotion in mapping:
-                mapped_emotion = mapping[voice_emotion]
-                scores[mapped_emotion] += score
-        
-        # Normalize
-        max_score = max(scores.values()) if max(scores.values()) > 0 else 1
-        for emotion in scores:
-            scores[emotion] = scores[emotion] / max_score
-            
-        return scores
-    
-    def _combine_scores(self, initial_scores: Dict, journaling_scores: Dict, face_scores: Dict, voice_scores: Dict) -> Dict[str, float]:
-        """Combine scores from all inputs with appropriate weights"""
-        final_scores = {emotion: 0.0 for emotion in self.emotions.keys()}
-        
-        for emotion in self.emotions.keys():
-            # Weighted combination - journaling gets higher weight as it's more detailed
-            final_scores[emotion] = (
-                initial_scores.get(emotion, 0) * 0.3 +  # Initial categorization
-                journaling_scores.get(emotion, 0) * 0.4 +  # Journaling responses
-                face_scores.get(emotion, 0) * 0.2 +  # Face analysis
-                voice_scores.get(emotion, 0) * 0.1   # Voice analysis
-            )
-        
-        return final_scores
-    
-    def _calculate_confidence(self, scores: Dict, dominant_emotion: Tuple) -> float:
-        """Calculate confidence in the dominant emotion"""
-        emotion, score = dominant_emotion
-        
-        # Base confidence from score strength
-        confidence = score
-        
-        # Boost confidence if there's clear separation from second-best
-        sorted_scores = sorted(scores.items(), key=lambda x: x[1], reverse=True)
-        if len(sorted_scores) >= 2:
-            second_best = sorted_scores[1][1]
-            separation = score - second_best
-            
-            # More aggressive boosting for clear winners
-            if separation > 0.3:
-                confidence += 0.35  # Strong boost for clear winner
-            elif separation > 0.15:
-                confidence += separation * 0.5  # Medium boost
-            else:
-                confidence += separation * 0.2  # Small boost for close call
-        
-        # Penalize if score is too low (means nothing was very strong)
-        if score < 0.3:
-            confidence *= 0.7  # Reduce confidence for weak signals
-        elif score > 0.6:
-            confidence = min(confidence + 0.15, 1.0)  # Bonus for strong signals
-        
-        return min(confidence, 1.0)
-    
-    def _get_indicators(self, initial_responses: Dict, journaling_responses: Dict, face_data: Dict, voice_data: Dict, emotion: str) -> List[str]:
-        """Get human-readable indicators for why this emotion was detected"""
-        indicators = []
-        
-        # Initial response indicators
-        if initial_responses.get('thoughts') == 'racing' and emotion in ['anxious', 'overwhelmed']:
-            indicators.append("Your thoughts are racing")
-        if initial_responses.get('energy_level') == 'low' and emotion in ['sad', 'tired']:
-            indicators.append("Your energy feels low")
-        if initial_responses.get('physical') == 'tense' and emotion in ['anxious', 'frustrated']:
-            indicators.append("You feel physically tense")
-        if initial_responses.get('feeling_like') == 'crying' and emotion == 'sad':
-            indicators.append("You feel like crying")
-        if initial_responses.get('feeling_like') == 'screaming' and emotion == 'frustrated':
-            indicators.append("You feel like screaming")
-        if initial_responses.get('feeling_like') == 'laughing' and emotion == 'happy':
-            indicators.append("You feel like laughing")
-        
-        # Journaling response indicators
-        if journaling_responses:
-            for question_id, response_text in journaling_responses.items():
-                if response_text and len(response_text.strip()) > 10:  # Substantial response
-                    # Look for emotion-specific keywords in responses
-                    response_lower = response_text.lower()
-                    if emotion == 'anxious' and any(word in response_lower for word in ['worried', 'nervous', 'stressed', 'panic']):
-                        indicators.append("Your writing shows signs of worry")
-                    elif emotion == 'sad' and any(word in response_lower for word in ['sad', 'down', 'hopeless', 'empty']):
-                        indicators.append("Your writing reflects sadness")
-                    elif emotion == 'frustrated' and any(word in response_lower for word in ['angry', 'mad', 'frustrated', 'irritated']):
-                        indicators.append("Your writing shows frustration")
-                    elif emotion == 'overwhelmed' and any(word in response_lower for word in ['overwhelmed', 'too much', 'can\'t cope']):
-                        indicators.append("Your writing indicates feeling overwhelmed")
-                    break  # Only use one journaling indicator
-        
-        # Face-based indicators
-        if face_data and face_data.get('actionable_category') == emotion:
-            indicators.append("Your facial expression shows this emotion")
-        
-        # Voice-based indicators
-        if voice_data and voice_data.get('actionable_category') == emotion:
-            indicators.append("Your voice tone indicates this emotion")
-        
-        return indicators[:3]  # Limit to top 3 indicators
-    
-    def _get_actions_for_emotion(self, emotion: str) -> Dict[str, List[Dict]]:
+    def get_actions_for_emotion(self, emotion: str) -> Dict[str, List[Dict]]:
         """Get immediate and short-term actions for the detected emotion"""
         actions = {
             'anxious': {
@@ -523,21 +276,6 @@ class UnifiedEmotionDetector:
             'immediate': [{'action': 'Take a deep breath', 'type': 'breathing', 'duration': '1 min'}],
             'short_term': [{'action': 'Check in with yourself', 'type': 'mindfulness', 'duration': '10 min'}]
         })
-    
-    def _get_fallback_result(self) -> Dict:
-        """Return a safe fallback result if detection fails"""
-        return {
-            'emotion': 'neutral',
-            'emotion_name': 'Neutral/Flat',
-            'emotion_emoji': '😐',
-            'confidence': 0.5,
-            'description': 'Unable to determine emotion clearly',
-            'indicators': ['Analysis incomplete'],
-            'immediate_actions': [{'action': 'Take a deep breath', 'type': 'breathing', 'duration': '1 min'}],
-            'short_term_actions': [{'action': 'Check in with yourself', 'type': 'mindfulness', 'duration': '10 min'}],
-            'all_scores': {'neutral': 0.5},
-            'analysis_details': {}
-        }
 
 # Test the emotion detector
 if __name__ == "__main__":

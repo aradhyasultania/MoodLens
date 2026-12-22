@@ -13,7 +13,9 @@
     const HOP_SEC = 0.02;     // 20 ms hop
     const MIN_PITCH_HZ = 70;
     const MAX_PITCH_HZ = 400;
-    const BASELINE_KEY = 'moodlens_voice_baseline';
+    const MIN_SPEECH_RMS = 0.003;   // quieter than this is treated as silence
+    // v2: the measurements changed, so older saved baselines aren't comparable.
+    const BASELINE_KEY = 'moodlens_voice_baseline_v2';
     const BASELINE_SIZE = 10;
     const BASELINE_MIN = 3;
     const FEATURE_KEYS = ['pitch_hz', 'pitch_variability_st', 'loudness_db', 'pause_ratio', 'syllable_rate'];
@@ -92,8 +94,11 @@
         }
         if (rms.length < 10) return null;
 
-        const noiseFloor = percentile(rms, 0.1);
-        const threshold = Math.max(noiseFloor * 3, 0.01);
+        // The speech threshold follows how loud this recording is, so the same
+        // words further from the mic don't look like extra pauses.
+        const loud = percentile(rms, 0.9);
+        if (loud < MIN_SPEECH_RMS) return null;
+        const threshold = Math.min(Math.max(percentile(rms, 0.1) * 3, loud * 0.06), loud * 0.5);
         const speech = rms.map(v => v > threshold);
         const first = speech.indexOf(true);
         const last = speech.lastIndexOf(true);
@@ -112,7 +117,8 @@
             if (p) pitches.push(p);
         }
         const pitchHz = pitches.length ? percentile(pitches, 0.5) : 0;
-        const semitones = pitches.map(p => 12 * Math.log2(p / (pitchHz || 1)));
+        // Jumps of more than 7 semitones are nearly always octave errors.
+        const semitones = pitches.map(p => 12 * Math.log2(p / (pitchHz || 1))).filter(st => Math.abs(st) <= 7);
 
         // Loudness of speech frames in dBFS.
         const speechRms = [];
