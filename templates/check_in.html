@@ -13,52 +13,78 @@
     <main>
         <!-- Welcome Step -->
         <section class="step welcome active" id="welcomeStep" aria-labelledby="welcomeMessage">
-            <div class="hero mood-blue" id="hero">
+            <div class="hero mood-grey" id="hero">
                 <h1 class="visually-hidden" id="welcomeMessage">MoodLens: find the exact word for what you feel</h1>
                 <div class="hero-shape" id="heroShape" aria-hidden="true"></div>
-                <p class="hero-line" aria-hidden="true">I’m <span id="heroWord">homesick</span>.</p>
+                <p class="hero-line" aria-hidden="true">I’m <span id="heroWord">fine</span>.</p>
                 <div class="ring">
                     <label class="visually-hidden" for="focusRing">Focus ring: turn it to go from a vague word to an exact one</label>
                     <div class="ring-scale" id="ringScale" aria-hidden="true"></div>
-                    <input type="range" id="focusRing" min="0" max="100" value="100" aria-valuetext="homesick">
+                    <input type="range" id="focusRing" min="0" max="100" value="0" aria-valuetext="fine">
                     <div class="ring-labels" aria-hidden="true"><span>Vague</span><span>Closer</span><span>Exact</span></div>
                 </div>
                 <div class="hero-foot">
                     <p class="lead">“Fine” is out of focus. Answer a few questions and find the exact word for what you feel.</p>
                     <div class="hero-actions">
                         <button class="btn primary" onclick="startCheckIn()">Start a check-in</button>
-                        <button class="btn quiet" id="nextFeeling" type="button">Show another feeling</button>
+                        <button class="btn quiet" id="nextFeeling" type="button">Another feeling</button>
+                        <button class="btn quiet" id="pauseHero" type="button">Pause</button>
                     </div>
                 </div>
             </div>
 
-            <div class="band">
-                <h2 class="display">Blurry to exact in about four minutes</h2>
-                <ol class="how">
-                    <li><div class="how-shape" data-soft="9" data-answers='{}'></div><h3>Answer four questions</h3><p>Energy, thoughts, body, and what you feel like doing. Your answers draw the shape.</p></li>
-                    <li><div class="how-shape" data-soft="5" data-answers='{"energy_level":"high","thoughts":"racing"}'></div><h3>Write a little</h3><p>A few prompts that follow from your answers. Leave any of them blank.</p></li>
-                    <li><div class="how-shape" data-soft="2.5" data-answers='{"energy_level":"high","thoughts":"racing","physical":"tense"}'></div><h3>Add your voice or face</h3><p>Optional. Your body sometimes says something your words don’t.</p></li>
-                    <li><div class="how-shape mood-red named" data-soft="0" data-answers='{"energy_level":"high","thoughts":"racing","physical":"tense","feeling_like":"screaming"}'></div><h3>Pick the word</h3><p>MoodLens suggests a direction. You decide which word is true.</p></li>
-                </ol>
+            <div class="statement"><p id="statement">“Fine” tells you nothing. “Homesick” tells you to call home. The exact word shows you what you need.</p></div>
+
+            <!-- Scrolling through this section sharpens the shape. -->
+            <div class="scene" id="scene">
+                <div class="scene-view mood-none" id="sceneView">
+                    <div class="scene-text">
+                        <h2 class="display">Blurry to exact in about four minutes</h2>
+                        <ol class="scene-steps">
+                            <li class="on"><h3>Answer four questions</h3><div class="step-more"><div><p>Energy, thoughts, body, and what you feel like doing. Each answer changes the shape.</p>
+                                <div class="demo demo-answers" aria-hidden="true"><span>High</span><span>Racing</span><span>Tense</span><span>Screaming</span></div></div></div></li>
+                            <li><h3>Write a little</h3><div class="step-more"><div><p>A few prompts that follow from your answers. Leave any of them blank.</p>
+                                <div class="demo demo-note" aria-hidden="true"><span>Two papers due Friday. I’ve started neither.</span></div></div></div></li>
+                            <li><h3>Add your voice or face</h3><div class="step-more"><div><p>Optional. Your body sometimes says something your words don’t.</p>
+                                <div class="demo demo-voice" aria-hidden="true">{% for i in range(36) %}<i style="--n: {{ (i * 37) % 23 }}"></i>{% endfor %}</div></div></div></li>
+                            <li><h3>Pick the word</h3><div class="step-more"><div><p>MoodLens suggests a direction. You decide which word is true.</p>
+                                <div class="demo demo-words" aria-hidden="true"><span>scattered</span><span class="on">swamped</span><span>behind</span></div></div></div></li>
+                        </ol>
+                    </div>
+                    <div class="scene-lens" aria-hidden="true"><div class="scene-shape" id="sceneShape"></div><p id="sceneWord">swamped</p></div>
+                    <div class="scene-ticks" aria-hidden="true"><i id="sceneTicks"></i></div>
+                </div>
             </div>
 
             <div class="words" aria-labelledby="wordsTitle">
-                <h2 class="display" id="wordsTitle">{{ word_count }} words that aren’t “fine”</h2>
+                <h2 class="display reveal" id="wordsTitle">{{ word_count }} words that aren’t “fine”</h2>
+                <div class="word-cols">
                 {% for mood, words in emotion_words.items() %}
-                <div class="word-band mood-{{ mood_family[mood] }}">
-                    <h3>{{ mood_labels[mood] }}</h3>
-                    <div>
+                <div class="word-band mood-{{ mood_family[mood] }}{{ ' open' if loop.first }}">
+                    <h3><button type="button" aria-expanded="{{ 'true' if loop.first else 'false' }}">{{ mood_labels[mood] }}</button></h3>
+                    <div class="word-body">
                         <div class="word-line">
-                            {% for w in words %}<button type="button" data-hint="{{ w.hint }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ w.word }}</button>{% endfor %}
+                            {% for w in words %}<button type="button" style="--i: {{ loop.index0 }}" data-hint="{{ w.hint }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ w.word }}</button>{% endfor %}
                         </div>
                         <p class="word-hint" aria-live="polite">{{ words[0].word|capitalize }}: {{ words[0].hint }}.</p>
                     </div>
+                    <div class="word-shape" data-mood="{{ mood }}" aria-hidden="true"></div>
                 </div>
                 {% endfor %}
+                </div>
+            </div>
+
+            <div class="band month">
+                <div>
+                    <h2 class="display reveal">Every check-in leaves its shape</h2>
+                    <p class="lead">Patterns lines them up, so you can see a rough week, a good one, and the words you reach for. This is a sample month.</p>
+                    <p class="month-word" id="monthWord" aria-hidden="true">swamped</p>
+                </div>
+                <div class="month-grid" id="monthGrid" aria-hidden="true"></div>
             </div>
 
             <div class="band privacy">
-                <h2 class="display">It’s your business</h2>
+                <h2 class="display reveal">It’s your business</h2>
                 <div class="privacy-cols">
                     <div>
                         <h3 class="section-title">Never leaves your device</h3>
@@ -71,7 +97,14 @@
                         <p>There’s no account, so nothing is tied to your name.</p>
                     </div>
                 </div>
+            </div>
+
+            <div class="closing" id="closing">
+                <h2>So, how are you?</h2>
                 <button class="btn primary" onclick="startCheckIn()">Start a check-in</button>
+                <div class="crowd" id="crowd" aria-hidden="true">
+                    <div class="mood-blue"></div><div class="mood-red"></div><div class="mood-yellow"></div><div class="mood-green"></div><div class="mood-grey"></div>
+                </div>
             </div>
             {% include "_footer.html" %}
         </section>
@@ -229,17 +262,18 @@
         }
 
         // ---- The lens: the student's answers as a shape that sharpens step by step ----
+        let lensShape = null;
         const LENS_SOFTNESS = { journalingStep: 14, voiceStep: 11, faceStep: 9, analysisStep: 16, resultsStep: 7 };
 
         function updateLens() {
             const lens = document.getElementById('lens');
-            const holder = document.getElementById('lensShape');
-            if (!holder.firstChild) holder.innerHTML = window.MoodLensShape.shapeSVG({});
+            if (!lensShape) {
+                lensShape = window.MoodLensShape.live(document.getElementById('lensShape'), {}, { follow: document.body });
+            }
             const step = document.body.dataset.step;
             const answered = Object.keys(initialResponses).length;
-            const soft = LENS_SOFTNESS[step] || 34 - answered * 4;
-            lens.style.setProperty('--soft', soft);
-            window.MoodLensShape.morph(holder.firstChild, initialResponses, 600);
+            lens.style.setProperty('--soft', LENS_SOFTNESS[step] || 34 - answered * 4);
+            lensShape.set(initialResponses);
             if (step === 'welcomeStep' || step === 'initialQuestionsStep') {
                 setLensMood(null);
                 document.getElementById('lensWord').textContent = '';
@@ -247,8 +281,15 @@
             document.getElementById('lensNote').hidden = answered > 0 || step !== 'initialQuestionsStep';
         }
 
+        // Pointing at an answer shows what it would do to the shape.
+        function previewOption(value) {
+            const answers = { ...initialResponses };
+            if (value) answers[initialQuestions[currentInitialQuestion].id] = value;
+            if (lensShape) lensShape.set(answers);
+        }
+
         function setLensMood(mood) {
-            document.getElementById('lens').className = `lens mood-${mood ? MOOD_FAMILY[mood] || 'grey' : 'none'}`;
+            window.MoodLensShape.bloom(document.getElementById('lens'), mood ? MOOD_FAMILY[mood] || 'grey' : 'none');
         }
 
         // Replay the focus-in motion when content changes inside the same step.
@@ -282,8 +323,11 @@
                 // Options arrive as "⚡ High"; show the word only.
                 row.textContent = option.text.replace(option.emoji, '').trim();
                 row.onclick = () => selectInitialOption(option.value, row);
+                row.onpointerenter = row.onfocus = () => previewOption(option.value);
+                row.onpointerleave = row.onblur = () => previewOption(null);
                 optionsGrid.appendChild(row);
             });
+            refocus('initialOptionsGrid');
             
             refocus('initialQuestionTitle');
             updateInitialNavigation();
@@ -301,6 +345,7 @@
             initialResponses[initialQuestions[currentInitialQuestion].id] = value;
             
             updateLens();
+            lensShape.pulse(2);
 
             // One tap is enough: move on after a beat so the choice is visible.
             document.getElementById('nextInitialBtn').disabled = false;
@@ -1001,6 +1046,8 @@
             setLensMood(item.mood);
             lens.style.setProperty('--soft', 0);
             document.getElementById('lensWord').textContent = word;
+            refocus('lensWord');
+            lensShape.pulse(3);
 
             let note = `<strong>You’re feeling ${escapeHTML(word)}.</strong> Saved to your patterns.`;
             if (item.mood !== lastResult.emotion) {
@@ -1086,6 +1133,24 @@
             document.getElementById('progressLabel').textContent = steps[index][1];
             document.getElementById('progressFill').style.width = ((index + within + 0.2) / steps.length) * 100 + '%';
         }
+
+        // The shape swells a little as the student writes.
+        document.getElementById('journalingTextarea').addEventListener('input', () => lensShape && lensShape.pulse(0.35));
+
+        // Number keys answer the quick questions.
+        document.addEventListener('keydown', (event) => {
+            if (document.body.dataset.step !== 'initialQuestionsStep' || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (document.querySelector('dialog[open]')) return;
+            const option = document.querySelectorAll('.option')[Number(event.key) - 1];
+            if (option) option.click();
+        });
+
+        // Pointing at a word tries it on the shape.
+        document.addEventListener('pointerover', (event) => {
+            const chip = event.target.closest && event.target.closest('.word-chip');
+            if (!chip || document.querySelector('.word-chip[aria-pressed="true"]')) return;
+            document.getElementById('lensWord').textContent = chip.dataset.word;
+        });
 
         // Initialize when page loads
         document.addEventListener('DOMContentLoaded', initializeCheckIn);

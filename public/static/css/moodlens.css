@@ -178,7 +178,8 @@ button { font: inherit; color: inherit; }
     cursor: pointer;
 }
 .btn:hover { background: var(--ink); color: #fff; }
-.btn:active { transform: translateY(1px); }
+.btn { transition: background-color 0.18s, color 0.18s, transform 0.18s; }
+.btn:active { transform: scale(0.96); }
 .btn:disabled { opacity: 0.35; cursor: not-allowed; background: transparent; color: inherit; }
 .btn.primary, .btn.help { background: var(--ink); color: #fff; }
 .btn.primary:hover, .btn.help:hover { background: #3A3348; }
@@ -213,7 +214,9 @@ button { font: inherit; color: inherit; }
     border-radius: var(--radius);
     cursor: pointer;
 }
-.choice:hover { border-color: var(--ink); }
+.choice { transition: transform 0.25s cubic-bezier(.2, .8, .2, 1), border-color 0.15s; }
+.choice:hover, .choice:focus-visible { border-color: var(--ink); }
+@media (hover: hover) { .choice:hover { transform: translateX(10px); } }
 .choice[aria-checked="true"] { background: var(--ink); color: #fff; }
 
 /* ---- Word chips ---- */
@@ -336,6 +339,21 @@ dialog.sheet::backdrop { background: rgba(23, 19, 31, 0.55); }
     from { filter: blur(12px); opacity: 0.2; }
     to { filter: blur(0); opacity: 1; }
 }
+
+.bloom {
+    position: absolute;
+    inset: 0;
+    background: var(--mood);
+    animation: bloom 0.85s cubic-bezier(.3, .7, .2, 1) both;
+}
+@keyframes bloom {
+    from { clip-path: circle(0 at var(--from)); }
+    to { clip-path: circle(150% at var(--from)); }
+}
+
+/* Headings pull into focus as they scroll in (class set by script). */
+.unfocused { filter: blur(14px); opacity: 0.25; }
+.reveal { transition: filter 0.8s ease-out, opacity 0.8s ease-out; }
 
 .footer {
     display: flex;
