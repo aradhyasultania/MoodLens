@@ -3,6 +3,9 @@ Question Prompts for MoodLens Guided Check-in
 Initial categorization questions followed by directed journaling prompts
 """
 
+from src.core.mood_scoring import score_answers
+
+
 class QuestionPrompts:
     def __init__(self):
         # Initial categorization questions (MCQ to determine emotion category)
@@ -328,76 +331,11 @@ class QuestionPrompts:
         return self.voice_prompts
     
     def determine_emotion_category(self, initial_responses: dict) -> str:
-        """Determine emotion category based on initial responses"""
-        try:
-            # Scoring system for initial responses
-            scores = {
-                'anxious': 0,
-                'sad': 0,
-                'frustrated': 0,
-                'overwhelmed': 0,
-                'calm': 0,
-                'happy': 0,
-                'neutral': 0,
-                'tired': 0
-            }
-            
-            # Energy level scoring
-            energy = initial_responses.get('energy_level', 'moderate')
-            if energy == 'high':
-                scores['happy'] += 2
-                scores['anxious'] += 1
-            elif energy == 'low':
-                scores['sad'] += 2
-                scores['tired'] += 2
-                scores['neutral'] += 1
-            
-            # Thoughts scoring
-            thoughts = initial_responses.get('thoughts', 'flowing')
-            if thoughts == 'racing':
-                scores['anxious'] += 2
-                scores['overwhelmed'] += 1
-            elif thoughts == 'stuck':
-                scores['overwhelmed'] += 2
-                scores['sad'] += 1
-            
-            # Physical scoring
-            physical = initial_responses.get('physical', 'neutral')
-            if physical == 'tense':
-                scores['anxious'] += 2
-                scores['frustrated'] += 1
-            elif physical == 'relaxed':
-                scores['calm'] += 2
-            
-            # Feeling scoring
-            feeling = initial_responses.get('feeling_like', 'nothing')
-            if feeling == 'crying':
-                scores['sad'] += 3
-                scores['overwhelmed'] += 1
-            elif feeling == 'screaming':
-                scores['frustrated'] += 3
-                scores['anxious'] += 1
-            elif feeling == 'laughing':
-                scores['happy'] += 3
-            elif feeling == 'nothing':
-                scores['neutral'] += 2
-                scores['tired'] += 1
-            
-            # Find highest scoring emotion
-            max_score = max(scores.values())
-            if max_score == 0:
-                return 'neutral'
-            
-            # Return emotion with highest score
-            for emotion, score in scores.items():
-                if score == max_score:
-                    return emotion
-            
+        """Pick the journaling prompts with the same answer scores as the result"""
+        scores = score_answers(initial_responses)
+        if not any(scores.values()):
             return 'neutral'
-            
-        except Exception as e:
-            print(f"Error determining emotion category: {e}")
-            return 'neutral'
+        return max(scores, key=scores.get)
     
     def validate_initial_response(self, question_id: str, response: str) -> bool:
         """Validate if a response is valid for an initial question"""

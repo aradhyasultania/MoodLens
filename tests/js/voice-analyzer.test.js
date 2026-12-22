@@ -58,3 +58,10 @@ test('combine weights by speech time and baseline needs 3 check-ins', () => {
     voice.rememberFeatures(storage, b);
     assert.strictEqual(voice.loadBaseline(storage).pitch_hz, 100);
 });
+
+test('the same speech further from the mic keeps its pace and pauses', () => {
+    const near = voice.extractFeatures(synth({ amp: 0.3 }), 48000);
+    const far = voice.extractFeatures(synth({ amp: 0.04 }), 48000);
+    assert.ok(Math.abs(near.pause_ratio - far.pause_ratio) < 0.02, `${near.pause_ratio} vs ${far.pause_ratio}`);
+    assert.strictEqual(near.syllable_rate, far.syllable_rate);
+});

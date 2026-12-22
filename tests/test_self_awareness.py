@@ -91,6 +91,6 @@ def test_every_recommended_action_has_a_guide():
 
     detector, engine = UnifiedEmotionDetector(), RecommendationEngine()
     for emotion in detector.emotions:
-        actions = detector._get_actions_for_emotion(emotion)
+        actions = detector.get_actions_for_emotion(emotion)
         for action in actions["immediate"] + actions["short_term"]:
             assert action["action"] in engine.action_implementations, action["action"]
