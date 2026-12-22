@@ -9,7 +9,8 @@ from typing import Dict, List, Optional, Tuple
 from datetime import datetime, timedelta
 from collections import defaultdict, Counter
 
-from src.core.emotion_words import MOOD_LABELS, mood_for_word
+from src.core.emotion_words import MOOD_LABELS
+from src.core.word_library import mood_for_word
 
 VALID_EMOTIONS = {
     'anxious', 'sad', 'frustrated', 'overwhelmed',

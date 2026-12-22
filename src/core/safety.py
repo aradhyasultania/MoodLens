@@ -91,7 +91,16 @@ CRISIS_PHRASES: List[str] = [
     r"like it was the last time",
 ]
 
+# Next to crisis language, any of these suggests a plan, a means or a time, so
+# emergency services come first.
+IMMINENT_CUES: List[str] = [
+    r"tonight", r"today", r"tomorrow", r"right now", r"this weekend",
+    r"(i have|my) (a )?plan", r"pills", r"overdos(e|ed|ing)", r"gun", r"rope", r"noose",
+    r"bridge", r"jump(ing)?", r"goodbye", r"note",
+]
+
 _CRISIS_RE = re.compile(r"\b(" + "|".join(CRISIS_PHRASES) + r")(?!\w)", re.IGNORECASE | re.MULTILINE)
+_IMMINENT_RE = re.compile(r"\b(" + "|".join(IMMINENT_CUES) + r")(?!\w)", re.IGNORECASE)
 
 CRISIS_RESOURCES: List[Dict] = [
     {
@@ -120,6 +129,9 @@ CRISIS_RESOURCES: List[Dict] = [
     },
 ]
 
+# The same contacts for the help sheet and for signs of a plan: 911 comes first.
+EMERGENCY_FIRST: List[Dict] = [CRISIS_RESOURCES[-1], *CRISIS_RESOURCES[:-1]]
+
 
 def _plain(text: str) -> str:
     """Straighten curly apostrophes and collapse spaces within lines."""
@@ -133,3 +145,11 @@ def detect_crisis_language(texts: Iterable[str]) -> bool:
         if isinstance(text, str) and _CRISIS_RE.search(_plain(text)):
             return True
     return False
+
+
+def crisis_level(texts: Iterable[str]) -> str:
+    """"none", "crisis", or "imminent" when crisis language comes with a plan, means or time."""
+    texts = [t for t in texts if isinstance(t, str)]
+    if not detect_crisis_language(texts):
+        return "none"
+    return "imminent" if any(_IMMINENT_RE.search(_plain(t)) for t in texts) else "crisis"

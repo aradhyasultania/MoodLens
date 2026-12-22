@@ -3,7 +3,8 @@
 import pytest
 
 from moodlens_simplified import app
-from src.core.emotion_words import EMOTION_WORDS, mood_for_word
+from src.core.emotion_words import EMOTION_WORDS
+from src.core.word_library import mood_for_word
 from src.core.pattern_tracker import PatternTracker
 
 SAD_FACE = {"sad": 0.8, "neutral": 0.2}

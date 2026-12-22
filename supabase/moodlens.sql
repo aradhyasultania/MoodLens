@@ -38,3 +38,19 @@ language sql security definer set search_path = '' as $$
 $$;
 revoke execute on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- Anonymous totals from students who turned on "Share anonymous counts".
+-- A random id and two numbers: no words, no text, no account. The site may add
+-- rows and nothing else; only the project owner can read them.
+create table if not exists public.usage_counts (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  anon_id uuid not null,
+  check_ins integer not null check (check_ins between 1 and 1000),
+  words integer not null check (words between 0 and 1000)
+);
+alter table public.usage_counts enable row level security;
+revoke all on public.usage_counts from anon, authenticated;
+grant insert (anon_id, check_ins, words) on public.usage_counts to anon;
+drop policy if exists "anyone can add counts" on public.usage_counts;
+create policy "anyone can add counts" on public.usage_counts for insert to anon with check (true);

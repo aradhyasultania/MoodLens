@@ -31,7 +31,8 @@
     function render() {
         const account = Store.account();
         $('signedIn').hidden = !account;
-        $('signedOut').hidden = Boolean(account);
+        $('signedOut').hidden = Boolean(account) || !Account.enabled;
+        renderSettings();
         $('deleteAccount').hidden = !account;
         const latest = Store.history().slice(-1)[0];
         const shape = window.MoodLensShape.shapeSVG(latest ? latest.user_responses : SAMPLE);
@@ -44,6 +45,55 @@
         $('adopt').hidden = !waiting;
         $('adoptText').textContent = `This browser has ${checkIns(waiting)} made without an account. Only add them if they’re yours.`;
     }
+
+    // ---- Settings ----
+    function renderSettings() {
+        const settings = Store.settings();
+        if ($('ai')) $('ai').setAttribute('aria-checked', String(settings.ai === true));
+        if ($('counts')) $('counts').setAttribute('aria-checked', String(Boolean(settings.counts_id)));
+        if (document.activeElement !== $('campus')) $('campus').value = settings.campus || '';
+        const scores = Store.wellbeing().length;
+        $('dataCount').textContent = `${checkIns(Store.history().length)}${scores ? ` and ${scores} wellbeing check${scores === 1 ? '' : 's'}` : ''}, with your notes and settings, in one file.`;
+    }
+    if ($('ai')) $('ai').addEventListener('click', () => {
+        Store.saveSettings({ ai: !Store.settings().ai });
+        renderSettings();
+    });
+    if ($('counts')) $('counts').addEventListener('click', () => {
+        // A new random id each time it's turned on, so the counts can't be joined up.
+        const on = !Store.settings().counts_id;
+        Store.saveSettings({ counts_id: on ? crypto.randomUUID() : null, counts_sent: null });
+        renderSettings();
+        window.MoodLensSettings.sendCounts();
+    });
+    $('campusForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const campus = $('campus').value.replace(/[^\d+() .-]/g, '').trim();
+        Store.saveSettings({ campus });
+        $('campus').value = campus;
+        window.MoodLensSettings.showCampus();
+        say(campus ? 'Saved. It’s now in Get help now.' : 'Campus number removed.');
+        $('notice').scrollIntoView({ block: 'center' });
+    });
+    $('deleteAll').addEventListener('click', () => {
+        $('deleteAllError').textContent = '';
+        $('deleteAllWhere').textContent = Store.account() ? 'your account and this browser' : 'this browser';
+        $('deleteAllSheet').showModal();
+    });
+    $('confirmDeleteAll').addEventListener('click', async () => {
+        try {
+            await Account.deleteHistory();
+        } catch (error) {
+            console.error(error);
+            $('deleteAllError').textContent = 'Couldn’t reach your account, so nothing was deleted. Check your connection and try again.';
+            return;
+        }
+        $('deleteAllSheet').close();
+        render();
+        window.MoodLensSettings.showCampus();
+        say('Everything is deleted.');
+        $('notice').scrollIntoView({ block: 'center' });
+    });
 
     async function showSignIn() {
         try {
@@ -161,10 +211,8 @@
 
     window.addEventListener('moodlens:account', render);
     render();
-    if (!Account.enabled) {
-        $('signInUnavailable').hidden = false;
-        return;
-    }
+    if (location.hash === '#campus') $('campus').focus();
+    if (!Account.enabled) return;
     // Google or GitHub sends the student back here with an error if they cancel.
     const failed = new URLSearchParams(location.search).has('error');
     open().catch(error => {

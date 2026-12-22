@@ -3,6 +3,7 @@
 <head>
 {% include "_head.html" %}
     <title>MoodLens · Patterns</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/words.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
 </head>
 <body>
@@ -36,6 +37,39 @@
                     <span id="pickedAlso"></span>
                 </div>
             </div>
+
+            <div class="pt-two pt-extra">
+                <section>
+                    <h2 class="prompt">What it was about</h2>
+                    <p class="small" id="topicsNote"></p>
+                    <div id="topics"></div>
+                </section>
+                <section>
+                    <h2 class="prompt">Your words, week by week</h2>
+                    <p class="small">Different words you used each week.</p>
+                    <div class="weeks" id="weeks"></div>
+                </section>
+            </div>
+
+            <div class="pt-panels" id="wellbeing">
+                <section class="pt-panel lesson-panel mood-none" id="lessonPanel">
+                    <div class="lesson-shape" id="lessonShape" aria-hidden="true"></div>
+                    <h2 class="prompt" id="lessonTitle"></h2>
+                    <p id="lessonText"></p>
+                    <a class="btn primary" href="/lesson" id="lessonLink">Open the lesson</a>
+                </section>
+                <section class="pt-panel">
+                    <h2 class="prompt">Wellbeing check</h2>
+                    <p id="wellbeingText"></p>
+                    <div class="scores" id="scores"></div>
+                    <a class="btn primary" href="/wellbeing" id="wellbeingLink">Take the check</a>
+                </section>
+            </div>
+
+            <section class="pt-helped" id="namingHelped" hidden>
+                <h2 class="prompt">Did naming it help?</h2>
+                <div class="helped-mix" id="helpedMix"></div>
+            </section>
 
             <div class="pt-period">
                 <div class="chips" role="group" aria-label="Time period">
@@ -89,7 +123,7 @@
 
     <dialog class="sheet" id="deleteSheet" aria-labelledby="deleteTitle">
         <h2 class="section-title" id="deleteTitle">Delete all your check-ins?</h2>
-        <p>They’ll be removed from <span id="deleteWhere">this browser</span>, along with what MoodLens knows about your usual voice. This can’t be undone.</p>
+        <p>They’ll be removed from <span id="deleteWhere">this browser</span>, along with your notes, lessons, wellbeing scores, settings, and what MoodLens knows about your usual voice. This can’t be undone.</p>
         <p class="small" id="deleteError" role="alert"></p>
         <div class="actions">
             <button type="button" class="btn quiet" onclick="this.closest('dialog').close()">Keep them</button>
@@ -102,7 +136,7 @@
         const MOOD_FAMILY = {{ mood_family|tojson }};
         const MOOD_LABELS = {{ mood_labels|tojson }};
     </script>
-    <script src="{{ url_for('static', filename='js/feeling-shape.js') }}"></script>
+    {% include "_word_card.html" %}
     <script src="{{ url_for('static', filename='js/patterns.js') }}"></script>
 </body>
 </html>

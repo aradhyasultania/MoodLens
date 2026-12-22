@@ -28,6 +28,7 @@
                     <p class="lead">“Fine” is out of focus. Answer a few questions and find the exact word for what you feel.</p>
                     <div class="hero-actions">
                         <button class="btn primary" onclick="startCheckIn()">Start a check-in</button>
+                        <a class="btn" href="/name">I have a word</a>
                         <button class="btn quiet" id="nextFeeling" type="button">Show another feeling</button>
                         <button class="btn quiet" id="pauseHero" type="button">Pause</button>
                     </div>
@@ -229,6 +230,11 @@
                 const response = await fetch('/api/questions');
                 const data = await response.json();
                 initialQuestions = data.questions;
+                // "Answer four questions instead" on the Name it yourself page lands here.
+                if (new URLSearchParams(location.search).has('start')) {
+                    history.replaceState(null, '', '/');
+                    startCheckIn();
+                }
             } catch (error) {
                 console.error('Error loading questions:', error);
                 alert('Failed to load questions. Please refresh the page.');

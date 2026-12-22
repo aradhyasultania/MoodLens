@@ -11,6 +11,7 @@ RUN pip install -r requirements.txt
 
 COPY moodlens_simplified.py .
 COPY src ./src
+COPY content ./content
 COPY templates ./templates
 COPY public ./public
 

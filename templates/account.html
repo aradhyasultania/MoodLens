@@ -12,6 +12,8 @@
     <main class="pt" id="account">
         <p class="notice" id="notice" role="status" hidden></p>
 
+        {% if not accounts %}<h1 class="display settings-title">Your data, your call</h1>{% endif %}
+
         <section class="account" id="signedOut" hidden>
             <div>
                 <h1 class="display">Keep your history with you</h1>
@@ -55,7 +57,7 @@
                 </form>
                 <div class="account-foot">
                     <button type="button" class="btn" id="signOut">Sign out</button>
-                    <p class="small">Signing out removes your check-ins from this browser. They stay in your account.</p>
+                    <p class="small">Signing out removes your check-ins from this browser. They stay in your account, but your notes and your own words are only here, so download them first if you want to keep them.</p>
                 </div>
             </div>
             <div class="account-shape" id="inShape" aria-hidden="true"></div>
@@ -69,14 +71,16 @@
                     <li>Your four answers, the word you chose, and when</li>
                     <li>What your face and voice suggested, if you used them</li>
                     <li>Numbers for how you usually sound, so voice can be compared with your own</li>
+                    <li>What a check-in was about, if you chose a topic, and whether naming it helped</li>
                     <li>Which actions helped you</li>
+                    <li>Your wellbeing check scores</li>
                     <li>Your email, and the name and photo link your sign-in shares</li>
                 </ul>
             </section>
             <section>
                 <h2 class="section-title">What it never saves</h2>
                 <ul class="notes">
-                    <li>Anything you write in a check-in</li>
+                    <li>Anything you write, including notes and words that aren’t in MoodLens</li>
                     <li>Photos or recordings</li>
                 </ul>
                 <p class="small">Your account is stored in MoodLens’s database, hosted by Supabase. Other students can’t see it. The person who runs MoodLens could technically open the database.</p>
@@ -84,12 +88,49 @@
         </div>
         {% endif %}
 
-        <section>
-            <h2 class="section-title">Your data</h2>
-            <div class="account-foot">
-                <button type="button" class="btn" id="download">Download my data</button>
-                <a class="btn quiet" href="/history#delete" id="deleteLink">Delete my history</a>
-                <button type="button" class="btn quiet" id="deleteAccount" hidden>Delete my account</button>
+        <section class="settings">
+            {% if ai_available %}
+            <div class="setting">
+                <div>
+                    <h2 class="section-title" id="aiTitle">AI word suggestions</h2>
+                    <p>After you name a feeling, suggests close words from the library. Your word and note are sent through MoodLens to Cloudflare’s AI for that, and MoodLens doesn’t keep them.</p>
+                </div>
+                <button type="button" class="switch" role="switch" id="ai" aria-checked="false" aria-labelledby="aiTitle"></button>
+            </div>
+            {% endif %}
+            {% if accounts %}
+            <div class="setting">
+                <div>
+                    <h2 class="section-title" id="countsTitle">Share anonymous counts</h2>
+                    <p>How many check-ins and different words, so we can tell if MoodLens helps. Never your words, notes or topics, and nothing that links them to your account. Turning this off stops new counts, but counts already sent can’t be traced back to you to delete.</p>
+                </div>
+                <button type="button" class="switch" role="switch" id="counts" aria-checked="false" aria-labelledby="countsTitle"></button>
+            </div>
+            {% endif %}
+            <form class="setting" id="campusForm">
+                <div>
+                    <h2 class="section-title"><label for="campus">Campus counseling number</label></h2>
+                    <p>Shows near the top of Get help now. Your school’s counseling page has it.</p>
+                    <input class="field" id="campus" type="tel" autocomplete="off" maxlength="30" placeholder="555 0142">
+                </div>
+                <button class="btn">Save</button>
+            </form>
+            <div class="setting">
+                <div>
+                    <h2 class="section-title">Take your data with you</h2>
+                    <p id="dataCount"></p>
+                </div>
+                <button type="button" class="btn" id="download">Download</button>
+            </div>
+            <div class="setting">
+                <div>
+                    <h2 class="section-title">Delete everything</h2>
+                    <p>Removes every check-in, note, score and setting. It can’t be undone.</p>
+                </div>
+                <div class="setting-buttons">
+                    <button type="button" class="btn" id="deleteAll">Delete</button>
+                    <button type="button" class="btn quiet" id="deleteAccount" hidden>Delete my account too</button>
+                </div>
             </div>
         </section>
     </main>
@@ -101,6 +142,16 @@
         <div class="actions">
             <button type="button" class="btn quiet" id="signOutAnyway">Sign out anyway</button>
             <button type="button" class="btn primary" onclick="this.closest('dialog').close()">Stay signed in</button>
+        </div>
+    </dialog>
+
+    <dialog class="sheet" id="deleteAllSheet" aria-labelledby="deleteAllTitle">
+        <h2 class="section-title" id="deleteAllTitle">Delete everything?</h2>
+        <p>Your check-ins, notes, lessons, scores and settings will be gone for good from <span id="deleteAllWhere">this browser</span>.</p>
+        <p class="small" id="deleteAllError" role="alert"></p>
+        <div class="actions">
+            <button type="button" class="btn quiet" onclick="this.closest('dialog').close()">Keep them</button>
+            <button type="button" class="btn primary" id="confirmDeleteAll">Delete everything</button>
         </div>
     </dialog>
 

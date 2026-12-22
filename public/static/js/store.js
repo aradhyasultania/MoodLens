@@ -8,7 +8,12 @@
     const HISTORY_KEY = 'moodlens_check_ins';
     const VOICE_KEY = 'moodlens_voice_baseline_v2';
     // Besides check-ins, these are saved to the account. Each holds JSON.
-    const ITEM_KEYS = [VOICE_KEY];
+    const WELLBEING_KEY = 'moodlens_wellbeing';
+    const ITEM_KEYS = [VOICE_KEY, WELLBEING_KEY];
+    // These stay in this browser: lessons can hold what a student wrote.
+    const LESSONS_KEY = 'moodlens_lessons';
+    const SETTINGS_KEY = 'moodlens_settings';
+    const BROWSER_KEYS = [LESSONS_KEY, SETTINGS_KEY];
     // Older keys that are only ever deleted.
     const OLD_KEYS = ['moodlens_voice_baseline'];
     const ACCOUNT_KEY = 'moodlens_account';
@@ -18,7 +23,8 @@
     // writes is left out on purpose: add a field here only if it holds no free text.
     const SAVED_FIELDS = [
         'timestamp', 'date', 'time', 'day_of_week', 'hour', 'emotion', 'emotion_name', 'confidence',
-        'indicators', 'user_responses', 'face_mood', 'voice_mood', 'chosen_word', 'actions_feedback'
+        'indicators', 'user_responses', 'face_mood', 'voice_mood', 'chosen_word', 'actions_feedback',
+        'topic', 'naming_helped'
     ];
 
     function parse(text, fallback) {
@@ -30,7 +36,9 @@
     }
 
     function forAccount(record) {
-        return Object.fromEntries(SAVED_FIELDS.filter(f => record[f] !== undefined).map(f => [f, record[f]]));
+        // A word the student typed themselves is their writing, so it stays here.
+        const fields = SAVED_FIELDS.filter(f => record[f] !== undefined && !(f === 'chosen_word' && record.own_word));
+        return Object.fromEntries(fields.map(f => [f, record[f]]));
     }
 
     // Timestamps of records that are new or different.
@@ -85,6 +93,19 @@
             history: () => read(scoped(HISTORY_KEY)),
             // Check-ins made here without an account.
             deviceHistory: () => read(HISTORY_KEY),
+            wellbeing: () => read(scoped(WELLBEING_KEY)),
+            lessons: () => read(scoped(LESSONS_KEY)),
+            settings: () => parse(storage.getItem(scoped(SETTINGS_KEY)), {}),
+            saveSettings: (change) => store.setItem(SETTINGS_KEY, JSON.stringify({ ...store.settings(), ...change })),
+            addCheckIn: (record) => store.setItem(HISTORY_KEY, JSON.stringify([...store.history(), record].slice(-MAX_CHECK_INS))),
+            // Change one check-in, found by its timestamp.
+            updateCheckIn(timestamp, change) {
+                const history = store.history();
+                const record = history.find(r => r.timestamp === timestamp);
+                if (!record) return;
+                change(record);
+                store.setItem(HISTORY_KEY, JSON.stringify(history));
+            },
 
             getItem: (key) => storage.getItem(scoped(key)),
             setItem(key, value) {
@@ -95,7 +116,7 @@
             },
             removeItem: (key) => storage.removeItem(scoped(key)),
             removeAll() {
-                [HISTORY_KEY, ...ITEM_KEYS, ...OLD_KEYS, UNSAVED_KEY].forEach(key => storage.removeItem(scoped(key)));
+                [HISTORY_KEY, ...ITEM_KEYS, ...BROWSER_KEYS, ...OLD_KEYS, UNSAVED_KEY].forEach(key => storage.removeItem(scoped(key)));
             },
 
             setAccount: (details) => storage.setItem(ACCOUNT_KEY, JSON.stringify(details)),
@@ -142,20 +163,20 @@
                 const had = new Set(store.history().map(r => r.timestamp));
                 const extra = device.filter(r => !had.has(r.timestamp));
                 store.setItem(HISTORY_KEY, JSON.stringify(mergeHistory(store.history(), extra, extra.map(r => r.timestamp))));
-                ITEM_KEYS.forEach(name => {
+                [...ITEM_KEYS, ...BROWSER_KEYS].forEach(name => {
                     if (storage.getItem(name) && !store.getItem(name)) store.setItem(name, storage.getItem(name));
                 });
-                [HISTORY_KEY, ...ITEM_KEYS, ...OLD_KEYS].forEach(key => storage.removeItem(key));
+                [HISTORY_KEY, ...ITEM_KEYS, ...BROWSER_KEYS, ...OLD_KEYS].forEach(key => storage.removeItem(key));
             },
             exportData() {
-                const items = Object.fromEntries(ITEM_KEYS.map(name => [name, read(scoped(name))]));
+                const items = Object.fromEntries([...ITEM_KEYS, ...BROWSER_KEYS].map(name => [name, read(scoped(name))]));
                 return { exported_at: new Date().toISOString(), account: account(), check_ins: store.history(), ...items };
             }
         };
         return store;
     }
 
-    const api = { create, mergeHistory, wordCounts, helpfulActions, HISTORY_KEY, VOICE_KEY };
+    const api = { create, mergeHistory, wordCounts, helpfulActions, HISTORY_KEY, VOICE_KEY, WELLBEING_KEY, LESSONS_KEY, SETTINGS_KEY };
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
     } else {

@@ -1,0 +1,1505 @@
+{
+  "version": "1.1.0",
+  "fallbackAction": {
+    "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+    "why": "Daily slow breathing with long exhales lowered anxiety and improved mood in a month-long study.",
+    "source": {
+      "title": "Balban et al. 2023, Brief structured respiration practices",
+      "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
+    }
+  },
+  "categories": [
+    {
+      "id": "stressed",
+      "name": "Stressed"
+    },
+    {
+      "id": "low",
+      "name": "Low"
+    },
+    {
+      "id": "hurt",
+      "name": "Hurt"
+    },
+    {
+      "id": "angry",
+      "name": "Angry"
+    },
+    {
+      "id": "good",
+      "name": "Good"
+    }
+  ],
+  "emotions": [
+    {
+      "id": "stressed",
+      "name": "Stressed",
+      "category": "stressed",
+      "level": "broad",
+      "definition": "Feeling like the demands on you are more than you can handle right now.",
+      "neighbours": [
+        {
+          "id": "anxious",
+          "difference": "Anxious is about what might happen; stressed is about what's already on your plate."
+        },
+        {
+          "id": "overwhelmed",
+          "difference": "Overwhelmed is stress so big you can't start; stressed can still be manageable."
+        },
+        {
+          "id": "pressured",
+          "difference": "Pressured points at someone or something pushing you; stressed can come from anywhere."
+        }
+      ],
+      "body": "Tight shoulders or jaw, a fast heartbeat, shallow breathing, trouble switching off.",
+      "situations": [
+        {
+          "topic": "exam",
+          "text": "Three midterms land in the same week."
+        },
+        {
+          "topic": "money",
+          "text": "Rent is due and your paycheck hasn't come in."
+        }
+      ],
+      "funFact": "The word \"stress\" was borrowed from physics, where it means a force pushing on a material.",
+      "actions": [
+        {
+          "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "why": "Daily slow breathing with long exhales lowered anxiety and improved mood in a month-long study.",
+          "source": {
+            "title": "Balban et al. 2023, Brief structured respiration practices",
+            "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
+          }
+        },
+        {
+          "text": "Take a 10 to 20 minute walk, or any movement you like.",
+          "why": "Physical activity reliably lowers depression, anxiety and stress.",
+          "source": {
+            "title": "Singh et al. 2023, Physical activity for depression, anxiety and distress",
+            "url": "https://doi.org/10.1136/bjsports-2022-106195"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anxious",
+      "name": "Anxious",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "Worried and on alert about something that might go wrong, even if it hasn't happened yet.",
+      "neighbours": [
+        {
+          "id": "dread",
+          "difference": "Dread is a heavy sense that one specific bad thing is coming; anxious is more spread out."
+        },
+        {
+          "id": "on-edge",
+          "difference": "On edge is mostly a body feeling of being jumpy; anxious comes with worried thoughts."
+        },
+        {
+          "id": "stressed",
+          "difference": "Stressed is about demands now; anxious is about what might happen next."
+        }
+      ],
+      "body": "Racing heart, butterflies or a knot in the stomach, restless legs, thoughts that loop.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "You're about to present in a seminar and keep imagining blanking."
+        },
+        {
+          "topic": "friends",
+          "text": "A friend left you on read and you keep guessing why."
+        }
+      ],
+      "funFact": "The body's racing-heart response to anxiety is the same one it uses for excitement.",
+      "actions": [
+        {
+          "text": "Tell yourself the racing heart is your body getting ready, not a sign you'll fail.",
+          "why": "Students who saw their nerves as helpful did better on a test than those told to calm down.",
+          "source": {
+            "title": "Jamieson et al. 2010, Turning the knots in your stomach into bows",
+            "url": "https://doi.org/10.1016/j.jesp.2009.08.015"
+          }
+        },
+        {
+          "text": "Pick a 30-minute \"worry time\" later today. When a worry pops up, park it until then.",
+          "why": "Saving worries for a set time cut how much of the day people spent worrying.",
+          "source": {
+            "title": "Borkovec et al. 1983, Stimulus control applications to the treatment of worry",
+            "url": "https://doi.org/10.1016/0005-7967(83)90206-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overwhelmed",
+      "name": "Overwhelmed",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "So much is happening at once that you can't think straight or decide where to start.",
+      "neighbours": [
+        {
+          "id": "stressed",
+          "difference": "Stressed can still feel doable; overwhelmed feels like too much to even begin."
+        },
+        {
+          "id": "drained",
+          "difference": "Drained is out of energy; overwhelmed may have energy but nowhere to point it."
+        },
+        {
+          "id": "pressured",
+          "difference": "Pressured is a push toward one thing; overwhelmed is many things at once."
+        }
+      ],
+      "body": "Foggy head, freezing up, wanting to hide, feeling close to tears.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "Your to-do list has 14 items and you keep reopening the same tab."
+        },
+        {
+          "topic": "home",
+          "text": "Family news hits during finals week."
+        }
+      ],
+      "funFact": "Working memory holds only a handful of things at once, so a long mental to-do list can feel like a jammed printer.",
+      "actions": [
+        {
+          "text": "Write the one next step as \"When ___, I will ___.\" (\"When I finish lunch, I will open the lab report.\")",
+          "why": "Planning exactly when and where you'll act makes you much more likely to follow through.",
+          "source": {
+            "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
+            "url": "https://doi.org/10.1016/S0065-2601(06)38002-1"
+          }
+        },
+        {
+          "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "why": "Daily slow breathing with long exhales lowered anxiety and improved mood in a month-long study.",
+          "source": {
+            "title": "Balban et al. 2023, Brief structured respiration practices",
+            "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dread",
+      "name": "Dread",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "A heavy, sinking sense that something bad is coming and you can't avoid it.",
+      "neighbours": [
+        {
+          "id": "anxious",
+          "difference": "Anxious can be about many things; dread usually locks onto one event."
+        },
+        {
+          "id": "pressured",
+          "difference": "Pressured makes you want to push harder; dread makes you want to stop time."
+        }
+      ],
+      "body": "A sinking stomach, heaviness in the chest, putting things off.",
+      "situations": [
+        {
+          "topic": "exam",
+          "text": "Sunday night before the exam you haven't studied for."
+        },
+        {
+          "topic": "roommate",
+          "text": "You know you have to bring up the dishes with your roommate tonight."
+        }
+      ],
+      "funFact": "People often rate waiting for an unpleasant event as worse than the event itself.",
+      "actions": [
+        {
+          "text": "Decide the first small step and when you'll take it: \"At 4pm I'll read the first page.\"",
+          "why": "A specific when-and-where plan helps you start the thing you're avoiding.",
+          "source": {
+            "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
+            "url": "https://doi.org/10.1016/S0065-2601(06)38002-1"
+          }
+        },
+        {
+          "text": "Write about it for 15 minutes, just for you, then close the page.",
+          "why": "Writing about hard feelings for a few days improved health and mood in many studies.",
+          "source": {
+            "title": "Pennebaker 1997, Writing about emotional experiences",
+            "url": "https://doi.org/10.1111/j.1467-9280.1997.tb00403.x"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pressured",
+      "name": "Pressured",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "Feeling pushed to perform or meet expectations, often other people's.",
+      "neighbours": [
+        {
+          "id": "stressed",
+          "difference": "Stressed is the load; pressured is feeling someone is watching how you carry it."
+        },
+        {
+          "id": "anxious",
+          "difference": "Anxious worries about what might go wrong; pressured is about the demand to prove yourself."
+        }
+      ],
+      "body": "Tense neck and shoulders, clenched jaw, a sense of being watched.",
+      "situations": [
+        {
+          "topic": "home",
+          "text": "Your parents keep asking about your GPA."
+        },
+        {
+          "topic": "classes",
+          "text": "Everyone in your study group already has an internship."
+        }
+      ],
+      "funFact": "Being watched can help on easy, well-practised tasks but hurts on hard, new ones. Psychologists call this social facilitation.",
+      "actions": [
+        {
+          "text": "Write for 10 minutes about a value that matters to you outside of grades.",
+          "why": "Writing about your values before a stressful test helped students, especially those under pressure.",
+          "source": {
+            "title": "Cohen & Sherman 2014, The psychology of change: self-affirmation",
+            "url": "https://doi.org/10.1146/annurev-psych-010213-115137"
+          }
+        },
+        {
+          "text": "Say to yourself what you'd tell a friend in the same spot.",
+          "why": "Being kind to yourself after a setback made students try harder to improve, not less.",
+          "source": {
+            "title": "Breines & Chen 2012, Self-compassion increases self-improvement motivation",
+            "url": "https://doi.org/10.1177/0146167212445599"
+          }
+        }
+      ]
+    },
+    {
+      "id": "on-edge",
+      "name": "On edge",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "Jumpy and tense, like you're waiting for something to go wrong, without knowing what.",
+      "neighbours": [
+        {
+          "id": "anxious",
+          "difference": "Anxious usually has a worry attached; on edge is mostly in the body."
+        },
+        {
+          "id": "irritated",
+          "difference": "Irritated is aimed at something annoying; on edge is a general jumpiness."
+        }
+      ],
+      "body": "Startling easily, can't sit still, tight muscles, trouble falling asleep.",
+      "situations": [
+        {
+          "topic": "roommate",
+          "text": "Your roommate's alarm has gone off five times and you haven't slept well in days."
+        },
+        {
+          "topic": "exam",
+          "text": "Too much coffee the morning of a test."
+        }
+      ],
+      "funFact": "Caffeine can produce the same jittery body signals as anxiety, and people sometimes mistake one for the other.",
+      "actions": [
+        {
+          "text": "Take a 10 to 20 minute walk, or any movement you like.",
+          "why": "Physical activity reliably lowers depression, anxiety and stress.",
+          "source": {
+            "title": "Singh et al. 2023, Physical activity for depression, anxiety and distress",
+            "url": "https://doi.org/10.1136/bjsports-2022-106195"
+          }
+        },
+        {
+          "text": "Protect tonight's sleep: aim for a regular bedtime instead of a late scroll.",
+          "why": "Sleep helps the brain take the sting out of emotional memories.",
+          "source": {
+            "title": "Walker & van der Helm 2009, Overnight therapy? The role of sleep in emotional brain processing",
+            "url": "https://doi.org/10.1037/a0016570"
+          }
+        }
+      ]
+    },
+    {
+      "id": "down",
+      "name": "Down",
+      "category": "low",
+      "level": "broad",
+      "definition": "A low mood where things feel heavier or less fun than usual.",
+      "neighbours": [
+        {
+          "id": "sad",
+          "difference": "Sad usually has a clear cause; down can be there without one."
+        },
+        {
+          "id": "drained",
+          "difference": "Drained is about low energy; down is about low mood."
+        },
+        {
+          "id": "lonely",
+          "difference": "Lonely is low because of missing connection."
+        }
+      ],
+      "body": "Heavy limbs, slow movement, low energy, wanting to stay in bed.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "Midway through the semester and nothing feels exciting."
+        },
+        {
+          "topic": "home",
+          "text": "A grey week when you haven't talked to family."
+        }
+      ],
+      "funFact": "With low mood, action often has to come first and the better mood follows, so waiting to \"feel like it\" can keep you stuck.",
+      "actions": [
+        {
+          "text": "Do one small thing you used to enjoy, even if you don't feel like it yet.",
+          "why": "Scheduling small, rewarding activities is one of the best-tested ways to lift low mood.",
+          "source": {
+            "title": "Ekers et al. 2014, Behavioural activation for depression",
+            "url": "https://doi.org/10.1371/journal.pone.0100100"
+          }
+        },
+        {
+          "text": "Take a 10 to 20 minute walk, or any movement you like.",
+          "why": "Physical activity reliably lowers depression, anxiety and stress.",
+          "source": {
+            "title": "Singh et al. 2023, Physical activity for depression, anxiety and distress",
+            "url": "https://doi.org/10.1136/bjsports-2022-106195"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sad",
+      "name": "Sad",
+      "category": "low",
+      "level": "precise",
+      "definition": "A heavy, aching feeling after losing something or someone that mattered.",
+      "neighbours": [
+        {
+          "id": "disappointed",
+          "difference": "Disappointed is about a hope that fell through; sad is about a loss."
+        },
+        {
+          "id": "lonely",
+          "difference": "Lonely is sadness about missing connection specifically."
+        },
+        {
+          "id": "down",
+          "difference": "Down is a vague low mood; sad usually knows what it's about."
+        }
+      ],
+      "body": "Tight throat, heavy chest, tears, slower movement.",
+      "situations": [
+        {
+          "topic": "relationship",
+          "text": "A relationship ended over break."
+        },
+        {
+          "topic": "home",
+          "text": "Your childhood pet died while you were at school."
+        }
+      ],
+      "funFact": "Sad moods can make people pay closer attention to detail.",
+      "actions": [
+        {
+          "text": "Write about it for 15 minutes, just for you, then close the page.",
+          "why": "Writing about hard feelings for a few days improved health and mood in many studies.",
+          "source": {
+            "title": "Pennebaker 1997, Writing about emotional experiences",
+            "url": "https://doi.org/10.1111/j.1467-9280.1997.tb00403.x"
+          }
+        },
+        {
+          "text": "Tell one person you trust what you're sad about.",
+          "why": "Close relationships are among the strongest protectors of long-term health.",
+          "source": {
+            "title": "Holt-Lunstad et al. 2010, Social relationships and mortality risk",
+            "url": "https://doi.org/10.1371/journal.pmed.1000316"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lonely",
+      "name": "Lonely",
+      "category": "low",
+      "level": "precise",
+      "definition": "Feeling disconnected, like you don't have the closeness you want with others.",
+      "neighbours": [
+        {
+          "id": "left-out",
+          "difference": "Left out is about one moment of being excluded; lonely is a longer gap."
+        },
+        {
+          "id": "homesick",
+          "difference": "Homesick misses specific people and places from home; lonely misses connection in general."
+        },
+        {
+          "id": "sad",
+          "difference": "Sad is about a loss; lonely is about a need that isn't being met."
+        }
+      ],
+      "body": "Heaviness, an empty feeling, scrolling more, nights that feel long.",
+      "situations": [
+        {
+          "topic": "friends",
+          "text": "Everyone seems to have found their group but you."
+        },
+        {
+          "topic": "roommate",
+          "text": "You and your roommate are polite but never really talk."
+        }
+      ],
+      "funFact": "You can feel lonely in a crowd. Loneliness depends on the connection you want, not how many people are around.",
+      "actions": [
+        {
+          "text": "Send one message to someone you'd like to hear from.",
+          "why": "Loneliness can make others seem less friendly than they are. One real message tests that.",
+          "source": {
+            "title": "Masi et al. 2011, A meta-analysis of interventions to reduce loneliness",
+            "url": "https://doi.org/10.1177/1088868310377394"
+          }
+        },
+        {
+          "text": "Do something small for someone else: buy a coffee, offer notes.",
+          "why": "Spending on others boosted happiness more than spending on yourself.",
+          "source": {
+            "title": "Dunn, Aknin & Norton 2008, Spending money on others promotes happiness",
+            "url": "https://doi.org/10.1126/science.1150952"
+          }
+        }
+      ]
+    },
+    {
+      "id": "homesick",
+      "name": "Homesick",
+      "category": "low",
+      "level": "precise",
+      "definition": "Missing home, the people there, and the feeling of belonging that came with it.",
+      "neighbours": [
+        {
+          "id": "lonely",
+          "difference": "Lonely is a general lack of connection; homesick is aimed at home."
+        },
+        {
+          "id": "sad",
+          "difference": "Sad is about a loss; homesick is about distance from something you still have."
+        }
+      ],
+      "body": "Lump in the throat, low appetite or comfort eating, trouble focusing.",
+      "situations": [
+        {
+          "topic": "home",
+          "text": "You smell your family's cooking in a dining hall and your chest aches."
+        },
+        {
+          "topic": "friends",
+          "text": "Your hometown friends post a group photo without you."
+        }
+      ],
+      "funFact": "Homesickness is very common in first-year students and usually fades as new routines and friendships form.",
+      "actions": [
+        {
+          "text": "Plan a regular call home, and one thing to try on campus this week.",
+          "why": "Research on homesickness finds it usually eases as students build routines and ties in the new place.",
+          "source": {
+            "title": "Stroebe et al. 2015, Homesickness: a systematic review",
+            "url": "https://doi.org/10.1037/gpr0000037"
+          }
+        },
+        {
+          "text": "Send one message to someone you'd like to hear from.",
+          "why": "Loneliness can make others seem less friendly than they are. One real message tests that.",
+          "source": {
+            "title": "Masi et al. 2011, A meta-analysis of interventions to reduce loneliness",
+            "url": "https://doi.org/10.1177/1088868310377394"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drained",
+      "name": "Drained",
+      "category": "low",
+      "level": "precise",
+      "definition": "Emotionally and physically used up, like your battery is empty.",
+      "neighbours": [
+        {
+          "id": "down",
+          "difference": "Down is low mood; drained is low energy, even if your mood is OK."
+        },
+        {
+          "id": "overwhelmed",
+          "difference": "Overwhelmed has too much coming in; drained has nothing left to give."
+        }
+      ],
+      "body": "Heavy eyes, slow thinking, wanting to lie down, everything takes extra effort.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "You've pulled three late nights for one project."
+        },
+        {
+          "topic": "friends",
+          "text": "You've been the one everyone vents to all week."
+        }
+      ],
+      "funFact": "Being tired makes the brain's alarm system react more strongly to upsetting things.",
+      "actions": [
+        {
+          "text": "Protect tonight's sleep: aim for a regular bedtime instead of a late scroll.",
+          "why": "Sleep helps the brain take the sting out of emotional memories.",
+          "source": {
+            "title": "Walker & van der Helm 2009, Overnight therapy? The role of sleep in emotional brain processing",
+            "url": "https://doi.org/10.1037/a0016570"
+          }
+        },
+        {
+          "text": "Take a walk somewhere green, without your phone.",
+          "why": "A 90-minute nature walk lowered brooding and calmed a brain area linked to it.",
+          "source": {
+            "title": "Bratman et al. 2015, Nature experience reduces rumination",
+            "url": "https://doi.org/10.1073/pnas.1510459112"
+          }
+        }
+      ]
+    },
+    {
+      "id": "discouraged",
+      "name": "Discouraged",
+      "category": "low",
+      "level": "precise",
+      "definition": "Losing confidence or motivation after things haven't gone the way you hoped.",
+      "neighbours": [
+        {
+          "id": "disappointed",
+          "difference": "Disappointed is about the result; discouraged is about wanting to keep trying."
+        },
+        {
+          "id": "down",
+          "difference": "Down is a general low mood; discouraged is tied to a goal."
+        }
+      ],
+      "body": "Slumped posture, sighing, low drive, putting off the thing that didn't work.",
+      "situations": [
+        {
+          "topic": "exam",
+          "text": "You studied hard and still got a C."
+        },
+        {
+          "topic": "rejection",
+          "text": "Your third internship application got a no."
+        }
+      ],
+      "funFact": "Seeing a setback as fixable makes people more likely to try again.",
+      "actions": [
+        {
+          "text": "Say to yourself what you'd tell a friend in the same spot.",
+          "why": "Being kind to yourself after a setback made students try harder to improve, not less.",
+          "source": {
+            "title": "Breines & Chen 2012, Self-compassion increases self-improvement motivation",
+            "url": "https://doi.org/10.1177/0146167212445599"
+          }
+        },
+        {
+          "text": "Ask: \"What's another way to see this?\" and write one answer.",
+          "why": "Rethinking a situation lowers a feeling without the cost of bottling it up.",
+          "source": {
+            "title": "Gross 2002, Emotion regulation: affective, cognitive, and social consequences",
+            "url": "https://doi.org/10.1017/S0048577201393198"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hurt",
+      "name": "Hurt",
+      "category": "hurt",
+      "level": "broad",
+      "definition": "Emotional pain caused by something someone said or did, or didn't do.",
+      "neighbours": [
+        {
+          "id": "rejected",
+          "difference": "Rejected is hurt from being turned away."
+        },
+        {
+          "id": "embarrassed",
+          "difference": "Embarrassed is hurt from being seen in a bad light."
+        },
+        {
+          "id": "betrayed",
+          "difference": "Betrayed is hurt from broken trust."
+        }
+      ],
+      "body": "A sting in the chest, a lump in the throat, wanting to pull back.",
+      "situations": [
+        {
+          "topic": "friends",
+          "text": "A friend joked about you in front of others."
+        },
+        {
+          "topic": "relationship",
+          "text": "Your partner forgot something important to you."
+        }
+      ],
+      "funFact": "Social pain and physical pain share some of the same brain areas.",
+      "actions": [
+        {
+          "text": "Write the word down: \"Right now I feel ___.\"",
+          "why": "Putting a feeling into words calms the brain's alarm response.",
+          "source": {
+            "title": "Lieberman et al. 2007, Putting feelings into words",
+            "url": "https://doi.org/10.1111/j.1467-9280.2007.01916.x"
+          }
+        },
+        {
+          "text": "Replay it from a fly-on-the-wall view, as if watching someone else.",
+          "why": "Stepping back from yourself lowers how intensely a hurt replays.",
+          "source": {
+            "title": "Kross & Ayduk 2011, Making meaning out of negative experiences by self-distancing",
+            "url": "https://doi.org/10.1177/0963721411408883"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rejected",
+      "name": "Rejected",
+      "category": "hurt",
+      "level": "precise",
+      "definition": "Feeling turned away or not wanted by a person or group.",
+      "neighbours": [
+        {
+          "id": "left-out",
+          "difference": "Left out is not being included; rejected is being actively turned away."
+        },
+        {
+          "id": "disappointed",
+          "difference": "Disappointed focuses on the outcome; rejected feels personal."
+        },
+        {
+          "id": "embarrassed",
+          "difference": "Embarrassed is about how others saw you; rejected is about them saying no."
+        }
+      ],
+      "body": "A punched-in-the-stomach feeling, heat in the face, wanting to disappear.",
+      "situations": [
+        {
+          "topic": "rejection",
+          "text": "You asked someone out and they said no."
+        },
+        {
+          "topic": "friends",
+          "text": "You didn't get into the club you auditioned for."
+        }
+      ],
+      "funFact": "In brain scans, being excluded from a simple ball-tossing game lit up areas tied to physical pain.",
+      "actions": [
+        {
+          "text": "Say to yourself what you'd tell a friend in the same spot.",
+          "why": "Being kind to yourself after a setback made students try harder to improve, not less.",
+          "source": {
+            "title": "Breines & Chen 2012, Self-compassion increases self-improvement motivation",
+            "url": "https://doi.org/10.1177/0146167212445599"
+          }
+        },
+        {
+          "text": "Replay it from a fly-on-the-wall view, as if watching someone else.",
+          "why": "Stepping back from yourself lowers how intensely a hurt replays.",
+          "source": {
+            "title": "Kross & Ayduk 2011, Making meaning out of negative experiences by self-distancing",
+            "url": "https://doi.org/10.1177/0963721411408883"
+          }
+        }
+      ]
+    },
+    {
+      "id": "left-out",
+      "name": "Left out",
+      "category": "hurt",
+      "level": "precise",
+      "definition": "Hurt from not being included in something others are part of.",
+      "neighbours": [
+        {
+          "id": "rejected",
+          "difference": "Rejected is a clear no; left out is often not being asked at all."
+        },
+        {
+          "id": "lonely",
+          "difference": "Lonely is a long-running gap; left out is about one moment."
+        },
+        {
+          "id": "jealous",
+          "difference": "Jealous fears losing someone to another person; left out is about being excluded."
+        }
+      ],
+      "body": "Sinking stomach, checking your phone, replaying the moment.",
+      "situations": [
+        {
+          "topic": "friends",
+          "text": "You see stories from a party no one told you about."
+        },
+        {
+          "topic": "roommate",
+          "text": "Your roommates made dinner plans in the group chat without you."
+        }
+      ],
+      "funFact": "Even being ignored by strangers in an online game can sting, which shows how wired we are for belonging.",
+      "actions": [
+        {
+          "text": "Send one message to someone you'd like to hear from.",
+          "why": "Loneliness can make others seem less friendly than they are. One real message tests that.",
+          "source": {
+            "title": "Masi et al. 2011, A meta-analysis of interventions to reduce loneliness",
+            "url": "https://doi.org/10.1177/1088868310377394"
+          }
+        },
+        {
+          "text": "Ask: \"What's another way to see this?\" and write one answer.",
+          "why": "Rethinking a situation lowers a feeling without the cost of bottling it up.",
+          "source": {
+            "title": "Gross 2002, Emotion regulation: affective, cognitive, and social consequences",
+            "url": "https://doi.org/10.1017/S0048577201393198"
+          }
+        }
+      ]
+    },
+    {
+      "id": "embarrassed",
+      "name": "Embarrassed",
+      "category": "hurt",
+      "level": "precise",
+      "definition": "Feeling awkward and exposed after something you did was seen by others.",
+      "neighbours": [
+        {
+          "id": "ashamed",
+          "difference": "Ashamed is feeling bad about who you are; embarrassed is about a moment that others saw."
+        },
+        {
+          "id": "rejected",
+          "difference": "Rejected is about being turned away; embarrassed is about how you looked."
+        }
+      ],
+      "body": "Blushing, hot face, wanting to hide, replaying the moment.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "You answered a question in lecture and got it completely wrong."
+        },
+        {
+          "topic": "friends",
+          "text": "You tripped walking into the dining hall."
+        }
+      ],
+      "funFact": "People overestimate how much others notice their slip-ups. Psychologists call this the spotlight effect.",
+      "actions": [
+        {
+          "text": "Replay it from a fly-on-the-wall view, as if watching someone else.",
+          "why": "Stepping back from yourself lowers how intensely a hurt replays.",
+          "source": {
+            "title": "Kross & Ayduk 2011, Making meaning out of negative experiences by self-distancing",
+            "url": "https://doi.org/10.1177/0963721411408883"
+          }
+        },
+        {
+          "text": "Say to yourself what you'd tell a friend in the same spot.",
+          "why": "Being kind to yourself after a setback made students try harder to improve, not less.",
+          "source": {
+            "title": "Breines & Chen 2012, Self-compassion increases self-improvement motivation",
+            "url": "https://doi.org/10.1177/0146167212445599"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ashamed",
+      "name": "Ashamed",
+      "category": "hurt",
+      "level": "precise",
+      "definition": "Feeling that you are bad or not good enough as a person, not just that you did something wrong.",
+      "neighbours": [
+        {
+          "id": "embarrassed",
+          "difference": "Embarrassed fades with the moment; ashamed is about who you think you are."
+        },
+        {
+          "id": "disappointed",
+          "difference": "Disappointed is about an outcome; ashamed turns it against yourself."
+        }
+      ],
+      "body": "Wanting to shrink, looking down, a heavy sinking feeling, hiding.",
+      "situations": [
+        {
+          "topic": "exam",
+          "text": "You failed a class and haven't told your parents."
+        },
+        {
+          "topic": "money",
+          "text": "You overspent and had to borrow from a friend."
+        }
+      ],
+      "funFact": "Guilt tends to push people to make things right, while shame tends to push them to hide.",
+      "actions": [
+        {
+          "text": "Separate the act from yourself: write \"I did ___\" instead of \"I am ___.\"",
+          "why": "Focusing on the action (guilt) leads to repair; focusing on the self (shame) leads to hiding.",
+          "source": {
+            "title": "Tangney, Stuewig & Mashek 2007, Moral emotions and moral behavior",
+            "url": "https://doi.org/10.1146/annurev.psych.56.091103.070145"
+          }
+        },
+        {
+          "text": "Say to yourself what you'd tell a friend in the same spot.",
+          "why": "Being kind to yourself after a setback made students try harder to improve, not less.",
+          "source": {
+            "title": "Breines & Chen 2012, Self-compassion increases self-improvement motivation",
+            "url": "https://doi.org/10.1177/0146167212445599"
+          }
+        }
+      ]
+    },
+    {
+      "id": "disappointed",
+      "name": "Disappointed",
+      "category": "hurt",
+      "level": "precise",
+      "definition": "Let down because something you hoped for didn't happen.",
+      "neighbours": [
+        {
+          "id": "sad",
+          "difference": "Sad is about loss; disappointed is about a hope that fell through."
+        },
+        {
+          "id": "discouraged",
+          "difference": "Discouraged is about losing motivation; disappointed is about the outcome."
+        },
+        {
+          "id": "frustrated",
+          "difference": "Frustrated is stuck mid-way; disappointed comes after the result."
+        }
+      ],
+      "body": "A deflated feeling, sighing, low energy.",
+      "situations": [
+        {
+          "topic": "exam",
+          "text": "You got a B after expecting an A."
+        },
+        {
+          "topic": "friends",
+          "text": "Your friend cancelled the plans you'd been looking forward to."
+        }
+      ],
+      "funFact": "The bigger the gap between what you expected and what happened, the stronger disappointment feels.",
+      "actions": [
+        {
+          "text": "Ask: \"What's another way to see this?\" and write one answer.",
+          "why": "Rethinking a situation lowers a feeling without the cost of bottling it up.",
+          "source": {
+            "title": "Gross 2002, Emotion regulation: affective, cognitive, and social consequences",
+            "url": "https://doi.org/10.1017/S0048577201393198"
+          }
+        },
+        {
+          "text": "Write about it for 15 minutes, just for you, then close the page.",
+          "why": "Writing about hard feelings for a few days improved health and mood in many studies.",
+          "source": {
+            "title": "Pennebaker 1997, Writing about emotional experiences",
+            "url": "https://doi.org/10.1111/j.1467-9280.1997.tb00403.x"
+          }
+        }
+      ]
+    },
+    {
+      "id": "angry",
+      "name": "Angry",
+      "category": "angry",
+      "level": "broad",
+      "definition": "A strong feeling that something is wrong or unfair and needs to change.",
+      "neighbours": [
+        {
+          "id": "frustrated",
+          "difference": "Frustrated is anger at being blocked."
+        },
+        {
+          "id": "irritated",
+          "difference": "Irritated is mild, small-scale anger."
+        },
+        {
+          "id": "resentful",
+          "difference": "Resentful is anger that lingers after being treated unfairly."
+        }
+      ],
+      "body": "Heat in the face, clenched fists or jaw, fast heartbeat, louder voice.",
+      "situations": [
+        {
+          "topic": "roommate",
+          "text": "Your roommate ate the food you were saving."
+        },
+        {
+          "topic": "classes",
+          "text": "A group-project partner took credit for your work."
+        }
+      ],
+      "funFact": "Anger tends to make people feel more certain and more willing to take risks.",
+      "actions": [
+        {
+          "text": "Skip punching a pillow. Give it time, or do something that calms the body.",
+          "why": "Hitting a punching bag while thinking about the person kept anger higher than doing nothing at all.",
+          "source": {
+            "title": "Bushman 2002, Does venting anger feed or extinguish the flame?",
+            "url": "https://doi.org/10.1177/0146167202289002"
+          }
+        },
+        {
+          "text": "Replay it from a fly-on-the-wall view, as if watching someone else.",
+          "why": "Stepping back from yourself lowers how intensely a hurt replays.",
+          "source": {
+            "title": "Kross & Ayduk 2011, Making meaning out of negative experiences by self-distancing",
+            "url": "https://doi.org/10.1177/0963721411408883"
+          }
+        }
+      ]
+    },
+    {
+      "id": "frustrated",
+      "name": "Frustrated",
+      "category": "angry",
+      "level": "precise",
+      "definition": "Annoyed and stuck because something is blocking you from what you're trying to do.",
+      "neighbours": [
+        {
+          "id": "irritated",
+          "difference": "Irritated is about something annoying; frustrated is about being blocked."
+        },
+        {
+          "id": "disappointed",
+          "difference": "Disappointed is after the result; frustrated is while you're still stuck."
+        },
+        {
+          "id": "angry",
+          "difference": "Angry is broader; frustrated is tied to a goal."
+        }
+      ],
+      "body": "Tense hands, sighing, wanting to quit or throw something.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "The code still won't compile after two hours."
+        },
+        {
+          "topic": "money",
+          "text": "The financial aid office sent you to a third desk."
+        }
+      ],
+      "funFact": "Frustration is a sign the goal matters to you. People rarely get frustrated about things they don't care about.",
+      "actions": [
+        {
+          "text": "Shrink the goal: write the next tiny step and when you'll try it.",
+          "why": "Clear when-and-where plans help people get moving when they're stuck.",
+          "source": {
+            "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
+            "url": "https://doi.org/10.1016/S0065-2601(06)38002-1"
+          }
+        },
+        {
+          "text": "Take a 10 to 20 minute walk, or any movement you like.",
+          "why": "Physical activity reliably lowers depression, anxiety and stress.",
+          "source": {
+            "title": "Singh et al. 2023, Physical activity for depression, anxiety and distress",
+            "url": "https://doi.org/10.1136/bjsports-2022-106195"
+          }
+        }
+      ]
+    },
+    {
+      "id": "irritated",
+      "name": "Irritated",
+      "category": "angry",
+      "level": "precise",
+      "definition": "Mildly annoyed by something small that keeps bugging you.",
+      "neighbours": [
+        {
+          "id": "frustrated",
+          "difference": "Frustrated is being blocked from a goal; irritated is being bothered."
+        },
+        {
+          "id": "on-edge",
+          "difference": "On edge is jumpy without a target; irritated has a target."
+        },
+        {
+          "id": "angry",
+          "difference": "Angry is stronger and feels more serious."
+        }
+      ],
+      "body": "Tight jaw, eye-rolling, short replies.",
+      "situations": [
+        {
+          "topic": "roommate",
+          "text": "Your roommate keeps leaving their stuff on your desk."
+        },
+        {
+          "topic": "classes",
+          "text": "Someone near you in the library is chewing loudly."
+        }
+      ],
+      "funFact": "Hunger and poor sleep both make people quicker to feel irritated.",
+      "actions": [
+        {
+          "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "why": "Daily slow breathing with long exhales lowered anxiety and improved mood in a month-long study.",
+          "source": {
+            "title": "Balban et al. 2023, Brief structured respiration practices",
+            "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
+          }
+        },
+        {
+          "text": "Protect tonight's sleep: aim for a regular bedtime instead of a late scroll.",
+          "why": "Sleep helps the brain take the sting out of emotional memories.",
+          "source": {
+            "title": "Walker & van der Helm 2009, Overnight therapy? The role of sleep in emotional brain processing",
+            "url": "https://doi.org/10.1037/a0016570"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resentful",
+      "name": "Resentful",
+      "category": "angry",
+      "level": "precise",
+      "definition": "Lingering anger at being treated unfairly, often going over it again and again.",
+      "neighbours": [
+        {
+          "id": "angry",
+          "difference": "Angry flares and fades; resentful sticks around."
+        },
+        {
+          "id": "betrayed",
+          "difference": "Betrayed is about broken trust; resentful is about unfairness over time."
+        },
+        {
+          "id": "jealous",
+          "difference": "Jealous fears losing something; resentful is angry about what already happened."
+        }
+      ],
+      "body": "Tight chest, replaying conversations, cold distance toward the person.",
+      "situations": [
+        {
+          "topic": "roommate",
+          "text": "You always clean and your roommate never does."
+        },
+        {
+          "topic": "home",
+          "text": "Your sibling gets help with money and you don't."
+        }
+      ],
+      "funFact": "Holding a grudge raised heart rate and blood pressure in lab studies, while imagining forgiveness lowered them.",
+      "actions": [
+        {
+          "text": "Try imagining the other person's side, even if you don't excuse what they did.",
+          "why": "Thinking in forgiving ways calmed the body compared with rehearsing a grudge.",
+          "source": {
+            "title": "Witvliet, Ludwig & Vander Laan 2001, Granting forgiveness or harboring grudges",
+            "url": "https://doi.org/10.1111/1467-9280.00320"
+          }
+        },
+        {
+          "text": "Write about it for 15 minutes, just for you, then close the page.",
+          "why": "Writing about hard feelings for a few days improved health and mood in many studies.",
+          "source": {
+            "title": "Pennebaker 1997, Writing about emotional experiences",
+            "url": "https://doi.org/10.1111/j.1467-9280.1997.tb00403.x"
+          }
+        }
+      ]
+    },
+    {
+      "id": "jealous",
+      "name": "Jealous",
+      "category": "angry",
+      "level": "precise",
+      "definition": "Fear of losing someone's attention or closeness to another person, often mixed with anger.",
+      "neighbours": [
+        {
+          "id": "resentful",
+          "difference": "Resentful is angry about past unfairness; jealous fears losing someone."
+        },
+        {
+          "id": "left-out",
+          "difference": "Left out is about being excluded; jealous fears being replaced."
+        }
+      ],
+      "body": "Tight stomach, heat, checking their social media, replaying details.",
+      "situations": [
+        {
+          "topic": "relationship",
+          "text": "Your partner has been texting someone new a lot."
+        },
+        {
+          "topic": "friends",
+          "text": "Your best friend has a new best friend."
+        }
+      ],
+      "funFact": "In everyday speech people often say \"jealous\" when they mean \"envious\". Telling them apart can make it clearer what you need.",
+      "actions": [
+        {
+          "text": "Write the word down: \"Right now I feel ___.\"",
+          "why": "Putting a feeling into words calms the brain's alarm response.",
+          "source": {
+            "title": "Lieberman et al. 2007, Putting feelings into words",
+            "url": "https://doi.org/10.1111/j.1467-9280.2007.01916.x"
+          }
+        },
+        {
+          "text": "If it's really envy, ask: \"What do they have that I want to work toward?\"",
+          "why": "Envy that pushes you to improve yourself can raise motivation more than admiration does.",
+          "source": {
+            "title": "van de Ven, Zeelenberg & Pieters 2011, Why envy outperforms admiration",
+            "url": "https://doi.org/10.1177/0146167211400421"
+          }
+        }
+      ]
+    },
+    {
+      "id": "betrayed",
+      "name": "Betrayed",
+      "category": "angry",
+      "level": "precise",
+      "definition": "Hurt and angry because someone you trusted broke that trust.",
+      "neighbours": [
+        {
+          "id": "hurt",
+          "difference": "Hurt is any emotional pain; betrayed is pain from broken trust."
+        },
+        {
+          "id": "resentful",
+          "difference": "Resentful is lingering anger; betrayed is the shock of broken trust."
+        }
+      ],
+      "body": "Shock, a sick feeling, replaying the moment you found out.",
+      "situations": [
+        {
+          "topic": "friends",
+          "text": "A friend told others something you said in confidence."
+        },
+        {
+          "topic": "relationship",
+          "text": "You found out your partner lied about where they were."
+        }
+      ],
+      "funFact": "Betrayal tends to hurt more the closer the person was, which is why it can feel worse than being wronged by a stranger.",
+      "actions": [
+        {
+          "text": "Talk it through with someone you still trust.",
+          "why": "Supportive relationships help people recover from hard events.",
+          "source": {
+            "title": "Holt-Lunstad et al. 2010, Social relationships and mortality risk",
+            "url": "https://doi.org/10.1371/journal.pmed.1000316"
+          }
+        },
+        {
+          "text": "Write about it for 15 minutes, just for you, then close the page.",
+          "why": "Writing about hard feelings for a few days improved health and mood in many studies.",
+          "source": {
+            "title": "Pennebaker 1997, Writing about emotional experiences",
+            "url": "https://doi.org/10.1111/j.1467-9280.1997.tb00403.x"
+          }
+        }
+      ]
+    },
+    {
+      "id": "good",
+      "name": "Good",
+      "category": "good",
+      "level": "broad",
+      "definition": "A general sense that things are OK or better than OK.",
+      "neighbours": [
+        {
+          "id": "calm",
+          "difference": "Calm is good and quiet."
+        },
+        {
+          "id": "excited",
+          "difference": "Excited is good and buzzing."
+        },
+        {
+          "id": "proud",
+          "difference": "Proud is good about something you did."
+        }
+      ],
+      "body": "Relaxed shoulders, easy breathing, more energy.",
+      "situations": [
+        {
+          "topic": "friends",
+          "text": "A fun dinner with friends."
+        },
+        {
+          "topic": "classes",
+          "text": "A class finally clicked."
+        }
+      ],
+      "funFact": "Naming good feelings precisely may help you notice and repeat what causes them.",
+      "actions": [
+        {
+          "text": "Pause for 30 seconds and notice what's good right now.",
+          "why": "Savoring a good moment, by being present in it, was linked to more happiness.",
+          "source": {
+            "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
+            "url": "https://doi.org/10.1016/j.paid.2010.03.048"
+          }
+        },
+        {
+          "text": "Tell someone about it.",
+          "why": "Sharing good news with someone who responds warmly makes the good feeling bigger.",
+          "source": {
+            "title": "Gable et al. 2004, What do you do when things go right?",
+            "url": "https://doi.org/10.1037/0022-3514.87.2.228"
+          }
+        }
+      ]
+    },
+    {
+      "id": "calm",
+      "name": "Calm",
+      "category": "good",
+      "level": "precise",
+      "definition": "Peaceful and steady, with nothing pulling hard at your attention.",
+      "neighbours": [
+        {
+          "id": "content",
+          "difference": "Content is satisfied with how things are; calm is quiet inside."
+        },
+        {
+          "id": "drained",
+          "difference": "Drained is low because you're empty; calm is low-key but steady."
+        }
+      ],
+      "body": "Slow breathing, loose muscles, a quieter mind.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "You finished your last final and the library is empty."
+        },
+        {
+          "topic": "home",
+          "text": "A slow morning with tea before class."
+        }
+      ],
+      "funFact": "Breathing out slowly helps slow your heart rate.",
+      "actions": [
+        {
+          "text": "Notice the calm on purpose for a moment, so you can find your way back later.",
+          "why": "Paying attention to good moments helps them count more.",
+          "source": {
+            "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
+            "url": "https://doi.org/10.1016/j.paid.2010.03.048"
+          }
+        },
+        {
+          "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "why": "Daily slow breathing with long exhales lowered anxiety and improved mood in a month-long study.",
+          "source": {
+            "title": "Balban et al. 2023, Brief structured respiration practices",
+            "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
+          }
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "name": "Content",
+      "category": "good",
+      "level": "precise",
+      "definition": "Satisfied with how things are right now, without needing more.",
+      "neighbours": [
+        {
+          "id": "calm",
+          "difference": "Calm is about quiet; content is about enough."
+        },
+        {
+          "id": "grateful",
+          "difference": "Grateful credits someone or something for what's good."
+        }
+      ],
+      "body": "Relaxed body, a soft smile, no urge to rush.",
+      "situations": [
+        {
+          "topic": "roommate",
+          "text": "A lazy Sunday watching a show with your roommate."
+        },
+        {
+          "topic": "money",
+          "text": "Your budget worked out this month."
+        }
+      ],
+      "funFact": "Contentment is a low-energy positive feeling, unlike the high energy of excitement.",
+      "actions": [
+        {
+          "text": "Write down three things that went well this week.",
+          "why": "Writing what you're grateful for weekly raised wellbeing in a 10-week study.",
+          "source": {
+            "title": "Emmons & McCullough 2003, Counting blessings versus burdens",
+            "url": "https://doi.org/10.1037/0022-3514.84.2.377"
+          }
+        },
+        {
+          "text": "Stay in the moment instead of planning the next thing.",
+          "why": "Being present in good moments was linked to more happiness.",
+          "source": {
+            "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
+            "url": "https://doi.org/10.1016/j.paid.2010.03.048"
+          }
+        }
+      ]
+    },
+    {
+      "id": "proud",
+      "name": "Proud",
+      "category": "good",
+      "level": "precise",
+      "definition": "Good about something you did or worked hard for.",
+      "neighbours": [
+        {
+          "id": "excited",
+          "difference": "Excited looks ahead; proud looks back at what you did."
+        },
+        {
+          "id": "grateful",
+          "difference": "Grateful credits others; proud credits your own effort."
+        }
+      ],
+      "body": "Standing taller, chest open, wanting to tell someone.",
+      "situations": [
+        {
+          "topic": "exam",
+          "text": "You pulled your grade up from a D to a B."
+        },
+        {
+          "topic": "classes",
+          "text": "Your professor praised your essay."
+        }
+      ],
+      "funFact": "Pride shows in posture: people tend to stand taller and tilt their head up.",
+      "actions": [
+        {
+          "text": "Tell someone who'll be happy for you.",
+          "why": "Sharing good news with a warm listener makes the feeling last longer.",
+          "source": {
+            "title": "Gable et al. 2004, What do you do when things go right?",
+            "url": "https://doi.org/10.1037/0022-3514.87.2.228"
+          }
+        },
+        {
+          "text": "Write down what you did that made this happen.",
+          "why": "Taking time to savor a success strengthens the good feeling.",
+          "source": {
+            "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
+            "url": "https://doi.org/10.1016/j.paid.2010.03.048"
+          }
+        }
+      ]
+    },
+    {
+      "id": "grateful",
+      "name": "Grateful",
+      "category": "good",
+      "level": "precise",
+      "definition": "Thankful for something good, often something someone else gave or did.",
+      "neighbours": [
+        {
+          "id": "content",
+          "difference": "Content is satisfied; grateful gives credit to someone or something."
+        },
+        {
+          "id": "proud",
+          "difference": "Proud credits yourself; grateful credits others."
+        }
+      ],
+      "body": "Warm chest, softening face, wanting to give back.",
+      "situations": [
+        {
+          "topic": "friends",
+          "text": "A friend brought you soup when you were sick."
+        },
+        {
+          "topic": "home",
+          "text": "Your family sent a care package before finals."
+        }
+      ],
+      "funFact": "Writing a thank-you letter can lift your own mood, not just the reader's.",
+      "actions": [
+        {
+          "text": "Send a short thank-you message to the person.",
+          "why": "Practising gratitude raised wellbeing in experiments.",
+          "source": {
+            "title": "Emmons & McCullough 2003, Counting blessings versus burdens",
+            "url": "https://doi.org/10.1037/0022-3514.84.2.377"
+          }
+        },
+        {
+          "text": "Pass it on with a small kindness to someone else.",
+          "why": "Doing something for others boosts happiness.",
+          "source": {
+            "title": "Dunn, Aknin & Norton 2008, Spending money on others promotes happiness",
+            "url": "https://doi.org/10.1126/science.1150952"
+          }
+        }
+      ]
+    },
+    {
+      "id": "excited",
+      "name": "Excited",
+      "category": "good",
+      "level": "precise",
+      "definition": "Energized and eager about something good that's coming.",
+      "neighbours": [
+        {
+          "id": "anxious",
+          "difference": "Anxious and excited feel alike in the body; excited expects good things."
+        },
+        {
+          "id": "proud",
+          "difference": "Proud looks back; excited looks forward."
+        }
+      ],
+      "body": "Racing heart, buzzing energy, hard to sit still, big smile.",
+      "situations": [
+        {
+          "topic": "friends",
+          "text": "Spring break trip is next week."
+        },
+        {
+          "topic": "classes",
+          "text": "You got into the research lab you applied to."
+        }
+      ],
+      "funFact": "Excitement and anxiety share the same body signals; the difference is what you expect.",
+      "actions": [
+        {
+          "text": "Tell a friend and let them be excited with you.",
+          "why": "Sharing good news makes the good feeling bigger.",
+          "source": {
+            "title": "Gable et al. 2004, What do you do when things go right?",
+            "url": "https://doi.org/10.1037/0022-3514.87.2.228"
+          }
+        },
+        {
+          "text": "Before a big moment, tell yourself \"I'm excited\" instead of \"calm down.\"",
+          "why": "Seeing a racing heart as energy helped people perform better.",
+          "source": {
+            "title": "Jamieson et al. 2010, Turning the knots in your stomach into bows",
+            "url": "https://doi.org/10.1016/j.jesp.2009.08.015"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+<dialog class="word-card" id="wordCard" aria-labelledby="wordCardTitle">
+    <button type="button" class="btn word-card-close" onclick="this.closest('dialog').close()">Close</button>
+    <div class="split">
+        <div class="split-main" id="wordCardBody" tabindex="-1"></div>
+        {% include "_panel.html" %}
+    </div>
+</dialog>
+<script src="{{ url_for('word_library_script', v=word_script_version) }}"></script>
+<script src="{{ url_for('static', filename='js/crisis-check.js') }}"></script>
+<script src="{{ url_for('static', filename='js/feeling-shape.js') }}"></script>
+<script src="{{ url_for('static', filename='js/insights.js') }}"></script>
+<script src="{{ url_for('static', filename='js/words.js') }}"></script>

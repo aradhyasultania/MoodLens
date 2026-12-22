@@ -7,7 +7,7 @@ Naming a feeling precisely is the core emotional-intelligence skill MoodLens
 practices.
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 EMOTION_WORDS: Dict[str, List[Dict[str, str]]] = {
     "anxious": [
@@ -31,7 +31,7 @@ EMOTION_WORDS: Dict[str, List[Dict[str, str]]] = {
         {"word": "resentful", "hint": "feeling treated unfairly"},
         {"word": "impatient", "hint": "things are moving too slowly"},
         {"word": "angry", "hint": "a strong sense that something is wrong"},
-        {"word": "jealous", "hint": "wanting what someone else has"},
+        {"word": "jealous", "hint": "afraid of losing someone's attention to another person"},
         {"word": "powerless", "hint": "stuck in something you can't change"},
     ],
     "overwhelmed": [
@@ -86,10 +86,3 @@ MOOD_FAMILY = {
     "anxious": "red", "frustrated": "red", "overwhelmed": "red", "happy": "yellow",
     "sad": "blue", "tired": "blue", "calm": "green", "neutral": "grey",
 }
-
-_WORD_TO_MOOD = {item["word"]: mood for mood, items in EMOTION_WORDS.items() for item in items}
-
-
-def mood_for_word(word: str) -> Optional[str]:
-    """Return the broad mood a ladder word belongs to, or None if it isn't one."""
-    return _WORD_TO_MOOD.get(word)
