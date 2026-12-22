@@ -3,341 +3,105 @@
 <head>
 {% include "_head.html" %}
     <title>MoodLens · Patterns</title>
-    <style>
-        .segmented { display: inline-flex; border: 1.5px solid var(--line); border-radius: 999px; padding: 3px; margin-bottom: 24px; }
-        .segmented button {
-            font: inherit; font-size: 0.95rem; font-weight: 500;
-            min-height: 40px; padding: 6px 14px;
-            border: none; border-radius: 999px; background: none; color: var(--muted); cursor: pointer;
-        }
-        .segmented button.active { background: var(--ink); color: var(--paper); }
-
-        .summary { font-family: var(--serif); font-size: 1.3rem; line-height: 1.35; margin-bottom: 8px; }
-
-        .pixels { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; max-width: 320px; }
-        .pixel { aspect-ratio: 1; border-radius: 4px; background: var(--line); }
-        .pixel.today { outline: 2px solid var(--ink); outline-offset: 1px; }
-        .pixel.mood-red { background: var(--mood-red); }
-        .pixel.mood-yellow { background: var(--mood-yellow); }
-        .pixel.mood-blue { background: var(--mood-blue); }
-        .pixel.mood-green { background: var(--mood-green); }
-        .pixel.mood-grey { background: var(--mood-grey); }
-        .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
-        .legend span { display: inline-flex; align-items: center; gap: 6px; }
-
-        .emotion-bar { display: grid; grid-template-columns: 1.2rem 7rem 1fr 3rem; align-items: center; gap: 8px; margin: 10px 0; }
-        .emotion-track { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
-        .emotion-fill { height: 100%; border-radius: 4px; }
-        .emotion-percentage { text-align: right; color: var(--muted); font-size: 0.95rem; }
-
-        .notes { list-style: none; }
-        .notes li { padding: 12px 0; border-bottom: 1px solid var(--line); }
-        .notes li:last-child { border-bottom: none; }
-        .notes .small { display: block; }
-
-        .word-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
-        .word-list span { padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1.5px solid var(--line); }
-        .word-list em { font-style: normal; color: var(--muted); margin-left: 4px; }
-
-        .loading { padding: 40px 0; color: var(--muted); }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
 </head>
 <body>
-    <div class="page">
-        {% set active = 'patterns' %}
-        {% include "_topbar.html" %}
+    {% set active = 'patterns' %}
+    {% include "_topbar.html" %}
 
-        <main>
-        <h1 class="display">Your patterns</h1>
-
-        <div class="segmented" role="group" aria-label="Time period">
-            <button onclick="loadPatterns(7, event)" class="active" aria-pressed="true">7 days</button>
-            <button onclick="loadPatterns(14, event)" aria-pressed="false">2 weeks</button>
-            <button onclick="loadPatterns(30, event)" aria-pressed="false">Month</button>
+    <main class="pt" id="patterns">
+        <div id="emptyState" hidden>
+            <div class="empty">
+                <div>
+                    <h1 class="display">Every check-in leaves its shape</h1>
+                    <p class="lead">Yours will line up here. After a few check-ins you’ll see the words you reach for, how your days have felt, and what helps you.</p>
+                    <a href="/" class="btn primary">Do your first check-in</a>
+                </div>
+                <div class="empty-shape" id="emptyShape" aria-hidden="true"></div>
+            </div>
         </div>
 
-        <div id="loadingState" class="loading" aria-live="polite">Loading your patterns…</div>
-
-        <div id="emptyState" style="display: none;">
-            <p class="summary">Nothing here yet.</p>
-            <p class="lead">After a few check-ins you'll see which words you reach for, how your days have felt, and which actions help you.</p>
-            <a href="/" class="btn primary block">Do your first check-in</a>
-        </div>
-
-        <div id="patternsContent" style="display: none;">
-            <div class="section">
-                <p class="summary" id="summaryGrid"></p>
-                <p class="eyebrow" style="margin-top: 20px;">Last 4 weeks</p>
-                <div class="pixels" id="pixels" role="img" aria-label="Each square is a day, coloured by how you felt"></div>
-                <div class="legend">
-                    <span><i class="mood-dot mood-red"></i>Tense, upset</span>
-                    <span><i class="mood-dot mood-yellow"></i>Upbeat</span>
-                    <span><i class="mood-dot mood-blue"></i>Low, drained</span>
-                    <span><i class="mood-dot mood-green"></i>Calm</span>
-                    <span><i class="mood-dot"></i>Flat</span>
+        <div id="patternsContent" hidden>
+            <h1 class="display">Your last four weeks</h1>
+            <div class="pt-head">
+                <p class="lead">Every check-in leaves its shape. Choose a day to see its word.</p>
+                <button type="button" class="btn" id="playMonth">Play my month</button>
+            </div>
+            <div class="pt-top">
+                <div class="days" id="days"></div>
+                <div class="picked mood-none" id="picked">
+                    <span id="pickedDate"></span>
+                    <div class="picked-shape" id="pickedShape" aria-hidden="true"></div>
+                    <b id="pickedWord"></b>
+                    <span id="pickedAlso"></span>
                 </div>
             </div>
 
-            <!-- Self-awareness: the student's own words vs. signals -->
-            <div class="section">
-                <h2 class="section-title">Words you've used</h2>
-                <div id="selfAwareness"></div>
+            <div class="pt-period">
+                <div class="chips" role="group" aria-label="Time period">
+                    <button type="button" class="chip" data-days="7" aria-pressed="false">Past week</button>
+                    <button type="button" class="chip" data-days="14" aria-pressed="false">Past 2 weeks</button>
+                    <button type="button" class="chip" data-days="28" aria-pressed="true">Past 4 weeks</button>
+                </div>
+                <p id="summary" aria-live="polite"></p>
             </div>
 
-            <div class="section">
-                <h2 class="section-title">How you've felt</h2>
-                <div id="emotionChart"></div>
+            <div id="periodContent">
+                <div class="pt-two">
+                    <section>
+                        <h2 class="section-title">Words you’ve used</h2>
+                        <div class="pt-words" id="words"></div>
+                    </section>
+                    <section>
+                        <h2 class="section-title">How you’ve felt</h2>
+                        <div class="mix" id="mix"></div>
+                        <p class="small">Choose a word or a colour to find those days.</p>
+                    </section>
+                </div>
+                <div class="pt-two" id="details" hidden>
+                    <section>
+                        <h2 class="section-title">What helps you</h2>
+                        <div id="helps"></div>
+                    </section>
+                    <section>
+                        <h2 class="section-title">Your word and your body</h2>
+                        <div id="matches"></div>
+                    </section>
+                    <section>
+                        <h2 class="section-title">What stands out</h2>
+                        <ul class="notes" id="insights"></ul>
+                    </section>
+                    <section>
+                        <h2 class="section-title">Ideas to try</h2>
+                        <ul class="notes" id="ideas"></ul>
+                    </section>
+                </div>
+                <p class="small" id="detailsError" hidden>The rest of your patterns couldn’t load. Check your connection and refresh the page.</p>
             </div>
 
-            <div class="section">
-                <h2 class="section-title">What stands out</h2>
-                <ul class="notes" id="insightsList"></ul>
-            </div>
-
-            <div class="section">
-                <h2 class="section-title">Ideas to try</h2>
-                <ul class="notes" id="recommendationsList"></ul>
+            <div class="pt-delete">
+                <p class="small">Your check-in history is stored only in this browser. Nobody else can see it.</p>
+                <button type="button" class="btn quiet" id="deleteHistory">Delete my history</button>
             </div>
         </div>
+    </main>
+    {% include "_footer.html" %}
 
-        <div class="section" style="margin-top: 16px;">
-            <p class="small">Your check-in history is stored only in this browser. Nobody else can see it.</p>
-            <button class="btn quiet" style="padding-left: 0;" onclick="clearHistory()">Delete my history</button>
+    <dialog class="sheet" id="deleteSheet" aria-labelledby="deleteTitle">
+        <h2 class="section-title" id="deleteTitle">Delete all your check-ins?</h2>
+        <p>They’ll be removed from this browser, along with what MoodLens knows about your usual voice. This can’t be undone.</p>
+        <div class="actions">
+            <button type="button" class="btn quiet" onclick="this.closest('dialog').close()">Keep them</button>
+            <button type="button" class="btn primary" id="confirmDelete">Delete my history</button>
         </div>
-        </main>
-    </div>
+    </dialog>
 
     <script>
-        let currentDays = 7;
-
-        async function loadPatterns(days = 7, event = null) {
-            currentDays = days;
-            
-            // Update active button only if event exists
-            if (event) {
-                document.querySelectorAll('.segmented button').forEach(btn => {
-                    btn.classList.toggle('active', btn === event.target);
-                    btn.setAttribute('aria-pressed', String(btn === event.target));
-                });
-            }
-            
-            // Show loading
-            document.getElementById('loadingState').style.display = 'block';
-            document.getElementById('emptyState').style.display = 'none';
-            document.getElementById('patternsContent').style.display = 'none';
-            
-            try {
-                let checkIns = [];
-                try {
-                    checkIns = JSON.parse(localStorage.getItem('moodlens_check_ins') || '[]');
-                } catch (e) {
-                    checkIns = [];
-                }
-                if (!checkIns.length) {
-                    showEmptyState();
-                    return;
-                }
-                renderPixels(checkIns);
-                const now = new Date();
-                const clientTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-                    .toISOString().slice(0, 19);
-                const response = await fetch('/api/patterns', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ check_ins: checkIns, days: days, client_time: clientTime })
-                });
-                const data = await response.json();
-                if (!response.ok) {
-                    throw new Error(data.error || 'Could not load patterns');
-                }
-                
-                if (!data || data.total_check_ins === 0) {
-                    showEmptyState();
-                } else {
-                    showPatterns(data);
-                }
-                
-            } catch (error) {
-                console.error('Error loading patterns:', error);
-                showEmptyState();
-            }
-        }
-
-        function showEmptyState() {
-            document.getElementById('loadingState').style.display = 'none';
-            document.getElementById('emptyState').style.display = 'block';
-            document.getElementById('patternsContent').style.display = 'none';
-        }
-
-        function showPatterns(data) {
-            document.getElementById('loadingState').style.display = 'none';
-            document.getElementById('emptyState').style.display = 'none';
-            document.getElementById('patternsContent').style.display = 'block';
-            
-            // Update summary
-            updateSummary(data);
-            
-            // Update emotion chart
-            updateEmotionChart(data.emotion_summary);
-            
-            // Update insights
-            updateInsights(data.insights);
-            
-            // Update recommendations
-            updateRecommendations(data.recommendations);
-
-            // Update self-awareness
-            updateSelfAwareness(data.self_awareness);
-        }
-
-        // Mood Meter families: colour carries meaning (energy x pleasantness).
-        const MOOD_FAMILY = {
-            anxious: 'red', frustrated: 'red', overwhelmed: 'red',
-            happy: 'yellow',
-            sad: 'blue', tired: 'blue',
-            calm: 'green',
-            neutral: 'grey'
-        };
-        const MOOD_LABEL = { neutral: 'flat' };
-
-        function updateSummary(data) {
-            const mostCommon = Object.entries(data.emotion_summary)
-                .sort((a, b) => b[1].count - a[1].count)[0];
-            const n = data.total_check_ins;
-            let text = `${n} check-in${n === 1 ? '' : 's'} in the ${data.time_range.toLowerCase()}.`;
-            if (mostCommon) {
-                text += ` Most often: ${escapeHTML(MOOD_LABEL[mostCommon[0]] || mostCommon[0])}.`;
-            }
-            document.getElementById('summaryGrid').innerHTML = text;
-        }
-
-        // A month of days, each coloured by that day's latest check-in (after Daylio's Year in Pixels).
-        function renderPixels(checkIns) {
-            const byDay = {};
-            checkIns.forEach(c => {
-                if (c && c.date && c.emotion && (!byDay[c.date] || c.timestamp > byDay[c.date].timestamp)) {
-                    byDay[c.date] = c;
-                }
-            });
-            const today = new Date();
-            const cells = [];
-            for (let i = 27; i >= 0; i--) {
-                const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
-                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                const c = byDay[key];
-                const label = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
-                    (c ? `: ${c.chosen_word || c.emotion}` : ': no check-in');
-                const cls = c ? ` mood-${MOOD_FAMILY[c.emotion] || 'grey'}` : '';
-                cells.push(`<div class="pixel${cls}${i === 0 ? ' today' : ''}" title="${escapeHTML(label)}"></div>`);
-            }
-            document.getElementById('pixels').innerHTML = cells.join('');
-        }
-
-        function updateEmotionChart(emotionSummary) {
-            const emotionChart = document.getElementById('emotionChart');
-            
-            if (!emotionSummary || Object.keys(emotionSummary).length === 0) {
-                emotionChart.innerHTML = '<p class="small">No check-ins in this period.</p>';
-                return;
-            }
-            
-            const sortedEmotions = Object.entries(emotionSummary)
-                .sort((a, b) => b[1].percentage - a[1].percentage);
-            
-            emotionChart.innerHTML = sortedEmotions.map(([emotion, data]) => {
-                const family = MOOD_FAMILY[emotion] || 'grey';
-                const name = MOOD_LABEL[emotion] || emotion;
-                return `
-                <div class="emotion-bar">
-                    <span class="mood-dot mood-${family}" aria-hidden="true"></span>
-                    <span>${escapeHTML(name.charAt(0).toUpperCase() + name.slice(1))}</span>
-                    <div class="emotion-track" aria-hidden="true"><div class="emotion-fill" style="width: ${Math.round(data.percentage)}%; background: var(--mood-${family});"></div></div>
-                    <span class="emotion-percentage">${Math.round(data.percentage)}%</span>
-                </div>`;
-            }).join('');
-        }
-
-        function updateInsights(insights) {
-            const insightsList = document.getElementById('insightsList');
-            
-            if (!insights || insights.length === 0) {
-                insightsList.innerHTML = '<li class="small">Nothing yet. Patterns show up after a few check-ins.</li>';
-                return;
-            }
-            
-            insightsList.innerHTML = insights.map(insight => `
-                <li>
-                    <span class="small">${getInsightTitle(insight.type)}</span>
-                    ${escapeHTML(insight.text)}
-                </li>
-            `).join('');
-        }
-
-        function updateRecommendations(recommendations) {
-            const recommendationsList = document.getElementById('recommendationsList');
-            
-            if (!recommendations || recommendations.length === 0) {
-                recommendationsList.innerHTML = '<li class="small">Keep checking in and ideas will show up here.</li>';
-                return;
-            }
-            
-            recommendationsList.innerHTML = recommendations.map(rec => `<li>${escapeHTML(rec)}</li>`).join('');
-        }
-
-        function escapeHTML(value) {
-            return String(value).replace(/[&<>"']/g, ch => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[ch]));
-        }
-
-        function matchLine(label, match) {
-            if (!match || !match.compared) return '';
-            return `<p>${label}: your chosen word matched it in <strong>${match.matched} of ${match.compared}</strong> check-ins.</p>`;
-        }
-
-        function updateSelfAwareness(sa) {
-            const el = document.getElementById('selfAwareness');
-            if (!sa || !sa.named_check_ins) {
-                el.innerHTML = '<p class="small">After a check-in, pick the word that fits best. Your words will show up here.</p>';
-                return;
-            }
-            const words = sa.top_words.map(w => `<span>${escapeHTML(w.word)}<em>${w.count}</em></span>`).join('');
-            const matches = matchLine('Compared with your face', sa.face_match) + matchLine('Compared with your voice', sa.voice_match);
-            const mismatchNote = matches
-                ? '<p class="small">A mismatch isn\'t a mistake. It\'s a cue to notice feelings you might not be putting into words.</p>'
-                : '';
-            const actions = sa.helpful_actions.length
-                ? `<h3 class="eyebrow" style="margin-top: 20px;">What helps you</h3><ul class="notes">${sa.helpful_actions.map(a =>
-                    `<li>${escapeHTML(a.action)} <span class="small">${a.helped >= 0.75 ? 'Helped' : a.helped >= 0.4 ? 'Helped a little' : "Didn't help much"} · tried ${a.tried}×</span></li>`).join('')}</ul>`
-                : '<p class="small" style="margin-top: 12px;">Open an action after a check-in and say whether it helped. Your best ones will show up here.</p>';
-            el.innerHTML = `
-                <p>You named your feeling in <strong>${sa.named_check_ins}</strong> check-in${sa.named_check_ins === 1 ? '' : 's'}.</p>
-                <div class="word-list">${words}</div>
-                ${matches}${mismatchNote}${actions}`;
-        }
-
-        function getInsightTitle(type) {
-            const titles = {
-                'most_common_emotion': 'Most common feeling',
-                'time_pattern': 'Time of day',
-                'trigger_pattern': 'What sets it off',
-                'recent_trend': 'Recent trend'
-            };
-            return titles[type] || 'Pattern';
-        }
-
-        function clearHistory() {
-            if (confirm('Delete all your check-ins from this browser? This cannot be undone.')) {
-                localStorage.removeItem('moodlens_check_ins');
-                showEmptyState();
-            }
-        }
-
-        // Load patterns on page load
-        document.addEventListener('DOMContentLoaded', () => {
-            loadPatterns(7);
-        });
+        const WORD_MOODS = {{ word_moods|tojson }};
+        const MOOD_FAMILY = {{ mood_family|tojson }};
+        const MOOD_LABELS = {{ mood_labels|tojson }};
     </script>
+    <script src="{{ url_for('static', filename='js/feeling-shape.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/patterns.js') }}"></script>
 </body>
 </html>
-

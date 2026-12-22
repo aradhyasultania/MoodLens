@@ -1,12 +1,12 @@
 <header class="topbar">
-    <a class="wordmark" href="/">MoodLens</a>
+    <a class="wordmark" href="/"><img src="{{ url_for('static', filename='mark.svg') }}" alt="" width="26" height="26">MoodLens</a>
+    <nav class="tabs" aria-label="Main">
+        <a href="/" {% if active == 'checkin' %}aria-current="page"{% endif %}>Check in</a>
+        <a href="/history" {% if active == 'patterns' %}aria-current="page"{% endif %}>Patterns</a>
+        <a href="/results" {% if active == 'tools' %}aria-current="page"{% endif %}>Tools</a>
+    </nav>
     <button type="button" class="help-link" onclick="document.getElementById('helpSheet').showModal()">Get help now</button>
 </header>
-<nav class="tabs" aria-label="Main">
-    <a href="/" {% if active == 'checkin' %}aria-current="page"{% endif %}>Check in</a>
-    <a href="/history" {% if active == 'patterns' %}aria-current="page"{% endif %}>Patterns</a>
-    <a href="/results" {% if active == 'tools' %}aria-current="page"{% endif %}>Tools</a>
-</nav>
 
 <dialog class="sheet" id="helpSheet" aria-labelledby="helpSheetTitle">
     <div class="sheet-head">
