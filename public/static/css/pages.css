@@ -238,7 +238,9 @@ button.week-word:hover { transform: translateX(6px); }
 /* ---- Numbers (the owner's page) ---- */
 .numbers .section-title { margin: 48px 0 8px; }
 .numbers p, .numbers .notes { max-width: 42em; }
-.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin: 32px 0 0; }
+.numbers h3 { margin: 24px 0 8px; font-size: 1.15rem; font-weight: 600; }
+.numbers .table-scroll { margin-top: 8px; }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin: 20px 0 0; }
 .figures dt { font-weight: 600; }
 .figures dd { margin: 0; font-size: 3rem; font-weight: 700; line-height: 1.1; }
 .figures p { margin: 4px 0 0; }

@@ -73,20 +73,18 @@
     }
 
     // On a later visit, about the last word. Skipping it is remembered.
-    function askLater(box) {
+    // `done` gets whether they answered.
+    function askLater(box, done) {
         const last = Store.history().slice(-1)[0];
         const due = last && last.chosen_word && last.naming_helped === undefined
             && Store.settings().later_skipped !== last.timestamp
             && Date.now() - new Date(last.timestamp) >= HOUR;
         box.hidden = !due;
         if (!due) return;
-        const chips = ask(box, `Last time, you felt ${last.chosen_word}. Did naming it help?`, HELPED, null, (value) => {
+        ask(box, `Last time, you felt ${last.chosen_word}. Did naming it help?`, HELPED, null, (value) => {
             countAnswer('later', value);
-            const thanks = document.createElement('p');
-            thanks.setAttribute('role', 'status');
-            thanks.textContent = 'Thanks. That’s saved in your patterns.';
-            box.replaceChildren(thanks);
             Store.updateCheckIn(last.timestamp, r => { r.naming_helped = value; });
+            done(true);
         });
         const skip = document.createElement('button');
         skip.type = 'button';
@@ -94,9 +92,9 @@
         skip.textContent = 'Skip';
         skip.addEventListener('click', () => {
             Store.saveSettings({ later_skipped: last.timestamp });
-            box.hidden = true;
+            done(false);
         });
-        chips.append(skip);
+        box.append(skip);
     }
 
     window.MoodLensAsk = { askFit, askTried, askLater, rateAction, actionName };
