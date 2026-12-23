@@ -35,13 +35,7 @@
 
     {% include "_word_card.html" %}
     {% include "_ai_ask.html" %}
-    <dialog class="sheet" id="clearerSheet" aria-labelledby="clearerWord">
-        <div class="sheet-head">
-            <h2 class="section-title" id="clearerWord"></h2>
-            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
-        </div>
-        <div class="ask" id="clearer"></div>
-    </dialog>
+    {% include "_clarity_ask.html" %}
     <script src="{{ url_for('static', filename='js/ask.js') }}"></script>
     <script src="{{ url_for('static', filename='js/name.js') }}"></script>
 </body>

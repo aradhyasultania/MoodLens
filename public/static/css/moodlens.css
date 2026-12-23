@@ -457,3 +457,6 @@ main { overflow-x: clip; }
 .ask { margin: 24px 0; }
 .ask-title { margin-bottom: 12px; font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
 .sheet .ask .chip { background: var(--ground); }
+.sheet .ask .chip[aria-pressed="true"] { background: var(--ink); }
+.scale .chips { display: grid; grid-template-columns: repeat(5, 1fr); }
+.scale-ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: 1rem; color: var(--muted); }

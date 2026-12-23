@@ -1,5 +1,6 @@
 // The three questions about whether MoodLens helped, shared by both check-ins:
-// did MoodLens find a clearer word (right away), did an action help (after trying it), and did
+// how well did they know their feeling before and now (right away), did an action help
+// (after trying it), and did
 // naming the feeling help (on the next visit, once there's been time to tell).
 // Each page counts only the first answer.
 
@@ -7,7 +8,7 @@
     const Store = window.MoodLensStore;
     const { countAnswer, countStep } = window.MoodLensSettings;
     const HELPED = [['Yes', 1], ['A little', 0.5], ['Not really', 0]];
-    const CLEARER = [['Yes', 'yes'], ['About the same', 'same'], ['No', 'no']];
+    const CLARITY = [1, 2, 3, 4, 5].map(n => [String(n), n]);
     const HOUR = 60 * 60 * 1000;
 
     // Fill `box` with a question and its answers. `answered` gets each choice.
@@ -36,30 +37,33 @@
         return chips;
     }
 
-    // Right after locking in. The answer is only counted, not kept. `state` lasts
-    // for one check-in, so trying another word doesn't count twice. `done` gets
-    // whether they'd like to pick another word.
-    function askClearer(box, state, done) {
-        ask(box, 'Is this a clearer word than you’d have come up with on your own?', CLEARER, null, (value) => {
-            if (!state.clearerCounted) countStep(`clearer_${value}`);
-            state.clearerCounted = true;
-            if (value !== 'no') return done(false);
-            const title = document.createElement('h3');
-            title.className = 'ask-title';
-            title.textContent = 'Want to try another word?';
-            const buttons = document.createElement('div');
-            buttons.className = 'chips';
-            buttons.append(...[['Pick another word', true], ['Keep this one', false]].map(([label, another]) => {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'btn';
-                button.textContent = label;
-                button.addEventListener('click', () => done(another));
-                return button;
-            }));
-            box.replaceChildren(title, buttons);
-            buttons.firstChild.focus();
+    // Right after locking in. Both ratings count together, as one step, so nothing is
+    // counted if they close it. They aren't kept. `state` lasts for one check-in, so
+    // trying another word doesn't count twice.
+    function askClarity(state) {
+        if (state.clarityCounted) return;
+        const sheet = document.getElementById('claritySheet');
+        const done = document.getElementById('clarityDone');
+        const rating = {};
+        done.disabled = true;
+        [['clarityBefore', 'Before this check-in'], ['clarityNow', 'Now']].forEach(([id, when]) => {
+            const box = document.getElementById(id);
+            ask(box, when, CLARITY, null, (value) => {
+                rating[id] = value;
+                done.disabled = !(rating.clarityBefore && rating.clarityNow);
+            });
+            const ends = document.createElement('p');
+            ends.className = 'scale-ends';
+            ends.innerHTML = '<span>1 = no idea</span><span>5 = exactly</span>';
+            box.append(ends);
         });
+        done.onclick = () => {
+            countStep(`clarity_${rating.clarityBefore}_${rating.clarityNow}`);
+            state.clarityCounted = true;
+            sheet.close();
+        };
+        sheet.showModal();
+        sheet.querySelector('.chip').focus();
     }
 
     // Actions are remembered by name; one from a word card goes by its text.
@@ -109,5 +113,5 @@
         box.append(skip);
     }
 
-    window.MoodLensAsk = { askClearer, askTried, askLater, rateAction, actionName };
+    window.MoodLensAsk = { askClarity, askTried, askLater, rateAction, actionName };
 })();
