@@ -47,7 +47,7 @@ MAX_REQUEST_BYTES = 1 * 1024 * 1024  # 1 MB
 MAX_JOURNAL_ENTRIES = 20
 MAX_JOURNAL_CHARS = 5000
 MAX_WORD_CHARS = 24
-MAX_NOTE_CHARS = 500
+MAX_NOTE_CHARS = 2 * MAX_JOURNAL_CHARS + 1  # both answers of a guided check-in
 MAX_DAYS = 365
 
 # Visits and check-ins are only counted here, not on previews or a developer's computer.

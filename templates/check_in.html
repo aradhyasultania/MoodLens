@@ -1055,14 +1055,14 @@
                 .map(mood => moodLabel(mood, result).toLowerCase()).join(', or maybe ');
 
             const resultsHTML = `
-                ${crisisBannerHTML(result)}
+                <div id="resultHelp">${crisisBannerHTML(result)}</div>
                 <div class="section" id="pickWord">
                     <h1 class="prompt">Your answers lean toward ${escapeHTML(leaning)}. Which word fits best?</h1>
                     <div id="wordLadder"></div>
                     ${document.body.dataset.ai && !result.crisis_detected ? `
                     <div class="ai-help">
-                        <div class="switch-row"><div><h2 class="section-title" id="aiTitle">Let AI suggest a word</h2>
-                            <p class="small">Optional. When it’s on, the mood above and what you write in a check-in are sent through MoodLens to Cloudflare’s AI. MoodLens doesn’t keep them. You always pick.</p></div>
+                        <div class="switch-row"><div><h2 class="section-title" id="aiTitle">Let AI read what you write</h2>
+                            <p class="small">Optional. It suggests closer words, and shows support lines if your writing sounds like a crisis. When it’s on, the mood above and what you write in a check-in are sent through MoodLens to Cloudflare’s AI. MoodLens doesn’t keep them. You always pick the word.</p></div>
                             <button type="button" class="switch" role="switch" id="ai" aria-checked="${aiOn()}" aria-labelledby="aiTitle" onclick="switchAi()"></button></div>
                         <div id="aiWords" aria-live="polite"></div>
                     </div>` : ''}
@@ -1195,7 +1195,7 @@
             const box = document.getElementById('aiWords');
             const say = (text) => { box.innerHTML = `<p class="small">${text}</p>`; };
             if (!aiOn()) return box.replaceChildren();
-            const note = Object.values(journalingResponses).map(text => text.trim()).filter(Boolean).join('\n').slice(0, 500);
+            const note = Object.values(journalingResponses).map(text => text.trim()).filter(Boolean).join('\n').slice(0, 10001);
             if (!note) return say('This reads what you write, and you didn’t write anything this time.');
             say('Reading what you wrote…');
             try {
@@ -1208,8 +1208,10 @@
                 if (!response.ok) throw new Error(data.error);
                 if (!box.isConnected || !aiOn()) return;
                 if (data.risk !== 'none') {
-                    box.innerHTML = window.MoodLensCrisisHelp.crisisHTML(data.risk);
-                    box.scrollIntoView({ block: 'center' });
+                    box.replaceChildren();
+                    const help = document.getElementById('resultHelp');
+                    help.innerHTML = window.MoodLensCrisisHelp.crisisHTML(data.risk);
+                    help.scrollIntoView({ block: 'center' });
                     return;
                 }
                 const words = data.suggestions.filter(s => !WORDS[s.word].broad);
