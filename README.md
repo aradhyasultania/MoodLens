@@ -170,7 +170,7 @@ The repo also includes a `render.yaml` Blueprint and a `Dockerfile`. In Render c
 ### Name It Yourself, Words and Lessons
 
 - **Name it yourself** (`/name`) - Type the feeling. Broad words lead to closer ones, then a topic, a note, and one sourced thing to try
-- **Words** (`/words`) - 30 word cards from `content/emotions.json`: what makes each different, how it feels, campus examples and what can help
+- **Words** (`/words`) - Every word MoodLens has, grouped by mood, with its meaning, an example and close words. The 30 in `content/emotions.json` also say how it feels and what can help
 - **Weekly lesson** (`/lesson`) - The word used most this week beside a close one, with the student's own days
 - **Wellbeing check** (`/wellbeing`) - The five WHO-5 questions, suggested in weeks 1, 3 and 6
 - **Settings** (`/account`) - AI suggestions, anonymous counts, a campus counseling number, download and delete

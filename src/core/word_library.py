@@ -4,7 +4,8 @@ to, a short hint, an example and the shape it is drawn as.
 
 It joins two sources. The word ladder (emotion_words.py) gives the 48 short
 words. content/emotions.json gives 30 fuller cards: a definition, how close
-words differ, campus examples and actions with sources.
+words differ, campus examples and actions with sources. Some words are in both,
+so len(WORDS) is the number of words MoodLens has.
 """
 
 import hashlib
@@ -71,9 +72,26 @@ _STEP_FROM = {
 }
 
 
+# Close words for the ones without a full card, whose card lists its own.
+_CLOSE = {
+    "nervous": ("anxious", "on edge"), "worried": ("anxious", "dread"), "insecure": ("embarrassed", "discouraged"),
+    "restless": ("on edge", "bored"), "scared": ("anxious", "dread"),
+    "grieving": ("sad", "lonely"), "impatient": ("irritated", "frustrated"), "powerless": ("stuck", "frustrated"),
+    "swamped": ("overwhelmed", "behind"), "scattered": ("overwhelmed", "restless"), "stuck": ("paralyzed", "frustrated"),
+    "behind": ("swamped", "pressured"), "paralyzed": ("stuck", "overwhelmed"),
+    "relaxed": ("calm", "peaceful"), "settled": ("content", "grounded"), "grounded": ("calm", "settled"),
+    "relieved": ("relaxed", "calm"), "peaceful": ("calm", "content"),
+    "hopeful": ("excited", "good"), "connected": ("grateful", "content"), "playful": ("excited", "happy"),
+    "numb": ("disconnected", "flat"), "bored": ("restless", "indifferent"), "indifferent": ("bored", "numb"),
+    "disconnected": ("lonely", "numb"), "unsure": ("numb", "flat"), "okay": ("content", "good"),
+    "sleepy": ("tired", "sluggish"), "burnt out": ("drained", "worn out"), "unmotivated": ("discouraged", "sluggish"),
+    "sluggish": ("sleepy", "worn out"), "worn out": ("drained", "burnt out"),
+    "happy": ("excited", "content"), "flat": ("numb", "down"), "tired": ("drained", "sleepy"),
+}
+
+
 def _card(entry: Dict, names: Dict) -> Dict:
     return {
-        "category": entry["category"],
         "definition": entry["definition"],
         "near": [{"word": names[n["id"]], "difference": n["difference"]} for n in entry["neighbours"]],
         "body": entry["body"],
@@ -107,6 +125,8 @@ def _build_words() -> Dict[str, Dict]:
         )
     for word, (mood, hint, example) in _MOOD_ONLY.items():
         words[word] = {"mood": mood, "hint": hint, "example": example, "broad": True, "shape": MOOD_SHAPES[mood]}
+    for word, close in _CLOSE.items():
+        words[word]["close"] = close
     return words
 
 
@@ -124,7 +144,6 @@ WORD_DATA = {
         {"mood": m, "label": MOOD_LABELS[m], "colour": MOOD_COLOUR[m], "shape": MOOD_SHAPES[m]}
         for m in EMOTION_WORDS
     ],
-    "categories": LIBRARY["categories"],
     "fallbackAction": LIBRARY["fallbackAction"],
 }
 WORD_SCRIPT = "".join(

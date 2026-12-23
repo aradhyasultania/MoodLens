@@ -271,7 +271,7 @@
                 <div id="aiWords" aria-live="polite"></div>
             </div>` : ''}
             <div class="section buttons"><a class="btn primary" href="/history">See your patterns</a><button type="button" class="btn" id="again">Check in again</button></div>`);
-        lens.show({ colour: mood(feeling.mood).colour, shape: shapeOf(), soft: 0, word, note: feeling.isNew && card ? 'A new word for your collection.' : 'Saved to your patterns.' });
+        lens.show({ colour: mood(feeling.mood).colour, shape: shapeOf(), soft: 0, word, note: feeling.isNew ? 'A new word for your collection.' : 'Saved to your patterns.' });
         lens.pulse();
 
         const showAction = () => {

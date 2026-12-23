@@ -1,14 +1,13 @@
-// Words page: the 30 library words. Each comes into focus once it's been used.
+// Words page: every word MoodLens has, by mood. Each comes into focus once it's been used.
 
 (function () {
-    const { WORDS, CATEGORIES, still, $, shapeSVG, colourOf } = window.MoodLensWords;
+    const { WORDS, MOODS, still, $, shapeSVG, colourOf } = window.MoodLensWords;
     const Store = window.MoodLensStore;
-    const LIBRARY = CATEGORIES.flatMap(c => Object.keys(WORDS).filter(w => WORDS[w].card && WORDS[w].card.category === c.id));
+    const LIBRARY = Object.keys(WORDS);
     const FILTERS = [
         { id: 'all', name: 'All', test: () => true },
         { id: 'used', name: 'Yours', test: (w) => used[w] },
-        { id: 'new', name: 'Not yet', test: (w) => !used[w] },
-        ...CATEGORIES.map(c => ({ ...c, test: (w) => WORDS[w].card.category === c.id }))
+        ...MOODS.map(m => ({ id: m.mood, name: m.label, test: (w) => WORDS[w].mood === m.mood }))
     ];
     let used = {};
     let filter = FILTERS[0];
@@ -24,8 +23,10 @@
         used = Store.wordCounts(Store.history());
         $('#count').textContent = `${LIBRARY.filter(w => used[w]).length} of ${LIBRARY.length} words in focus`;
         $('#filters').innerHTML = FILTERS.map(f => `<button type="button" class="chip" data-filter="${f.id}" aria-pressed="${f === filter}">${f.name}</button>`).join('');
-        const words = LIBRARY.filter(filter.test);
-        $('#tiles').innerHTML = words.map(tile).join('') || '<p class="lead">None yet. Name a feeling and its word will land here.</p>';
+        $('#tiles').innerHTML = MOODS.map(m => {
+            const words = LIBRARY.filter(w => WORDS[w].mood === m.mood && filter.test(w));
+            return words.length ? `<section class="word-group"><h2 class="section-title">${m.label}</h2><div class="tiles">${words.map(tile).join('')}</div></section>` : '';
+        }).join('') || '<p class="lead">None yet. Name a feeling and its word will land here.</p>';
     }
 
     $('#filters').addEventListener('click', (event) => {

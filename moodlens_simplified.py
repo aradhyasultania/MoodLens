@@ -207,7 +207,7 @@ def index():
         emotion_words=EMOTION_WORDS,
         mood_labels=MOOD_LABELS,
         mood_colour=MOOD_COLOUR,
-        word_count=sum(len(words) for words in EMOTION_WORDS.values()),
+        word_count=len(WORDS),
     )
 
 

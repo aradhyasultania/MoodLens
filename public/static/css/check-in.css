@@ -150,6 +150,7 @@
 @media (hover: hover) { .word-line button:hover { transform: translateY(-4px); } }
 .word-line button:hover, .word-line button[aria-pressed="true"] { text-decoration-line: underline; }
 .word-hint { margin-top: 8px; }
+.all-words { max-width: 1440px; margin: 32px auto 0; padding: 0 var(--gutter); }
 .word-shape { align-self: center; justify-self: end; width: min(100%, 150px); margin: -10px 0; color: #fff; }
 
 /* ---- Sample month ---- */

@@ -48,6 +48,16 @@ def test_every_library_word_has_a_complete_card():
         assert entry["hint"] and entry["example"] and len(entry["shape"]) == 4
 
 
+def test_every_word_opens_with_close_words():
+    for word, entry in WORDS.items():
+        close = [n["word"] for n in entry["card"]["near"]] if "card" in entry else entry["close"]
+        assert close and word not in close and set(close) <= set(WORDS)
+
+
+def test_home_page_counts_the_words_on_the_words_page(client):
+    assert f"{len(WORDS)} words that aren" in client.get("/").get_data(as_text=True)
+
+
 def test_library_agrees_with_the_word_ladder():
     for mood, items in EMOTION_WORDS.items():
         assert all(mood_for_word(item["word"]) == mood for item in items)
