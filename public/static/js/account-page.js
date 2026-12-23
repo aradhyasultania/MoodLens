@@ -48,9 +48,12 @@
     async function showSignIn() {
         try {
             const on = await Account.providers();
-            document.querySelectorAll('[data-provider]').forEach(b => { b.hidden = !on[b.dataset.provider]; });
+            const buttons = [...document.querySelectorAll('[data-provider]')];
+            buttons.forEach(b => { b.hidden = !on[b.dataset.provider]; });
             $('emailForm').hidden = !on.email;
-            $('signIn').hidden = false;
+            const any = on.email || buttons.some(b => !b.hidden);
+            $('signIn').hidden = !any;
+            $('signInUnavailable').hidden = any;
         } catch (error) {
             console.error(error);
             $('signInUnavailable').hidden = false;
