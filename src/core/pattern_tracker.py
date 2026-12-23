@@ -148,7 +148,8 @@ class PatternTracker:
     def build_check_in(emotion_data: Dict, user_responses: Dict,
                        timestamp: Optional[datetime] = None,
                        face_mood: Optional[str] = None,
-                       voice_mood: Optional[str] = None) -> Dict:
+                       voice_mood: Optional[str] = None,
+                       topic: Optional[str] = None) -> Dict:
         """Build a check-in record from a detection result."""
         timestamp = timestamp or datetime.now()
         return {
@@ -164,6 +165,7 @@ class PatternTracker:
             'user_responses': user_responses,
             'face_mood': face_mood,
             'voice_mood': voice_mood,
+            **({'topic': topic} if topic else {}),
         }
 
     def _record(self, check_in: Dict):
@@ -437,9 +439,9 @@ if __name__ == "__main__":
     }
     
     sample_responses = {
+        'overall': 'bad',
         'energy_level': 'high',
-        'thoughts': 'racing',
-        'physical': 'tense',
+        'bad_thought': 'go_wrong',
         'worry': 'a_lot'
     }
     

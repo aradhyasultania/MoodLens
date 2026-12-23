@@ -46,7 +46,7 @@
                 <p class="lead">Nothing has been saved to it yet. These can say a lot about your mental health, so it’s your choice.</p>
                 <form id="consentForm">
                     <label class="agree"><input type="checkbox" required> <span>I’m 18 or older.</span></label>
-                    <label class="agree"><input type="checkbox" required> <span>I agree that MoodLens may save my check-ins, wellbeing scores, and the numbers for how I usually sound, so I can see them on any device. The <a href="/privacy#health-data">privacy page</a> says what’s saved and who can see it.</span></label>
+                    <label class="agree"><input type="checkbox" required> <span>I agree that MoodLens may save my check-ins, including what they were about, my wellbeing scores, and the numbers for how I usually sound, so I can see them on any device. The <a href="/privacy#health-data">privacy page</a> says what’s saved and who can see it.</span></label>
                     <div class="actions">
                         <button type="button" class="btn quiet" id="declineConsent">No, sign out</button>
                         <button class="btn primary">Save to account</button>
@@ -67,6 +67,11 @@
                     <h2 class="section-title">Add the check-ins from this browser?</h2>
                     <p id="adoptText"></p>
                     <button type="button" class="btn primary" id="adoptButton">Add them to my account</button>
+                </div>
+                <div class="adopt" id="topicsAsk" hidden>
+                    <h2 class="section-title">Save what your check-ins are about?</h2>
+                    <p>Check-ins now ask what’s behind a feeling, such as classes, family, money or health. That can be personal, so it stays in this browser unless you agree to save it to your account. Everything else keeps saving as before. The <a href="/privacy#health-data">privacy page</a> says who can see it.</p>
+                    <button type="button" class="btn primary" id="topicsButton">Yes, save topics too</button>
                 </div>
                 <form id="nameForm">
                     <label class="field-label" for="name">What should MoodLens call you?</label>
@@ -91,7 +96,7 @@
                     <li>Your four answers, the word you chose, and when</li>
                     <li>What your face and voice suggested, if you used them</li>
                     <li>Numbers for how you usually sound, so voice can be compared with your own</li>
-                    <li>What a check-in was about, if you chose a topic, and whether naming it helped</li>
+                    <li>What a check-in was about, such as classes or family, and whether naming it helped</li>
                     <li>Which actions helped you</li>
                     <li>Your wellbeing check scores</li>
                     <li>Your email, and the name and photo link your sign-in shares</li>

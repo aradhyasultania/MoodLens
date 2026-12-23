@@ -4,7 +4,7 @@ How MoodLens works inside, its settings, and how to deploy it. To run it on your
 
 ## How it suggests a mood
 
-1. **Answers.** Each of the four answers gives points to some of eight moods: anxious, sad, frustrated, overwhelmed, calm, happy, neutral and tired.
+1. **Answers.** The line you recognize yourself in (question 4) counts most toward one of eight moods: anxious, sad, frustrated, overwhelmed, calm, happy, neutral and tired. How you feel overall and your energy settle what it leaves open. What it's about doesn't change the mood, but together with the line it moves a few words to the front.
 2. **Writing.** Word lists look for feelings you name, and skip ones that are negated, in the past, wished for, or about someone else. If you name none, a small language model on MoodLens's own server reads the situation instead, and says nothing when it's unsure.
 3. **Voice and face, if you use them.** The browser measures things like pace and pitch, or a smile and raised eyebrows. They add at most one point each, so they can settle a near tie but not overrule what you said. MoodLens doesn't claim to read emotions from a face or voice.
 

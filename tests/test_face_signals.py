@@ -13,7 +13,7 @@ from src.core.face_signals import (
 SMILE = {"smile": 0.8, "brows_raised": 0.1, "brows_lowered": 0.0}
 LOWERED_BROWS = {"smile": 0.0, "brows_raised": 0.0, "brows_lowered": 0.4}
 STILL = {"smile": 0.05, "brows_raised": 0.1, "brows_lowered": 0.02}
-HAPPY_INITIAL = {"energy_level": "high", "thoughts": "flowing", "physical": "relaxed", "feeling_like": "laughing"}
+HAPPY_INITIAL = {"overall": "good", "energy_level": "high", "good_thought": "proud"}
 
 
 @pytest.fixture

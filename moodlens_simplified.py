@@ -29,7 +29,7 @@ from src.core.face_signals import (
 )
 from src.core import voice_signals as voice
 from src.core.pattern_tracker import MAX_CHECK_INS, PatternTracker
-from src.core.question_prompts import QuestionPrompts
+from src.core.question_prompts import QuestionPrompts, topic_label
 from src.core.recommendation_engine import RecommendationEngine
 from src.core.safety import CRISIS_RESOURCES, EMERGENCY_FIRST, crisis_level
 from src.core import word_suggestions
@@ -287,7 +287,7 @@ def get_journaling_prompts():
     data = _json_body()
     initial_responses = _clean_initial_responses(data.get("responses"))
     emotion_category = question_prompts.determine_emotion_category(initial_responses)
-    prompts = question_prompts.get_journaling_prompts(emotion_category)
+    prompts = question_prompts.get_journaling_prompts(initial_responses)
     return jsonify({
         "emotion_category": emotion_category,
         "journaling_prompts": prompts,
@@ -342,13 +342,15 @@ def analyze_emotion():
     )
 
     # Only the multiple-choice answers go into the stored record, never the
-    # journal text, so history stays small and less sensitive.
+    # journal text, so history stays small and less sensitive. What it was
+    # about is kept once, under the same name as when a student names a feeling.
     check_in = PatternTracker.build_check_in(
         {**emotion_result, "indicators": emotion_result["answer_indicators"]},
-        dict(initial_responses),
+        {question: answer for question, answer in initial_responses.items() if question != "topic"},
         timestamp=_parse_client_time(data.get("client_time")),
         face_mood=face_data["actionable_category"] if face_data else None,
         voice_mood=voice_data["actionable_category"] if voice_data else None,
+        topic=topic_label(initial_responses),
     )
 
     confidence = emotion_result["confidence"]
@@ -361,7 +363,8 @@ def analyze_emotion():
         "also_possible": emotion_result["also_possible"],
         "description": emotion_result["description"],
         "indicators": emotion_result["indicators"],
-        # Every ladder word, closest to the student's writing first. Empty without writing.
+        # Ladder words, closest first: all of them if the student wrote something,
+        # otherwise the few that go with their answers.
         "closest_words": emotion_result["closest_words"],
         **_actions_for(emotion_result["emotion"]),
         "face_reflection": face_reflection,

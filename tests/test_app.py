@@ -7,10 +7,10 @@ from src.core.pattern_tracker import PatternTracker
 from src.core.safety import detect_crisis_language
 
 ANXIOUS_INITIAL = {
+    "overall": "bad",
     "energy_level": "high",
-    "thoughts": "racing",
-    "physical": "tense",
-    "feeling_like": "screaming",
+    "topic": "classes",
+    "bad_thought": "go_wrong",
 }
 
 
@@ -58,12 +58,12 @@ def test_journaling_prompts_rejects_bad_input(client, body):
 def test_analyze_returns_result_and_check_in(client):
     resp = client.post("/api/analyze", json={
         "initial_responses": ANXIOUS_INITIAL,
-        "journaling_responses": {"anxious_1": "I'm so worried and nervous about exams"},
+        "journaling_responses": {"happened": "I'm so worried and nervous about exams"},
         "client_time": "2026-12-17T21:30:00",
     })
     assert resp.status_code == 200
     data = resp.get_json()
-    assert data["emotion"] in {"anxious", "frustrated", "overwhelmed"}
+    assert data["emotion"] == "anxious"
     assert data["immediate_actions"]
     assert data["crisis_detected"] is False
     check_in = data["check_in"]
@@ -90,8 +90,8 @@ def test_analyze_rejects_oversized_body(client):
 
 def test_analyze_flags_crisis_language(client):
     resp = client.post("/api/analyze", json={
-        "initial_responses": {"feeling_like": "crying"},
-        "journaling_responses": {"sad_1": "Honestly I just want to die"},
+        "initial_responses": {"bad_thought": "loss"},
+        "journaling_responses": {"happened": "Honestly I just want to die"},
     })
     data = resp.get_json()
     assert data["crisis_detected"] is True

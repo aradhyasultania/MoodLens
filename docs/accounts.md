@@ -37,7 +37,7 @@ In Vercel, open the project's **Settings > Environment Variables** and add these
 
 ## Good to know
 
-- Nothing is saved to an account until the student agrees on the Account page. If what's saved changes in a way they should agree to again, `hasAgreed` in `public/static/js/account.js` is the place to check the newer `POLICY_DATE`.
+- Nothing is saved to an account until the student agrees on the Account page. If what's saved changes in a way they should agree to again, follow `topics` in `public/static/js/account.js` and `store.js`: accounts that agreed earlier keep that field in the browser until they say yes on the Account page.
 - Free Supabase projects pause after about a week with little use. Supabase emails a warning first, and **Resume project** brings everything back. While paused, sign-in is unavailable and the rest of MoodLens keeps working.
 - The free plan has no automatic backups.
 - To save a new field of a check-in to accounts, add it to `SAVED_FIELDS` in `public/static/js/store.js`. For anything else kept in the browser, add its key to `ITEM_KEYS`, or to `BROWSER_KEYS` if it must stay in the browser.

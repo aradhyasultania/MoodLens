@@ -172,6 +172,11 @@
 .privacy-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 32px clamp(32px, 5vw, 72px); max-width: 1240px; margin-bottom: 44px; }
 .privacy-cols p + p { margin-top: 14px; }
 
+/* ---- A question with two lists ---- */
+#initialOptionsGrid .choices + .choices { margin-top: 40px; }
+/* Eight short answers fit side by side. */
+.choices[data-id="topic"] { grid-template-columns: 1fr 1fr; }
+
 /* ---- Sign-in question: two equal choices ---- */
 #signInSheet p { margin-top: 14px; }
 .sign-in-choices { display: grid; gap: 12px; margin-top: 26px; }

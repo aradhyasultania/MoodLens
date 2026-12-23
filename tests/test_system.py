@@ -25,12 +25,7 @@ def test_emotion_detector():
     print("📋 TEST 1: ANXIOUS SCENARIO")
     print("-" * 40)
     
-    initial_responses_anxious = {
-        'energy_level': 'high',
-        'thoughts': 'racing',
-        'physical': 'tense',
-        'worry': 'a_lot'
-    }
+    initial_responses_anxious = {'overall': 'bad', 'energy_level': 'high', 'bad_thought': 'go_wrong'}
     
     journaling_responses_anxious = {
         'anxious_1': 'My heart is racing and I can\'t stop thinking about everything going wrong',
@@ -58,12 +53,7 @@ def test_emotion_detector():
     print("📋 TEST 2: SAD SCENARIO")
     print("-" * 40)
     
-    initial_responses_sad = {
-        'energy_level': 'low',
-        'thoughts': 'stuck',
-        'physical': 'neutral',
-        'feeling_like': 'crying'
-    }
+    initial_responses_sad = {'overall': 'bad', 'energy_level': 'low', 'bad_thought': 'loss'}
     
     journaling_responses_sad = {
         'sad_1': 'Everything feels so empty and hopeless right now',
@@ -90,12 +80,7 @@ def test_emotion_detector():
     print("📋 TEST 3: HAPPY SCENARIO")
     print("-" * 40)
     
-    initial_responses_happy = {
-        'energy_level': 'high',
-        'thoughts': 'flowing',
-        'physical': 'relaxed',
-        'feeling_like': 'laughing'
-    }
+    initial_responses_happy = {'overall': 'good', 'energy_level': 'high', 'good_thought': 'made_my_day'}
     
     journaling_responses_happy = {
         'happy_1': 'I\'m so grateful for everything in my life right now!',
@@ -121,12 +106,7 @@ def test_emotion_detector():
     print("📋 TEST 4: OVERWHELMED SCENARIO")
     print("-" * 40)
     
-    initial_responses_overwhelmed = {
-        'energy_level': 'low',
-        'thoughts': 'racing',
-        'physical': 'tense',
-        'feeling_like': 'nothing'
-    }
+    initial_responses_overwhelmed = {'overall': 'bad', 'energy_level': 'low', 'bad_thought': 'too_much'}
     
     journaling_responses_overwhelmed = {
         'overwhelmed_1': 'Everything feels like too much right now',
@@ -159,10 +139,11 @@ def test_question_prompts():
     print(f"✅ Loaded {len(initial_questions)} initial questions")
     print(f"   Questions: {', '.join([q['id'] for q in initial_questions])}\n")
     
-    # Get journaling prompts for different categories
-    for emotion_category in ['anxious', 'sad', 'frustrated', 'overwhelmed']:
-        journaling = prompts.get_journaling_prompts(emotion_category)
-        print(f"✅ {emotion_category}: {len(journaling)} journaling prompts")
+    # Get journaling prompts for different answers
+    for thought in ['go_wrong', 'loss', 'unfair', 'too_much']:
+        journaling = prompts.get_journaling_prompts({'bad_thought': thought})
+        assert len(journaling) == 2
+        print(f"✅ {thought}: {len(journaling)} journaling prompts")
 
 def test_recommendation_engine():
     """Test recommendation engine"""

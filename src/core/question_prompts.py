@@ -1,232 +1,130 @@
 """
 Question Prompts for MoodLens Guided Check-in
-Initial categorization questions followed by directed journaling prompts
+Four opening questions, then two short writing prompts that follow from them
 """
 
 from src.core.mood_scoring import score_answers
 
+NOT_SURE = {'value': 'unsure', 'text': 'Not sure'}
+
+# The lines to recognize yourself in, for question 4. Saved check-ins hold the
+# values, so keep a value's meaning and add a new one instead.
+THOUGHTS = {
+    'good_thought': [
+        {'value': 'looking_forward', 'text': 'I’m looking forward to something'},
+        {'value': 'proud', 'text': 'I’m proud of something I did'},
+        {'value': 'made_my_day', 'text': 'Someone made my day'},
+        {'value': 'fun', 'text': 'I’m just having fun'},
+        {'value': 'relaxed', 'text': 'I feel relaxed'},
+        NOT_SURE,
+    ],
+    'okay_thought': [
+        {'value': 'nothing_wrong', 'text': 'Nothing’s bothering me'},
+        {'value': 'normal_day', 'text': 'It’s just a normal day'},
+        {'value': 'need_rest', 'text': 'I could use some rest'},
+        # `opens` shows a second list under this one, to say which.
+        {'value': 'bugging', 'text': 'Something’s bugging me a little', 'opens': 'bad_thought'},
+        {'value': 'going_well', 'text': 'Something good is going on', 'opens': 'good_thought', 'only_for': 'unsure'},
+        NOT_SURE,
+    ],
+    'bad_thought': [
+        {'value': 'go_wrong', 'text': 'Something might go wrong'},
+        {'value': 'too_much', 'text': 'There’s too much to deal with'},
+        {'value': 'unfair', 'text': 'This isn’t fair, or something’s in my way'},
+        {'value': 'loss', 'text': 'I lost or miss something'},
+        {'value': 'exhausted', 'text': 'I’m exhausted'},
+        {'value': 'flat', 'text': 'I don’t feel much'},
+        NOT_SURE,
+    ],
+}
+
+# What a check-in was about, as Patterns shows it. The other two answers name no topic.
+TOPICS = {
+    'classes': 'Classes', 'people': 'People', 'family': 'Family', 'money': 'Money',
+    'health': 'Health', 'future': 'The future',
+}
+
+WHAT_HAPPENED = {
+    'classes': 'What happened with your classes?',
+    'people': 'What happened with the people in your life?',
+    'family': 'What happened with your family?',
+    'money': 'What happened with money?',
+    'health': 'What happened with your health?',
+    'future': 'What happened that got you thinking about the future?',
+}
+
+# The second writing prompt, by the line picked in question 4: id, question, placeholder.
+BEST_PART = ('best_part', 'What was the best part?', 'The moment you’d tell a friend about...')
+TODAY = ('today', 'What did you do today?', 'Class, lunch, back to my room...')
+ENERGY = ('energy', 'What’s been taking your energy?', 'Up until 3, class at 9, then work...')
+SECOND_PROMPT = {
+    'go_wrong': ('worried_about', 'What are you worried will happen?', 'The version your mind keeps replaying...'),
+    'too_much': ('biggest', 'What’s the biggest thing on your list?', 'The one you keep avoiding...'),
+    'unfair': ('bothered', 'What bothered you the most?', 'I did my part and still lost the points...'),
+    'loss': ('wish', 'What do you wish was different?', 'A person, a place, how something ended...'),
+    'exhausted': ENERGY, 'need_rest': ENERGY,
+    'flat': TODAY, 'nothing_wrong': TODAY, 'normal_day': TODAY,
+    **{option['value']: BEST_PART for option in THOUGHTS['good_thought'] if option is not NOT_SURE},
+}
+# For someone who wasn't sure which line fit, so it doesn't assume a feeling.
+FEELING = ('feeling', 'How did that leave you feeling?', 'Any word is fine, even a vague one...')
+
+
+def topic_label(initial_responses: dict):
+    """What the check-in was about, or None if the student named no topic."""
+    return TOPICS.get(initial_responses.get('topic'))
+
 
 class QuestionPrompts:
     def __init__(self):
-        # Initial categorization questions (MCQ to determine emotion category).
-        # The page shows the text without its emoji. Saved check-ins hold the
-        # values, so keep a value's meaning and add a new one instead.
         self.initial_questions = [
             {
+                'id': 'overall',
+                'question': 'How are you feeling overall?',
+                'options': [
+                    {'value': 'good', 'text': 'Good'},
+                    {'value': 'okay', 'text': 'Okay'},
+                    {'value': 'bad', 'text': 'Bad'},
+                    {'value': 'mixed', 'text': 'Mixed'},
+                    NOT_SURE,
+                ],
+            },
+            {
                 'id': 'energy_level',
-                'question': 'How much energy do you have right now?',
+                'question': 'How much energy do you have?',
                 'options': [
-                    {'value': 'high', 'text': '⚡ A lot', 'emoji': '⚡'},
-                    {'value': 'moderate', 'text': '😌 Some', 'emoji': '😌'},
-                    {'value': 'low', 'text': '😴 Hardly any', 'emoji': '😴'}
+                    {'value': 'high', 'text': 'A lot'},
+                    {'value': 'moderate', 'text': 'Some'},
+                    {'value': 'low', 'text': 'Very little'},
+                    NOT_SURE,
                 ],
-                'category': 'physical'
             },
             {
-                'id': 'thoughts',
-                'question': 'What is your mind doing?',
-                'options': [
-                    {'value': 'racing', 'text': '🌪️ Jumping from one thing to the next', 'emoji': '🌪️'},
-                    {'value': 'flowing', 'text': '🌊 Clear and easy', 'emoji': '🌊'},
-                    {'value': 'stuck', 'text': '🧊 Stuck, can’t get going', 'emoji': '🧊'},
-                    {'value': 'foggy', 'text': '🌫️ Slow or foggy', 'emoji': '🌫️'}
-                ],
-                'category': 'mental'
+                'id': 'topic',
+                'question': 'What’s been on your mind most?',
+                # Asked differently after some answers to the first question.
+                'question_after': {
+                    'good': 'What’s making it good?',
+                    'bad': 'What’s bothering you most?',
+                    'mixed': 'What’s bothering you most?',
+                },
+                'options': [{'value': value, 'text': text} for value, text in TOPICS.items()]
+                           + [{'value': 'nothing', 'text': 'Nothing specific'}, NOT_SURE],
             },
             {
-                'id': 'physical',
-                'question': 'How does your body feel?',
-                'options': [
-                    {'value': 'tense', 'text': '😰 Tense or restless', 'emoji': '😰'},
-                    {'value': 'heavy', 'text': '🪨 Heavy', 'emoji': '🪨'},
-                    {'value': 'relaxed', 'text': '😌 Loose and comfortable', 'emoji': '😌'},
-                    {'value': 'neutral', 'text': '😐 Nothing special', 'emoji': '😐'}
-                ],
-                'category': 'physical'
+                'id': 'thought',
+                'question': 'Which sounds most like you?',
+                # Which lists to show after each answer to the first question.
+                'lists_after': {
+                    'good': ['good_thought'], 'okay': ['okay_thought'], 'bad': ['bad_thought'],
+                    'mixed': ['good_thought', 'bad_thought'], 'unsure': ['okay_thought'],
+                },
+                'lists': THOUGHTS,
             },
-            {
-                'id': 'feeling_like',
-                'question': 'What do you feel like doing?',
-                'options': [
-                    {'value': 'laughing', 'text': '😊 Laughing or sharing good news', 'emoji': '😊'},
-                    {'value': 'staying', 'text': '🌿 Staying right where I am', 'emoji': '🌿'},
-                    {'value': 'crying', 'text': '😢 Crying or being comforted', 'emoji': '😢'},
-                    {'value': 'screaming', 'text': '😤 Snapping at someone or shouting', 'emoji': '😤'},
-                    {'value': 'hiding', 'text': '🙈 Avoiding it all', 'emoji': '🙈'},
-                    {'value': 'resting', 'text': '🛏️ Lying down', 'emoji': '🛏️'},
-                    {'value': 'nothing', 'text': '😶 Nothing in particular', 'emoji': '😶'}
-                ],
-                'category': 'emotional'
-            }
         ]
-        
-        # Directed journaling prompts based on emotion category. The first two
-        # ask what happened and what it means, without telling the student how
-        # they feel. The third looks ahead, so it isn't read as a feeling now
-        # (see PROMPTS_NOT_ABOUT_NOW in emotion_detector.py).
-        self.journaling_prompts = {
-            'anxious': [
-                {
-                    'id': 'anxious_1',
-                    'question': 'What’s coming up, or still up in the air, that’s on your mind?',
-                    'placeholder': 'Lab results on Thursday, a text with no reply...',
-                    'category': 'triggers'
-                },
-                {
-                    'id': 'anxious_2',
-                    'question': 'What are you afraid might happen?',
-                    'placeholder': 'The version your mind keeps replaying...',
-                    'category': 'worries'
-                },
-                {
-                    'id': 'anxious_3',
-                    'question': 'What’s one part of this you can do something about?',
-                    'placeholder': 'Even a small part counts...',
-                    'category': 'action'
-                }
-            ],
-            'sad': [
-                {
-                    'id': 'sad_1',
-                    'question': 'What happened, today or lately, that’s weighing on you?',
-                    'placeholder': 'A call from home, an empty weekend...',
-                    'category': 'triggers'
-                },
-                {
-                    'id': 'sad_2',
-                    'question': 'What do you miss, or wish had gone differently?',
-                    'placeholder': 'A person, a place, how something ended...',
-                    'category': 'meaning'
-                },
-                {
-                    'id': 'sad_3',
-                    'question': 'Who or what could make the next hour a little easier?',
-                    'placeholder': 'A person, a song, some fresh air...',
-                    'category': 'needs'
-                }
-            ],
-            'frustrated': [
-                {
-                    'id': 'frustrated_1',
-                    'question': 'What happened, and who or what got in the way?',
-                    'placeholder': 'My lab partner didn’t show up again...',
-                    'category': 'triggers'
-                },
-                {
-                    'id': 'frustrated_2',
-                    'question': 'What felt unfair or out of your control about it?',
-                    'placeholder': 'I did my part and still lost the points...',
-                    'category': 'meaning'
-                },
-                {
-                    'id': 'frustrated_3',
-                    'question': 'What would you want to say or change, if you could?',
-                    'placeholder': 'Nobody else will read this...',
-                    'category': 'action'
-                }
-            ],
-            'overwhelmed': [
-                {
-                    'id': 'overwhelmed_1',
-                    'question': 'What’s on your plate right now? List as much as you like.',
-                    'placeholder': 'Essay, shift tonight, laundry, call Mom...',
-                    'category': 'triggers'
-                },
-                {
-                    'id': 'overwhelmed_2',
-                    'question': 'Which one is weighing on you the most, and why?',
-                    'placeholder': 'The one you keep avoiding...',
-                    'category': 'meaning'
-                },
-                {
-                    'id': 'overwhelmed_3',
-                    'question': 'What could wait, or be handed to someone else?',
-                    'placeholder': 'Anything that isn’t due today...',
-                    'category': 'action'
-                }
-            ],
-            'calm': [
-                {
-                    'id': 'calm_1',
-                    'question': 'What’s helped today feel steady?',
-                    'placeholder': 'A slow morning, a finished assignment...',
-                    'category': 'sources'
-                },
-                {
-                    'id': 'calm_2',
-                    'question': 'What’s different from a harder day?',
-                    'placeholder': 'Sleep, people, a lighter schedule...',
-                    'category': 'meaning'
-                },
-                {
-                    'id': 'calm_3',
-                    'question': 'What would you like to do with this time?',
-                    'placeholder': 'Something you enjoy, or nothing at all...',
-                    'category': 'intention'
-                }
-            ],
-            'happy': [
-                {
-                    'id': 'happy_1',
-                    'question': 'What happened that felt good?',
-                    'placeholder': 'Good news, a great conversation...',
-                    'category': 'sources'
-                },
-                {
-                    'id': 'happy_2',
-                    'question': 'What did it mean to you?',
-                    'placeholder': 'Why this one mattered...',
-                    'category': 'meaning'
-                },
-                {
-                    'id': 'happy_3',
-                    'question': 'Who would you like to tell?',
-                    'placeholder': 'Someone who would be glad to hear it...',
-                    'category': 'connection'
-                }
-            ],
-            'neutral': [
-                {
-                    'id': 'neutral_1',
-                    'question': 'What did the last few hours look like?',
-                    'placeholder': 'Class, lunch, back to my room...',
-                    'category': 'context'
-                },
-                {
-                    'id': 'neutral_2',
-                    'question': 'If something was sitting underneath “fine”, what might it be?',
-                    'placeholder': 'It’s okay if there’s nothing there...',
-                    'category': 'meaning'
-                },
-                {
-                    'id': 'neutral_3',
-                    'question': 'What’s one thing you’d like from the rest of today?',
-                    'placeholder': 'Something small is enough...',
-                    'category': 'intention'
-                }
-            ],
-            'tired': [
-                {
-                    'id': 'tired_1',
-                    'question': 'What have the last few days looked like, sleep included?',
-                    'placeholder': 'Up until 3, class at 9, then work...',
-                    'category': 'sources'
-                },
-                {
-                    'id': 'tired_2',
-                    'question': 'Is it more your body that’s tired, or are you worn down by something?',
-                    'placeholder': 'Legs are fine, but I’m done with people...',
-                    'category': 'meaning'
-                },
-                {
-                    'id': 'tired_3',
-                    'question': 'What’s one thing you could skip, move or say no to?',
-                    'placeholder': 'A meeting, a favor, one more episode...',
-                    'category': 'action'
-                }
-            ]
-        }
-        
+        self.answer_options = {q['id']: q['options'] for q in self.initial_questions if 'options' in q}
+        self.answer_options.update(THOUGHTS)
+
         # Voice analysis prompts - exact lines to say
         self.voice_prompts = [
             {
@@ -284,16 +182,25 @@ class QuestionPrompts:
         """Get number of initial questions"""
         return len(self.initial_questions)
     
-    def get_journaling_prompts(self, emotion_category: str) -> list:
-        """Get journaling prompts for a specific emotion category"""
-        return self.journaling_prompts.get(emotion_category, [])
+    def get_journaling_prompts(self, initial_responses: dict) -> list:
+        """What happened, then one question that follows from the line they picked"""
+        # A hard thought leads when they picked a good one too.
+        picked = [initial_responses.get(q) for q in ('bad_thought', 'good_thought', 'okay_thought')]
+        second = next((SECOND_PROMPT[value] for value in picked if value in SECOND_PROMPT), FEELING)
+        what_happened = WHAT_HAPPENED.get(initial_responses.get('topic'), 'What happened?')
+        return [
+            {'id': prompt_id, 'question': question, 'placeholder': placeholder}
+            for prompt_id, question, placeholder in (
+                ('happened', what_happened, 'A sentence or two is plenty...'), second,
+            )
+        ]
     
     def get_voice_prompts(self) -> list:
         """Get voice analysis prompts"""
         return self.voice_prompts
     
     def determine_emotion_category(self, initial_responses: dict) -> str:
-        """Pick the journaling prompts with the same answer scores as the result"""
+        """The mood the answers point to, scored the same way as the result"""
         scores = score_answers(initial_responses)
         if not any(scores.values()):
             return 'neutral'
@@ -301,12 +208,7 @@ class QuestionPrompts:
     
     def validate_initial_response(self, question_id: str, response: str) -> bool:
         """Validate if a response is valid for an initial question"""
-        question = next((q for q in self.initial_questions if q['id'] == question_id), None)
-        if not question:
-            return False
-        
-        valid_values = [option['value'] for option in question['options']]
-        return response in valid_values
+        return response in [option['value'] for option in self.answer_options.get(question_id, [])]
     
     def get_random_welcome(self) -> str:
         """Get a random welcome message"""
@@ -333,31 +235,10 @@ if __name__ == "__main__":
     print(f"Welcome message: {prompts.get_random_welcome()}")
     print()
     
-    print("Initial Categorization Questions:")
-    for i, question in enumerate(prompts.get_initial_questions()):
-        print(f"{i+1}. {question['question']}")
-        for option in question['options']:
-            print(f"   {option['text']}")
-        print()
-    
-    # Test emotion category determination
-    test_responses = {
-        'energy_level': 'low',
-        'thoughts': 'stuck',
-        'physical': 'tense',
-        'feeling_like': 'crying'
-    }
-    
-    category = prompts.determine_emotion_category(test_responses)
-    print(f"Test responses lead to category: {category}")
-    
-    # Show journaling prompts for that category
-    journaling = prompts.get_journaling_prompts(category)
-    print(f"\nJournaling prompts for {category}:")
-    for i, prompt in enumerate(journaling):
-        print(f"{i+1}. {prompt['question']}")
-        print(f"   Placeholder: {prompt['placeholder']}")
-        print()
+    test_responses = {'overall': 'bad', 'energy_level': 'low', 'topic': 'family', 'bad_thought': 'loss'}
+    print(f"Test responses lead to category: {prompts.determine_emotion_category(test_responses)}")
+    for prompt in prompts.get_journaling_prompts(test_responses):
+        print(f"- {prompt['question']}")
     
     # Show voice prompts
     voice_prompts = prompts.get_voice_prompts()

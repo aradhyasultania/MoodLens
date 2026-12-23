@@ -32,6 +32,9 @@ SECOND_MOOD_RATIO = 0.5
 # A missed crisis is worse than an extra help panel; see training/README.md.
 CRISIS_PROBABILITY = 0.5
 
+# How much closer a word counts when the student's answers point to it too.
+PICKED_HEAD_START = 0.03
+
 MIN_WORDS = 3
 WINDOW_WORDS = 12
 
@@ -106,13 +109,15 @@ def _word_vectors(words):
     return embed([f"I feel {word}" for word in words])
 
 
-def rank_words(texts: Iterable[str], words: Iterable[str]) -> List[str]:
-    """The feeling words, closest to this writing first. Empty when there is
-    too little writing to go on."""
-    texts, words = _long_enough(texts), tuple(words)
+def rank_words(texts: Iterable[str], words: Iterable[str], picked: Iterable[str] = ()) -> List[str]:
+    """The feeling words, closest first. Words in `picked` already go with the
+    student's answers, so they get a head start. With too little writing to go
+    on, only those come back."""
+    texts, words, picked = _long_enough(texts), tuple(words), list(picked)
     if not texts:
-        return []
+        return picked
     closeness = _word_vectors(words) @ embed(texts).mean(axis=0)
+    closeness += [PICKED_HEAD_START * (word in picked) for word in words]
     return [words[i] for i in np.argsort(-closeness)]
 
 

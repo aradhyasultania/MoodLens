@@ -150,7 +150,7 @@
         const topics = countBy(recent, c => c.topic);
         $('topicsNote').textContent = topics.length
             ? 'Choose one to find those days in the calendar.'
-            : 'When you name a feeling yourself, you can say what it was about. Those will line up here.';
+            : 'Check-ins ask what it’s mostly about. Your answers will line up here.';
         $('topics').innerHTML = topics.map(([topic, n]) => `
             <button type="button" class="topic" data-topic="${escapeHTML(topic)}" aria-pressed="false">
                 <b>${escapeHTML(topic)}</b>

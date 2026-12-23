@@ -2,8 +2,7 @@
 Mood scoring for MoodLens.
 
 Turns the four quick answers and the student's own writing into points for
-each of the eight moods. The same answer table picks the journaling prompts
-and the result, so the two can't disagree.
+each of the eight moods.
 
 Named feelings are found with word lists: they recognize feelings
 the student says they have now, and skips feelings that are negated ("not
@@ -16,33 +15,65 @@ from typing import Dict, List
 
 MOODS = ("anxious", "sad", "frustrated", "overwhelmed", "calm", "happy", "neutral", "tired")
 
+# The line the student recognizes themselves in (question 4) decides. The other
+# answers only settle what that leaves open. "Not sure" gives no points.
 ANSWER_POINTS: Dict[str, Dict[str, Dict[str, int]]] = {
+    "overall": {
+        "good": {"happy": 1, "calm": 1},
+        "okay": {"calm": 1, "neutral": 1},
+        "bad": {"anxious": 1, "sad": 1, "frustrated": 1, "overwhelmed": 1},
+    },
     "energy_level": {
-        "high": {"happy": 2, "anxious": 1, "frustrated": 1},
-        "moderate": {"calm": 1, "neutral": 1},
-        "low": {"tired": 2, "sad": 1},
+        "high": {"happy": 1, "anxious": 1, "frustrated": 1},
+        "low": {"tired": 1, "sad": 1},
     },
-    "thoughts": {
-        "racing": {"anxious": 2, "overwhelmed": 2},
-        "flowing": {"calm": 2, "happy": 1},
-        "stuck": {"overwhelmed": 3, "frustrated": 1, "sad": 1},
-        "foggy": {"tired": 2, "neutral": 1},
+    "good_thought": {
+        "looking_forward": {"happy": 5},
+        "proud": {"happy": 5},
+        "made_my_day": {"happy": 5},
+        "fun": {"happy": 5},
+        "relaxed": {"calm": 5},
     },
-    "physical": {
-        "tense": {"anxious": 2, "frustrated": 2, "overwhelmed": 1},
-        "heavy": {"sad": 2, "tired": 2},
-        "neutral": {"neutral": 1},
-        "relaxed": {"calm": 2, "happy": 1},
+    "okay_thought": {
+        "nothing_wrong": {"calm": 5},
+        "normal_day": {"neutral": 5},
+        "need_rest": {"tired": 5},
+        "bugging": {"frustrated": 1},
+        "going_well": {"happy": 1},
     },
-    "feeling_like": {
-        "crying": {"sad": 4, "overwhelmed": 1},
-        "screaming": {"frustrated": 4, "overwhelmed": 1},
-        "laughing": {"happy": 4, "calm": 1},
-        "staying": {"calm": 4, "happy": 1},
-        "hiding": {"anxious": 3, "overwhelmed": 3},
-        "resting": {"tired": 4},
-        "nothing": {"neutral": 2, "tired": 1},
+    "bad_thought": {
+        "go_wrong": {"anxious": 5},
+        "too_much": {"overwhelmed": 5},
+        "unfair": {"frustrated": 5},
+        "loss": {"sad": 5},
+        "exhausted": {"tired": 5},
+        "flat": {"neutral": 5},
     },
+}
+
+# Ladder words that often go with a line, and with what it's about when that
+# changes them. Closest first. Claude's judgment, not measured on students.
+ANSWER_WORDS: Dict[str, Dict[str, List[str]]] = {
+    "looking_forward": {"": ["excited", "hopeful"], "future": ["hopeful", "excited"], "health": ["hopeful", "excited"]},
+    "proud": {"": ["proud"]},
+    "made_my_day": {"": ["grateful", "connected"], "people": ["connected", "grateful"]},
+    "fun": {"": ["playful"], "people": ["playful", "connected"]},
+    "relaxed": {"": ["relaxed", "peaceful"]},
+    "nothing_wrong": {"": ["content", "relaxed"]},
+    "normal_day": {"": ["okay"]},
+    "need_rest": {"": ["sleepy", "sluggish"]},
+    "bugging": {"": ["irritated"]},
+    "go_wrong": {"": ["worried", "nervous"], "classes": ["nervous", "worried"], "people": ["insecure", "worried"],
+                 "health": ["worried", "scared"]},
+    "too_much": {"": ["swamped", "scattered"], "classes": ["swamped", "behind"], "people": ["pressured", "scattered"],
+                 "family": ["pressured", "swamped"], "money": ["pressured", "stuck"], "future": ["pressured", "stuck"]},
+    "unfair": {"": ["resentful", "angry"], "classes": ["angry", "powerless"], "family": ["powerless", "resentful"],
+               "money": ["powerless", "resentful"], "health": ["powerless", "angry"], "future": ["powerless", "impatient"]},
+    "loss": {"": ["homesick", "grieving"], "classes": ["disappointed", "discouraged"], "people": ["lonely", "hurt"],
+             "money": ["disappointed", "discouraged"], "health": ["discouraged", "grieving"],
+             "future": ["discouraged", "disappointed"]},
+    "exhausted": {"": ["drained", "worn out"], "classes": ["burnt out", "worn out"], "health": ["worn out", "sluggish"]},
+    "flat": {"": ["numb", "disconnected"], "people": ["disconnected", "numb"]},
 }
 
 POINTS_PER_PHRASE = 3
@@ -137,6 +168,15 @@ def score_answers(responses: Dict[str, str]) -> Dict[str, float]:
         for mood, points in ANSWER_POINTS.get(question, {}).get(answer, {}).items():
             scores[mood] += points
     return scores
+
+
+def words_from_answers(responses: Dict[str, str]) -> List[str]:
+    """Ladder words that often go with these answers, closest first."""
+    words: List[str] = []
+    for question in ("bad_thought", "good_thought", "okay_thought"):
+        by_topic = ANSWER_WORDS.get(responses.get(question), {"": []})
+        words += by_topic.get(responses.get("topic"), by_topic[""])
+    return words
 
 
 def find_feelings(text: str) -> Dict[str, List[str]]:

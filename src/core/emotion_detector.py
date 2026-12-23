@@ -12,35 +12,22 @@ from src.core.mood_scoring import (
     find_feelings,
     score_answers,
     score_feelings,
+    words_from_answers,
 )
 from src.core.emotion_words import EMOTION_WORDS
+from src.core.question_prompts import THOUGHTS
 from src.text_model import rank_words, read_moods
 
-# The third prompt for every mood looks ahead ("Who or what could make the next
-# hour easier?"), so "calm" in the answer isn't how they feel now. It still gets
-# the crisis check.
-PROMPTS_NOT_ABOUT_NOW = {f'{mood}_3' for mood in MOODS}
+# "What do you wish was different?" asks for what isn't so: "happy" in the answer
+# isn't how they feel now. It still helps pick words, and gets the crisis check.
+PROMPTS_NOT_ABOUT_NOW = {'wish'}
 
 # With a lead this small, the second mood is offered as well.
 CLOSE_CALL_POINTS = 1
 
 ANSWER_REASONS = {
-    ('energy_level', 'high'): 'your energy is high',
-    ('energy_level', 'low'): 'your energy is low',
-    ('thoughts', 'racing'): 'your mind keeps jumping around',
-    ('thoughts', 'flowing'): 'your mind feels clear',
-    ('thoughts', 'stuck'): 'your mind feels stuck',
-    ('thoughts', 'foggy'): 'your mind feels slow or foggy',
-    ('physical', 'tense'): 'your body feels tense',
-    ('physical', 'heavy'): 'your body feels heavy',
-    ('physical', 'relaxed'): 'your body feels comfortable',
-    ('feeling_like', 'crying'): 'you feel like crying or being comforted',
-    ('feeling_like', 'screaming'): 'you feel like snapping or shouting',
-    ('feeling_like', 'laughing'): 'you feel like laughing or sharing good news',
-    ('feeling_like', 'staying'): 'you want to stay right where you are',
-    ('feeling_like', 'hiding'): 'you feel like avoiding it all',
-    ('feeling_like', 'resting'): 'you feel like lying down',
-    ('feeling_like', 'nothing'): 'you don’t feel like doing anything in particular',
+    option['value']: f'you picked “{option["text"]}”'
+    for options in THOUGHTS.values() for option in options
 }
 
 class UnifiedEmotionDetector:
@@ -157,7 +144,11 @@ class UnifiedEmotionDetector:
                 (['what you wrote about often goes with this feeling'] if emotion in read_between_lines else [])
                 + self._get_indicators(initial_responses, feelings, emotion)
             )[:4],
-            'closest_words': rank_words(answers, [w['word'] for words in EMOTION_WORDS.values() for w in words]),
+            'closest_words': rank_words(
+                journaling_responses.values(),
+                [w['word'] for words in EMOTION_WORDS.values() for w in words],
+                words_from_answers(initial_responses),
+            ),
             'answer_indicators': self._get_indicators(initial_responses, {}, emotion),
             'immediate_actions': actions['immediate'],
             'short_term_actions': actions['short_term'],
@@ -184,7 +175,7 @@ class UnifiedEmotionDetector:
         for question, answer in initial_responses.items():
             points = ANSWER_POINTS.get(question, {}).get(answer, {}).get(emotion, 0)
             if points >= 2:
-                indicators.append(ANSWER_REASONS[(question, answer)])
+                indicators.append(ANSWER_REASONS[answer])
         return indicators[:4]
     
     def get_actions_for_emotion(self, emotion: str) -> Dict[str, List[Dict]]:
@@ -298,19 +289,8 @@ if __name__ == "__main__":
     detector = UnifiedEmotionDetector()
     
     # Test with sample responses
-    test_initial_responses = {
-        'energy_level': 'low',
-        'thoughts': 'stuck', 
-        'physical': 'tense',
-        'feeling_like': 'crying'
-    }
-    
-    test_journaling_responses = {
-        'sad_1': 'I feel really down today, everything seems hopeless',
-        'sad_2': 'My body feels heavy and I have no energy',
-        'sad_3': 'I wish someone understood how empty I feel inside',
-        'sad_4': 'Usually talking to friends helps but I feel too sad to reach out'
-    }
+    test_initial_responses = {'overall': 'bad', 'energy_level': 'low', 'topic': 'family', 'bad_thought': 'loss'}
+    test_journaling_responses = {'happened': 'I feel really down today, everything seems hopeless'}
     
     result = detector.detect_emotion(test_initial_responses, test_journaling_responses)
     print(f"Detected emotion: {result['emotion_emoji']} {result['emotion_name']}")
