@@ -157,7 +157,6 @@
             const option = event.target.closest('[data-word]');
             if (!option) return;
             feeling.word = option.dataset.word;
-            feeling.offered = true;
             about();
         });
         $('#keep').addEventListener('click', about);
@@ -312,19 +311,8 @@
             });
             suggestWords();
         }
-        // Only about a word MoodLens offered, not one they came with. Support lines
-        // come first, so nothing pops up over them.
-        if (level === 'none' && feeling.offered && !asked.clearerCounted) askClearer();
-    }
-
-    function askClearer() {
-        const sheet = $('#clearerSheet');
-        $('#clearerWord').textContent = `You’re feeling ${feeling.word}.`;
-        Ask.askClearer($('#clearer'), asked, (another) => {
-            sheet.close();
-            if (another) $('#change').click();
-        });
-        sheet.showModal();
+        // Support lines come first, so nothing pops up over them.
+        if (level === 'none') Ask.askClarity(asked);
     }
 
     // ---- Breathing with the shape: two short breaths in, one long breath out ----
@@ -374,7 +362,7 @@
             if (!box.isConnected || !aiOn()) return;
             if (data.risk !== 'none') {
                 box.replaceChildren();
-                $('#clearerSheet').close();
+                $('#claritySheet').close();
                 $('#resultHelp').innerHTML = crisisHTML(data.risk);
                 $('#resultHelp').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
                 return;
@@ -388,7 +376,7 @@
     }
 
     function swap(word) {
-        feeling = { ...feeling, word, mood: WORDS[word].mood, own: false, isNew: !Store.history().some(c => c.chosen_word === word), swapped: true, offered: true };
+        feeling = { ...feeling, word, mood: WORDS[word].mood, own: false, isNew: !Store.history().some(c => c.chosen_word === word), swapped: true };
         const change = (r) => {
             r.chosen_word = word;
             r.emotion = r.emotion_name = feeling.mood;

@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const { addUp, groups, resumeLine } = require('../../public/static/js/numbers.js');
 
 const rows = (totals) => Object.entries(totals).map(([step, total]) => ({ day: '2026-12-23', step, total }));
-const CLEARER = 'Is this a clearer word than you’d have come up with on your own?';
+const CLEARER = 'Earlier question: Is this a clearer word than you’d have come up with on your own?';
 const row = (t, name) => groups(t, 0).flatMap(([, , figures]) => figures).find(([label]) => label === name);
 const figure = (t, name) => row(t, name)[1];
 
@@ -12,24 +12,34 @@ test('steps add up across days', () => {
     assert.match(row(t, '2. Finished')[2], /75% of check-ins started/);
     assert.strictEqual(figure(t, 'Check-ins finished'), 20);
     assert.strictEqual(figure(t, 'Did naming it help?'), '75%');
-    assert.strictEqual(figure(t, CLEARER), '–');
 });
 
-test('only yes counts as a clearer word', () => {
-    const t = addUp(rows({ clearer_yes: 3, clearer_same: 5, clearer_no: 2 }));
-    assert.strictEqual(figure(t, CLEARER), '30%');
+test('clarity ratings give the averages, the change, and who went up, stayed or went down', () => {
+    const t = addUp(rows({ clarity_2_4: 3, clarity_3_3: 1, clarity_5_4: 1 }));
+    assert.strictEqual(figure(t, 'Before the check-in'), '2.8');
+    assert.strictEqual(figure(t, 'Now'), '3.8');
+    assert.strictEqual(figure(t, 'Change'), '+1.0');
+    assert.strictEqual(figure(t, 'Check-ins rated'), 5);
+    assert.match(row(t, 'Check-ins rated')[2], /3 went up, 1 stayed the same, 1 went down/);
+    assert.strictEqual(figure(addUp(rows({ clarity_5_3: 2 })), 'Change'), '−2.0');
+    assert.strictEqual(figure(addUp(rows({ clarity_3_3: 2 })), 'Change'), '0.0');
+});
+
+test('the earlier question shows only if someone answered it', () => {
+    assert.strictEqual(row(addUp([]), CLEARER), undefined);
+    assert.strictEqual(figure(addUp(rows({ clearer_yes: 3, clearer_same: 5, clearer_no: 2 })), CLEARER), '30%');
 });
 
 test('no data shows dashes, not made-up percentages', () => {
-    assert.strictEqual(figure(addUp([]), CLEARER), '–');
+    assert.strictEqual(figure(addUp([]), 'Now'), '–');
     assert.strictEqual(figure(addUp([]), 'Did naming it help?'), '–');
 });
 
 test('the resume line leaves out anything with too few behind it', () => {
     assert.match(resumeLine(addUp(rows({ first_check_in: 3 }))), /Not enough people/);
-    const line = resumeLine(addUp(rows({ first_check_in: 40, started: 60, finished: 45, later_yes: 5, helped_yes: 30, clearer_yes: 15, clearer_same: 5, clearer_no: 5, fit_yes: 30 })));
+    const line = resumeLine(addUp(rows({ first_check_in: 40, started: 60, finished: 45, later_yes: 5, helped_yes: 30, clarity_2_4: 15, clarity_3_4: 10, fit_yes: 30 })));
     assert.match(line, /40 people completed 45 emotional check-ins; 75% of guided/);
-    assert.match(line, /60% of 25 answers said MoodLens led to a clearer word/);
+    assert.match(line, /people reported .* went from an average of 2\.4 to 4\.0 out of 5, across 25 rated check-ins/);
     assert.doesNotMatch(line, /helped/);
 });
 

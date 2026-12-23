@@ -201,14 +201,7 @@
             </div>
         </section>
 
-        <!-- Asked once a word is locked in. -->
-        <dialog class="sheet" id="clearerSheet" aria-labelledby="clearerWord">
-            <div class="sheet-head">
-                <h2 class="prompt" id="clearerWord"></h2>
-                <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
-            </div>
-            <div class="ask" id="clearer"></div>
-        </dialog>
+        {% include "_clarity_ask.html" %}
 
         <!-- Action guide sheet -->
         <dialog class="sheet" id="actionModal" aria-labelledby="actionModalTitle" onclick="if (event.target === this) closeActionModal()">
@@ -1105,7 +1098,6 @@
 
                 <div id="finalPage" hidden>
                 <div class="locked-word" id="lockedWord" tabindex="-1"></div>
-                <div id="clearerSpot"></div>
 
                 <details class="more">
                     <summary>More things to try</summary>
@@ -1124,8 +1116,6 @@
                 </div>
             `;
             
-            document.getElementById('clearerSheet').append(document.getElementById('clearer'));
-            document.getElementById('clearer').replaceChildren();
             document.getElementById('resultsStep').innerHTML = resultsHTML;
             lastResult = result;
             pickedWord = lockedWord = null;
@@ -1252,7 +1242,7 @@
                 if (!box.isConnected || !aiOn()) return;
                 if (data.risk !== 'none') {
                     box.replaceChildren();
-                    document.getElementById('clearerSheet').close();
+                    document.getElementById('claritySheet').close();
                     const help = document.getElementById('resultHelp');
                     help.innerHTML = window.MoodLensCrisisHelp.crisisHTML(data.risk);
                     help.scrollIntoView({ block: 'center' });
@@ -1338,21 +1328,8 @@
             lensShape.pulse(3);
             refocus('lockedWord');
             box.focus({ preventScroll: true });
-            if (asked.clearerCounted) return;
-            // Nothing covers the support lines, so then the question goes on the page.
-            const clearerSheet = document.getElementById('clearerSheet');
-            const clearer = document.getElementById('clearer');
-            const helpShowing = document.getElementById('resultHelp').textContent.trim();
-            (helpShowing ? document.getElementById('clearerSpot') : clearerSheet).append(clearer);
-            document.getElementById('clearerWord').textContent = `You’re feeling ${word}.`;
-            window.MoodLensAsk.askClearer(clearer, asked, (another) => {
-                clearer.replaceChildren();
-                clearerSheet.close();
-                if (another) changeWord();
-            });
-            if (helpShowing) return;
-            clearerSheet.showModal();
-            clearer.querySelector('.chip').focus();
+            // Nothing covers the support lines.
+            if (!document.getElementById('resultHelp').textContent.trim()) window.MoodLensAsk.askClarity(asked);
         }
 
         let asked = {}; // what this check-in has already counted
@@ -1368,7 +1345,6 @@
         }
 
         function changeWord() {
-            document.getElementById('clearer').replaceChildren();
             showPicking(true);
             showLockBar();
             document.querySelector('.word-chip[aria-pressed="true"]').focus();
