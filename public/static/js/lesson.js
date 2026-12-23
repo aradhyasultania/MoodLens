@@ -17,6 +17,8 @@
     const word = $('.panel-word', $('#stage'));
     const text = $('#dialText');
 
+    const meaning = (w) => `${WORDS[w].card.definition} For example: ${WORDS[w].example}`;
+
     function turn() {
         const at = Number(dial.value);
         const near = at < 50 ? focus : other;
@@ -25,7 +27,7 @@
         stage.show({ colour: colourOf(near), shape: WORDS[near].shape, soft: blur * 5 });
         word.textContent = near;
         word.style.filter = `blur(${(blur * innerWidth / 70).toFixed(1)}px)`;
-        const line = at < 34 ? WORDS[focus].card.definition : at > 66 ? WORDS[other].card.definition : lesson.difference;
+        const line = at < 34 ? meaning(focus) : at > 66 ? meaning(other) : lesson.difference;
         if (text.textContent !== line) {
             text.textContent = line;
             refocus(text);

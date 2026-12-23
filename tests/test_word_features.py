@@ -45,12 +45,15 @@ def test_every_library_word_has_a_complete_card():
         assert all(a["source"]["url"].startswith("https://") for a in entry["card"]["actions"])
     for entry in WORDS.values():
         assert entry["mood"] in MOOD_SHAPES
-        assert entry["hint"] and len(entry["shape"]) == 4
+        assert entry["hint"] and entry["example"] and len(entry["shape"]) == 4
 
 
 def test_library_agrees_with_the_word_ladder():
     for mood, items in EMOTION_WORDS.items():
         assert all(mood_for_word(item["word"]) == mood for item in items)
+        for item in items:
+            card = WORDS[item["word"]].get("card")
+            assert not card or item["example"] in card["situations"]
 
 
 @pytest.mark.parametrize("path", ["/name", "/words", "/lesson", "/wellbeing", "/account"])

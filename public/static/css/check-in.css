@@ -249,11 +249,11 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
     cursor: pointer;
 }
 .word-chip strong { font-size: 1.6rem; letter-spacing: -0.035em; line-height: 1.1; }
-.word-chip span { color: var(--muted); }
+.word-chip small { margin-top: 4px; font-size: 1rem; color: var(--muted); }
 .word-chip em { font-style: normal; font-weight: 600; }
 .word-chip:hover { border-color: var(--ink); }
 .word-chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.word-chip[aria-pressed="true"] span { color: #D8D6E0; }
+.word-chip[aria-pressed="true"] small { color: #D8D6E0; }
 .locked-word { padding-top: 0; border-top: 0; }
 .locked-word:focus { outline: none; }
 .locked-word .btn { margin-top: 22px; }
@@ -297,7 +297,7 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
     .word-band { grid-template-columns: 1fr 84px; }
     .word-band h3 { padding: 0; grid-column: 1; }
     .word-band > div:not(.word-shape) { grid-area: 2 / 1 / 3 / 3; }
-    .word-hint { padding-right: 96px; min-height: 2.9em; }
+    .word-hint { padding-right: 96px; min-height: 5.8em; }
     .word-shape { grid-area: 2 / 2; align-self: end; width: 72px; margin: 0; }
     .month { grid-template-columns: 1fr; }
     .crowd { grid-template-columns: repeat(3, 1fr); }

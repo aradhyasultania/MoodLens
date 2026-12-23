@@ -104,12 +104,10 @@
         body.innerHTML = `
             <h2 class="display" id="wordCardTitle">${capital(word)}</h2>
             <p class="card-lead">${escapeHTML(c.definition)}</p>
+            <div class="section"><h3 class="section-title">For example</h3>${c.situations.map(s => `<p>${escapeHTML(s)}</p>`).join('')}</div>
             <div class="section"><h3 class="section-title">How it’s different</h3>
                 ${nearHTML(c.near.map(n => ({ word: n.word, text: escapeHTML(n.difference), attr: 'data-card' })))}</div>
-            <div class="section card-two">
-                <div><h3 class="section-title">In your body</h3><p>${escapeHTML(c.body)}</p></div>
-                <div><h3 class="section-title">On campus</h3>${c.situations.map(s => `<p>${escapeHTML(s)}</p>`).join('')}</div>
-            </div>
+            <div class="section"><h3 class="section-title">In your body</h3><p>${escapeHTML(c.body)}</p></div>
             <div class="section"><h3 class="section-title">What can help</h3>${c.actions.map(a => `<div class="act">${actionHTML(a)}</div>`).join('')}</div>
             <div class="section"><h3 class="section-title">Fun fact</h3><p>${escapeHTML(c.fact)}</p></div>
             <div class="section"><a class="btn primary" href="/name?word=${encodeURIComponent(word)}">I feel this now</a></div>`;
