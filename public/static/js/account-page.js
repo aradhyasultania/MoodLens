@@ -7,6 +7,8 @@
     const $ = (id) => document.getElementById(id);
     const checkIns = (n) => `${n} check-in${n === 1 ? '' : 's'}`;
     const SAMPLE = { energy_level: 'moderate', thoughts: 'flowing', physical: 'relaxed', feeling_like: 'laughing' };
+    // They were about to start a check-in when they chose to sign in.
+    const checkInNext = Boolean(sessionStorage.getItem('moodlens_check_in_next'));
     let email = '';
 
     function say(text) {
@@ -118,6 +120,8 @@
         if (user) {
             $('name').value = Store.account().name;
             await Account.sync();
+            // Earlier check-ins in this browser need a choice here first.
+            if (checkInNext && !Store.deviceHistory().length) location.replace('/?start');
         } else {
             await showSignIn();
         }
@@ -223,6 +227,9 @@
             $('confirmDelete').disabled = false;
         }
     });
+
+    document.querySelectorAll('[data-check-in-next]').forEach(link => { link.hidden = !checkInNext; });
+    $('skipSignIn').addEventListener('click', () => Store.saveSettings({ skip_sign_in: true }));
 
     window.addEventListener('moodlens:account', render);
     render();

@@ -108,6 +108,22 @@
             {% include "_footer.html" %}
         </section>
 
+        {% if accounts %}
+        <!-- Asked before the first question, because signing in leaves the page. -->
+        <dialog class="sheet" id="signInSheet" aria-labelledby="signInSheetTitle">
+            <div class="sheet-head">
+                <h2 class="section-title" id="signInSheetTitle">Sign in to save your check-ins?</h2>
+                <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
+            </div>
+            <p>With an account, you can see them on any device. Accounts are for people 18 or older.</p>
+            <p>You can also continue without signing in. Your check-ins will be kept in this browser only.</p>
+            <div class="sign-in-choices">
+                <button type="button" class="btn" onclick="signInFirst()">Sign in</button>
+                <button type="button" class="btn" onclick="continueSignedOut()">Continue without signing in</button>
+            </div>
+        </dialog>
+        {% endif %}
+
         <!-- The shape the student's answers draw; stays beside every step. -->
         <aside class="lens mood-none" id="lens" aria-hidden="true">
             <div class="lens-shape" id="lensShape"></div>
@@ -231,6 +247,7 @@
 
         // Initialize the check-in
         async function initializeCheckIn() {
+            sessionStorage.removeItem('moodlens_check_in_next');
             try {
                 const response = await fetch('/api/questions');
                 const data = await response.json();
@@ -247,6 +264,28 @@
         }
 
         function startCheckIn() {
+            const Account = window.MoodLensAccount;
+            if (Account.enabled && !Account.hasSession() && !window.MoodLensStore.settings().skip_sign_in) {
+                document.getElementById('signInSheet').showModal();
+            } else {
+                beginCheckIn();
+            }
+        }
+
+        function signInFirst() {
+            document.getElementById('signInSheet').close();
+            // The Account page sends them back here to start.
+            sessionStorage.setItem('moodlens_check_in_next', '1');
+            location.href = '/account';
+        }
+
+        function continueSignedOut() {
+            window.MoodLensStore.saveSettings({ skip_sign_in: true }); // don't ask again in this browser
+            document.getElementById('signInSheet').close();
+            beginCheckIn();
+        }
+
+        function beginCheckIn() {
             showStep('initialQuestionsStep');
             showInitialQuestion(0);
             updateProgress();
@@ -353,15 +392,7 @@
             
             updateLens();
             lensShape.pulse(2);
-
-            // One tap is enough: move on after a beat so the choice is visible.
             document.getElementById('nextInitialBtn').disabled = false;
-            const answered = currentInitialQuestion;
-            setTimeout(() => {
-                if (currentInitialQuestion === answered && document.getElementById('initialQuestionsStep').classList.contains('active')) {
-                    nextInitialQuestion();
-                }
-            }, 450);
         }
 
         function nextInitialQuestion() {

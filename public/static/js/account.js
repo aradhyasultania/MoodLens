@@ -151,6 +151,8 @@
         saveAll,
         deleteHistory,
         signOut: endSession,
+        // Signed in, whether or not they've agreed to saving yet.
+        hasSession: () => Boolean(Store.account() || localStorage.getItem(SESSION_KEY)),
         // Signed in, but hasn't agreed to saving yet.
         waitingToAgree: () => waitingToAgree,
         async agree() {
