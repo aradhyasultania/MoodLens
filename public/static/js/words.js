@@ -110,7 +110,7 @@
                 ${nearHTML(c.near.map(n => ({ word: n.word, text: escapeHTML(n.difference), attr: 'data-card' })))}</div>
             <div class="section"><h3 class="section-title">In your body</h3><p>${escapeHTML(c.body)}</p></div>
             <div class="section"><h3 class="section-title">What can help</h3>${c.actions.map(a => `<div class="act">${actionHTML(a)}</div>`).join('')}</div>
-            <div class="section"><h3 class="section-title">Good to know</h3><p>${escapeHTML(c.fact)} ${c.factSource ? sourceHTML(c.factSource) : ''}</p></div>
+            <div class="section"><h3 class="section-title">Good to know</h3><p>${escapeHTML(c.fact)} ${sourceHTML(c.factSource)}</p></div>
             <div class="section"><a class="btn primary" href="/name?word=${encodeURIComponent(word)}">I feel this now</a></div>`;
         refocus(body);
         body.focus({ preventScroll: true });
