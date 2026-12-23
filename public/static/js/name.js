@@ -18,6 +18,7 @@
     // This check-in so far. `own` is set for a word MoodLens doesn't know.
     let feeling = {};
     let saved = null;
+    let changing = null; // the saved check-in whose word is being changed
     let breathing = 0;
 
     const known = (word) => WORDS[word] || null;
@@ -85,15 +86,22 @@
         stopBreathing();
         feeling = {};
         saved = null;
+        changing = null;
+        sayAgain();
+    }
+
+    function sayAgain() {
         $('#flow').hidden = true;
         document.body.classList.remove('unsaved');
         $('#say').hidden = false;
-        input.value = '';
+        $('#say .section-title').textContent = changing ? `Change “${changing.chosen_word}” to another word` : 'Already have a word? Say it.';
+        input.value = changing ? changing.chosen_word : '';
         suggest();
         fit();
         window.scrollTo(0, 0);
         // On a phone this would open the keyboard over the page.
         if (matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true });
+        input.select();
     }
 
     function choose(word) {
@@ -150,26 +158,30 @@
             about();
         });
         $('#keep').addEventListener('click', about);
-        $('#back').addEventListener('click', start);
+        $('#back').addEventListener('click', sayAgain);
     }
 
     // ---- 3. What it's about ----
     function about() {
         const hint = feeling.own ? 'Your own word' : WORDS[feeling.word].hint;
+        const before = changing || {};
+        const verb = !changing ? 'Lock in' : before.chosen_word === feeling.word ? 'Keep' : 'Change to';
+        feeling.topic = before.topic;
         step(`
             <h1 class="prompt">What’s it about?</h1>
-            <div class="chips" id="topics" role="group" aria-label="What it’s about">${TOPICS.map(t => `<button type="button" class="chip" aria-pressed="false">${t}</button>`).join('')}</div>
+            <div class="chips" id="topics" role="group" aria-label="What it’s about">${TOPICS.map(t => `<button type="button" class="chip" aria-pressed="${t === before.topic}">${t}</button>`).join('')}</div>
             <div class="section">
                 <label class="section-title" for="note">Say a little more, if you like</label>
-                <textarea class="textarea" id="note" rows="4" maxlength="500" placeholder="What happened?"></textarea>
+                <textarea class="textarea" id="note" rows="4" maxlength="500" placeholder="What happened?">${escapeHTML(before.note || '')}</textarea>
                 <p class="small">${aiOn()
                     ? 'This note is kept only in this browser. You turned on AI word suggestions, so it’s also sent to find closer words, and MoodLens doesn’t keep it.'
                     : 'This note stays in this browser.'}</p>
             </div>
             <div id="noteHelp"></div>
-            <div class="buttons apart"><button type="button" class="btn quiet" id="back">Back</button><button type="button" class="btn primary" id="save">Save</button></div>`);
+            <div class="buttons apart"><button type="button" class="btn quiet" id="back">Back</button><button type="button" class="btn primary" id="save">${verb} “${escapeHTML(feeling.word)}”</button></div>
+            <p class="small" id="saveStatus" role="status"></p>`);
         lens.show({ family: mood(feeling.mood).family, shape: shapeOf(), soft: 0, word: feeling.word, note: `${capital(hint)}.` });
-        watchForCrisis($('#noteHelp'), feeling.word);
+        watchForCrisis($('#noteHelp'), `${feeling.word}\n${before.note || ''}`);
         $('#topics').addEventListener('click', (event) => {
             const chip = event.target.closest('.chip');
             if (!chip) return;
@@ -179,10 +191,17 @@
             lens.pulse();
         });
         $('#note').addEventListener('input', (event) => watchForCrisis($('#noteHelp'), `${feeling.word}\n${event.target.value}`));
-        $('#back').addEventListener('click', start);
+        $('#back').addEventListener('click', sayAgain);
         $('#save').addEventListener('click', () => {
             feeling.note = $('#note').value.trim();
-            save();
+            try {
+                save();
+            } catch (error) {
+                console.error('Could not save check-in:', error);
+                saved = null;
+                $('#saveStatus').textContent = 'That didn’t save. Your browser may be blocking storage for this site.';
+                return;
+            }
             result();
         });
     }
@@ -191,8 +210,8 @@
     function save() {
         const now = new Date();
         const stamp = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
-        feeling.isNew = !feeling.own && !Store.history().some(c => c.chosen_word === feeling.word);
-        saved = {
+        feeling.isNew = !feeling.own && !Store.history().some(c => c.chosen_word === feeling.word && !(changing && c.timestamp === changing.timestamp));
+        saved = changing ? { ...changing, emotion: feeling.mood, emotion_name: feeling.mood, chosen_word: feeling.word } : {
             timestamp: stamp,
             date: stamp.slice(0, 10),
             time: stamp.slice(11, 16),
@@ -205,10 +224,19 @@
             user_responses: {},
             chosen_word: feeling.word
         };
+        ['own_word', 'topic', 'note'].forEach(key => delete saved[key]);
         if (feeling.own) saved.own_word = true;
         if (feeling.topic) saved.topic = feeling.topic;
         if (feeling.note) saved.note = feeling.note;
-        Store.addCheckIn(saved);
+        if (changing) {
+            Store.updateCheckIn(saved.timestamp, r => {
+                Object.keys(r).forEach(key => delete r[key]);
+                Object.assign(r, saved);
+            });
+        } else {
+            Store.addCheckIn(saved);
+        }
+        changing = null;
     }
 
     function result() {
@@ -221,7 +249,9 @@
             <div id="resultHelp">${level === 'none' ? '' : crisisHTML(level)}</div>
             <h1 class="prompt">You’re feeling ${escapeHTML(word)}.</h1>
             <p class="lead">${escapeHTML(card ? card.definition : own ? 'Your own word, kept just as you said it.' : `${capital(known(word).hint)}.`)}</p>
-            ${card ? `<button type="button" class="btn quiet" data-card="${word}">What makes it different</button>` : ''}
+            <p class="locked-note">Locked in and saved to your patterns.</p>
+            <div class="buttons"><button type="button" class="btn" id="change">Change word</button>
+                ${card ? `<button type="button" class="btn quiet" data-card="${word}">What makes it different</button>` : ''}</div>
             <div class="section">
                 <h2 class="section-title">One thing to try</h2>
                 <div class="act"><div id="action"></div>
@@ -265,6 +295,11 @@
             Store.updateCheckIn(saved.timestamp, r => { r.naming_helped = saved.naming_helped; });
         });
         $('#again').addEventListener('click', start);
+        $('#change').addEventListener('click', () => {
+            stopBreathing();
+            changing = saved;
+            sayAgain();
+        });
         if ($('#ai')) {
             $('#ai').addEventListener('click', () => {
                 Store.saveSettings({ ai: !aiOn() });

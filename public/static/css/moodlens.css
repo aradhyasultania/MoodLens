@@ -163,6 +163,15 @@ button { font: inherit; color: inherit; }
     letter-spacing: -0.025em;
     margin-bottom: 10px;
 }
+/* Shown once a check-in's word is saved. */
+.locked-note { display: flex; align-items: center; gap: 12px; font-size: 1.2rem; font-weight: 600; }
+.locked-note::before {
+    content: "";
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 14.5l4 4 8-9'/%3E%3C/svg%3E");
+    border-radius: 50%;
+}
 .lead { font-size: 1.2rem; max-width: 36em; margin-bottom: 28px; }
 .small { font-size: 1rem; color: var(--muted); }
 
