@@ -1,97 +1,65 @@
-# 🧠 MoodLens - AI-Powered Emotional Wellness Companion
+# MoodLens
 
-[![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![Flask](https://img.shields.io/badge/Flask-2.0+-green.svg)](https://flask.palletsprojects.com/)
+[![CI](https://github.com/aradhyasultania/moodlens/actions/workflows/ci.yml/badge.svg)](https://github.com/aradhyasultania/moodlens/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**MoodLens** is a guided emotional check-in that helps students find the word for what they feel. It suggests a mood from four quick answers and what they write, adds face and voice as optional clues, and leaves the final word to them.
+MoodLens helps college students find the word for what they feel, so "I'm fine" can become something more exact, like "swamped" or "left out". It suggests a direction from a few quick answers and a little writing. The student always picks the word.
 
----
+**Try it: [trymoodlens.vercel.app](https://trymoodlens.vercel.app)**. It's free and works without an account.
 
-## Key Features
+> **MoodLens isn't a diagnosis or a replacement for care.** If you might hurt yourself, call or text 988 in the US, or find a line in your country at [findahelpline.com](https://findahelpline.com). "Get help now" is at the top of every page in the app.
 
-### Multimodal Emotion Detection
-- **Facial Expression** - On-device body cues in the browser (MediaPipe): a smile, raised or lowered eyebrows, never a guessed emotion. The camera image never leaves the device
-- **Voice Analysis** - Tone, pitch, and stress pattern detection with audio processing
-- **Writing** - Word lists find feelings the student names, skipping negated, past and wished-for ones. When none is named, a small language model on the same server reads the situation, and stays quiet when unsure
-- **Combining** - Answers and writing decide; face and voice can only settle a near tie
+## What you can do
 
-### Interactive User Experience
-- **7-Step Guided Check-in** - Structured emotional wellness assessment
-- **Real-time Camera Capture** - HTML5 MediaDevices API with circular preview
-- **Voice Recording & Playback** - WebRTC audio capture with instant replay
-- **Custom Modal System** - Beautiful, animated modals (no generic alerts)
-- **10+ Interactive Action Guides** - Breathing exercises, grounding techniques, body scans
+- **Guided check-in** (`/`): answer four questions, write a little, and add your voice or face if you like. MoodLens suggests a mood, shows which answers and words led to it, and offers closer words to choose from.
+- **Name it yourself** (`/name`): already have a word? Type it. Broad words lead to closer ones, then you can say what it's about, add a note, and get one thing to try, with its source.
+- **Words** (`/words`): a library of feeling words, each with its meaning and an everyday example. Full cards also show how close words differ and what can help.
+- **Patterns** (`/history`): your last four weeks at a glance, the words you use most, how often they matched your face and voice, and which actions helped you.
+- **Weekly lesson** (`/lesson`): the word you used most this week beside a close one, with your own days to look back at.
+- **Wellbeing check** (`/wellbeing`): the five WHO-5 questions, suggested in weeks 1, 3 and 6. A low score points to support.
+- **Tools** (`/results`): breathing, grounding and other short resets.
+- **Account and settings** (`/account`): optional sign-in to see your history on any device, a campus counseling number, and buttons to download or delete your data.
 
-### Pattern Recognition & Insights
-- **Time-Series Analysis** - Historical emotion tracking with JSON persistence
-- **Trend Analysis** - Weekly/monthly emotional patterns
-- **40+ Personalized Recommendations** - Context-aware wellness interventions
+## How it suggests a mood
 
----
+1. **Answers.** Each of the four answers gives points to some of eight moods: anxious, sad, frustrated, overwhelmed, calm, happy, neutral and tired.
+2. **Writing.** Word lists look for feelings you name, and skip ones that are negated, in the past, wished for, or about someone else. If you name none, a small language model on MoodLens's own server reads the situation instead, and says nothing when it's unsure.
+3. **Voice and face, if you use them.** The browser measures things like pace and pitch, or a smile and raised eyebrows. They add at most one point each, so they can settle a near tie but not overrule what you said. MoodLens doesn't claim to read emotions from a face or voice.
 
-## Tech Stack
+When two moods are nearly tied, MoodLens offers both.
 
-### Backend
-- **Python 3.10+** - Core language
-- **Flask** - Web framework
-- **ONNX Runtime** - Runs the text model (bge-small-en-v1.5, 34 MB) on the server; see `training/`
-- **MediaPipe Face Landmarker** - On-device face cues in the browser
-- **Web Audio API** - On-device voice measurements
+### What it gets wrong
 
-### Frontend
-- **HTML5** - Semantic markup
-- **CSS3** - Modern styling with animations
-- **Vanilla JavaScript** - No framework dependencies
-- **Canvas API** - Image processing
-- **MediaDevices API** - Camera & microphone access
-- **WebRTC** - Real-time audio/video
+- On two public sets of situations written by real people, the text model's first suggestion was right 68% and 58% of the time. That's why the result is a first guess and not a verdict.
+- The crisis check looks for phrases and uses a small model to catch more. It still missed half of the posts from a suicide support forum that we tested it on, and **no counselor has reviewed it**. Nobody is alerted when it finds something. It only shows support lines.
+- The example sentences used for training were written by Claude, not by students.
 
-### Data & Storage
-- **JSON** - Time-series data persistence
-- **Pattern Recognition** - Custom correlation algorithms
-- **Caching** - Response optimization
+[training/README.md](training/README.md) has the full numbers, data sources and licenses.
 
----
+## Privacy
 
-## Project Architecture
+The [privacy page](https://trymoodlens.vercel.app/privacy) is the full version. In short:
 
-```
-moodlens-project/
-├── moodlens_simplified.py      # Main Flask application (entry point)
-├── run.sh                      # Quick launch script
-│
-├── src/                        # Source code modules
-│   ├── core/                   # Core business logic
-│   │   ├── emotion_detector.py      # Multimodal emotion detection
-│   │   ├── question_prompts.py      # Questions & journaling
-│   │   ├── recommendation_engine.py # Wellness recommendations
-│   │   └── pattern_tracker.py       # Historical tracking
-│   │
-│   ├── analysis/               # Analysis modules
-│   │   └── advanced_text_analysis.py # Text sentiment (optional, ML)
-│   │
-│   └── utils/                  # Utility functions
-│
-├── templates/                  # Frontend HTML
-│   ├── check_in.html
-│   ├── history.html
-│   └── results.html
-│
-├── static/                     # Static assets (CSS/JS/images)
-├── tests/                      # Test suite
-└── docs/                       # Documentation
-```
+- **Photos and recordings never leave the device.** The browser reads them and sends only a few numbers.
+- **Writing in a guided check-in** goes to MoodLens's own server to be read, and isn't saved.
+- **Without an account,** history stays in the browser (`localStorage`). Opening Patterns sends it to the server to be summarized, without notes or words MoodLens doesn't know, and it isn't saved there.
+- **With an account** (18 or older, and only after agreeing), check-ins, wellbeing scores and usual-voice numbers are also saved in Supabase. Notes and anything else the student writes are not. Database rules let each student reach only their own rows, but the project owner could technically open the database.
+- **AI word suggestions** are off until the student turns them on. Then the word and note from "Name it yourself" go through MoodLens to Cloudflare Workers AI. MoodLens doesn't store them.
+- **Anonymous counts** are off until the student turns them on. They hold a random id, the number of check-ins and the number of different words.
 
----
+## Built with
 
-## Getting Started
+- **Server:** Python and Flask. It has no database of its own.
+- **Pages:** HTML, CSS and plain JavaScript, with no build step.
+- **Text model:** [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) (34 MB) with two small classifiers, run with ONNX Runtime.
+- **Face:** MediaPipe Face Landmarker, in the browser. About 8 MB downloads the first time.
+- **Voice:** the Web Audio API, in the browser.
+- **Accounts (optional):** Supabase, with Google, GitHub or email sign-in.
+- **AI word suggestions (optional):** Gemma on Cloudflare Workers AI.
 
-### Prerequisites
-- Python 3.10 or higher
-- A webcam and microphone are optional
+## Run it yourself
 
-### Run locally
+You need Python 3.10 or newer. A webcam and microphone are optional.
 
 ```bash
 git clone https://github.com/aradhyasultania/moodlens.git
@@ -99,10 +67,10 @@ cd moodlens
 python3 -m venv moodlens-env
 source moodlens-env/bin/activate      # Windows: moodlens-env\Scripts\activate
 pip install -r requirements.txt
-./run.sh                              # or: python moodlens_simplified.py
+python moodlens_simplified.py
 ```
 
-Then open http://localhost:5001.
+Then open http://localhost:5001. No keys are needed: accounts and AI suggestions stay hidden until you set them up.
 
 Settings come from environment variables:
 
@@ -140,177 +108,61 @@ The Flask app keeps no data, so it runs as a single Vercel Function. `app.py` is
 
 The repo also includes a `render.yaml` Blueprint and a `Dockerfile`. In Render choose **New → Blueprint** and pick this repository.
 
----
-
-## Privacy
-
-- Without an account, check-in history is stored **only in the student's browser** (`localStorage`). The Flask server keeps no history; the Patterns page sends the browser's records to `/api/patterns` to be summarized and nothing is saved.
-- Students who sign in are asked first (18 or older, and a clear yes; kept as `agreed` in their Supabase user details). Then their check-in records are also saved to Supabase: answers, chosen word, topic, whether naming it helped, wellbeing scores, face and voice moods, usual-voice numbers and which actions helped. Database rules let each student reach only their own rows. Signing out clears the browser's copy, and deleting an account deletes its rows. The project owner can technically open the database.
-- Journal text is analyzed on MoodLens's own server, never sent to an outside AI service, and never stored, even in the browser record.
-- When a student names a feeling themselves, their note and any word MoodLens doesn't know stay in the browser: they are left out of accounts and out of what the Patterns page sends. The one exception is AI word suggestions, which are off until the student turns them on; then the word and note go through MoodLens to Cloudflare Workers AI, and MoodLens doesn't store them.
-- "Share anonymous counts" is off until the student turns it on. It sends a random id, the number of check-ins and the number of different words.
-- Photos are never uploaded. The face model runs in the browser on a few camera frames, and only three averaged measurements (e.g. `{"smile": 0.6, "brows_raised": 0.1, "brows_lowered": 0}`) are sent. The model (~8 MB with its runtime) downloads once and is cached by the browser.
-- Voice recordings are not uploaded either. The browser measures pitch, pitch movement, loudness, pace and pauses (Web Audio API) and sends only those numbers. After 3 check-ins with voice, it compares the student with **their own** usual voice rather than general averages.
-- If journaling contains crisis language, the results page shows crisis resources (988, Crisis Text Line, findahelpline.com) at the top.
-
----
-
-## Usage
-
-### Emotional Check-in Flow
-
-1. **Initial Questions** - Answer 4 quick categorization questions
-2. **Journaling Prompts** - Write responses to context-specific prompts
-3. **Voice Analysis** (Optional) - Record voice samples for tone analysis
-4. **Face Capture** (Optional) - Capture facial expression
-5. **Analysis** - Scores the answers and writing across 8 moods
-6. **Results** - A first guess with the words and answers behind it, then pick the word that fits
-7. **Actions** - Access personalized wellness recommendations
-
-### Name It Yourself, Words and Lessons
-
-- **Name it yourself** (`/name`) - Type the feeling. Broad words lead to closer ones, then a topic, a note, and one sourced thing to try
-- **Words** (`/words`) - 30 word cards from `content/emotions.json`: what makes each different, how it feels, campus examples and what can help
-- **Weekly lesson** (`/lesson`) - The word used most this week beside a close one, with the student's own days
-- **Wellbeing check** (`/wellbeing`) - The five WHO-5 questions, suggested in weeks 1, 3 and 6
-- **Settings** (`/account`) - AI suggestions, anonymous counts, a campus counseling number, download and delete
-
-### Naming Your Feelings
-
-After each check-in MoodLens treats its result as a first guess, not a verdict:
-- **Word ladder:** pick the precise word that fits ("lonely", "insecure", "drained"...) from the detected mood or any other. Your word, not the guess, is what your history records.
-- **Mirror cards:** what your face and voice showed, with a prompt when they differ from your words.
-- **Action guides:** every suggested action opens step-by-step instructions and asks "did this help?"
-- **Patterns:** your most-used words, how often your words matched your face and voice, and which actions actually help you.
-
-### Pattern Tracking
-
-- Navigate to **"View Patterns"** to see historical data
-- Toggle between 7 days / 2 weeks / 1 month views
-- View how often you felt each mood, times of day that differ, and what helped
-- Get personalized insights based on patterns
-
-### Interactive Actions
-
-Click any action to see:
-- Detailed explanation ("What is it?")
-- Step-by-step instructions ("How to do it:")
-- Benefits and why it works
-- Guided exercises (breathing, grounding, etc.)
-
----
-
-## Testing
+## Tests
 
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest
-node --test tests/js/*.test.js   # voice feature extraction
+node --test tests/js/*.test.js
 ```
 
-CI runs the tests on Python 3.10, 3.12 and 3.13 and builds and smoke-tests the Docker image on every pull request.
+CI runs these on every pull request, on Python 3.10, 3.12 and 3.13, and also builds and starts the Docker image.
 
----
+## Where things are
 
-## Performance Metrics
+```
+moodlens_simplified.py   The Flask app: every page and API route
+app.py                   Entrypoint for Vercel
+content/emotions.json    Word cards for the library
+src/core/                Scoring, questions, words, actions, patterns, crisis phrases
+src/text_model/          The text model and its classifiers
+src/analysis/            Older code the app no longer uses
+src/utils/               Older code the app no longer uses
+templates/               Pages
+public/static/           CSS, JavaScript and fonts
+supabase/moodlens.sql    Database tables and access rules for accounts
+training/                Training script, examples and measured results
+tests/                   Python and JavaScript tests
+docs/accounts.md         How to turn on accounts
+```
 
-- **Page Load Time**: <500ms (95% improvement from initial infinite spinner)
-- **Modalities Supported**: 3 (facial, voice, text)
-- **Emotions Tracked**: 8 (anxious, sad, frustrated, overwhelmed, calm, happy, neutral, tired)
-- **Action Recommendations**: 40+ contextual interventions
-- **Pattern Analysis**: 10+ emotional indicators
+Good to know before changing something:
 
----
+- Points for each answer and the feeling phrases are in `src/core/mood_scoring.py`. Crisis phrases are in `src/core/safety.py`, and the browser and server share that list.
+- If you change what is collected, sent or saved, update `templates/privacy.html` and its date too.
+- A page can only load from or send to the hosts listed in `add_security_headers` in `moodlens_simplified.py`.
+- Keep MediaPipe at the pinned version. From 1.0.0 it sends usage metrics to Google.
 
-## UI/UX Features
+### API
 
-### Design Philosophy
-- **Color Palette**: Soft Blue (#A8DADC), Sage Green (#B7C9A9), Warm Coral (#F4B9B2)
-- **Mobile-First**: Responsive design for all screen sizes
-- **Animations**: Smooth transitions and loading states
-- **Accessibility**: Clear typography and semantic HTML
-
-### Key Components
-- Circular camera preview (300x300px)
-- Custom modal system with fade-in/slide-up animations
-- Progress bar for multi-step flow
-- Interactive time-series charts
-- Emoji-based emotion indicators
-
----
-
-## Configuration
-
-### Mood Scoring
-The points for each answer and the feeling phrases are in `src/core/mood_scoring.py`. Each feeling phrase is worth 3 points (at most 9 per mood); face and voice add at most 1 point each.
-
-### Model Configuration
-- **Face Model**: `Xenova/facial_emotions_image_detection` (ViT, 8-bit quantized ONNX, runs in the browser)
-
----
-
-## API Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/` | GET | Main check-in interface |
-| `/api/questions` | GET | Get initial questions |
-| `/api/journaling-prompts` | POST | Get context-specific prompts |
-| `/api/voice-prompts` | GET | Get voice analysis prompts |
-| `/api/analyze` | POST | Analyze emotional data |
-| `/api/action/<name>` | GET | Get action guide details |
-| `/api/patterns` | POST | Summarize check-ins sent from the browser |
+| Endpoint | Method | What it does |
+|----------|--------|--------------|
+| `/api/questions` | GET | The four opening questions |
+| `/api/journaling-prompts` | POST | Writing prompts that follow from the answers |
+| `/api/voice-prompts` | GET | Lines to say out loud |
+| `/api/analyze` | POST | Suggests a mood and checks for crisis language |
+| `/api/emotion-words` | GET | Words for each mood, with actions |
+| `/api/suggest-words` | POST | Optional AI word suggestions |
+| `/api/action/<name>` | GET | Steps for one action |
+| `/api/audio-script/<type>` | GET | Script for `breathing`, `grounding` or `body_scan` |
+| `/api/patterns` | POST | Summarizes check-ins sent from the browser |
 | `/api/emergency` | GET | Crisis resources |
-| `/history` | GET | Pattern tracking dashboard |
-| `/privacy` | GET | Privacy policy. Update it whenever what is collected or saved changes |
-| `/account` | GET | Sign in, sign out, download or delete data |
-| `/health` | GET | System health check |
-
----
+| `/health` | GET | Health check |
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
----
+Issues and pull requests are welcome. Please run the tests first.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## Acknowledgments
-
-- **Hugging Face** - Pre-trained transformer models
-- **transformers.js** - In-browser ML
-- **Flask** - Web framework
-- **PyTorch** - Deep learning framework
-
----
-
-## Contact
-
-**Project Link**: [https://github.com/aradhyasultania/MoodLens](https://github.com/aradhyasultania/MoodLens)
-
----
-
-## Future Enhancements
-
-- [ ] Mobile app (React Native/Flutter)
-- [ ] Advanced NLP for journaling (GPT integration)
-- [ ] Export reports (PDF/CSV)
-- [ ] Social features (community support)
-- [ ] Therapist dashboard
-- [ ] Multi-language support
-
----
-
-
-
+[MIT](LICENSE). The text model is MIT too, and the bundled fonts are under the [SIL Open Font License](public/static/fonts/OFL.txt).
