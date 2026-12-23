@@ -3,10 +3,12 @@
 //
 //   energy_level  -> how big it is, how many petals and how many ripples
 //   thoughts      -> racing = ripples crowd the edge, flowing = evenly spaced,
-//                    stuck = boxed in
-//   physical      -> tense = petals held closed, relaxed = petals open
+//                    stuck = boxed in, foggy = petals blur together
+//   physical      -> tense = petals held closed, relaxed = petals open,
+//                    heavy = sinks a little
 //   feeling_like  -> crying = settles low, screaming = a big full centre,
-//                    laughing = deeper petals, nothing = hollow
+//                    laughing = deeper petals, staying = a small open centre,
+//                    hiding = drawn in, resting = lies flatter, nothing = hollow
 //
 // Every shape is balanced left to right, rounded and slow, even for the hardest
 // feelings: it should comfort, not alarm. Keep it that way, and never draw long
@@ -23,8 +25,8 @@
     const RIPPLES = { high: 3, moderate: 3, low: 2 };
     const SIZE = { high: 46, moderate: 42, low: 38 };
     const BREATH = { high: 6.5, moderate: 7.5, low: 9 }; // seconds
-    const DEPTH = { tense: 0.11, neutral: 0.15, relaxed: 0.19 };
-    const CENTRE = { tense: 0.6, neutral: 0.54, relaxed: 0.5 };
+    const DEPTH = { tense: 0.11, heavy: 0.13, neutral: 0.15, relaxed: 0.19 };
+    const CENTRE = { tense: 0.6, heavy: 0.57, neutral: 0.54, relaxed: 0.5 };
 
     // A rounded square's radius at angle u, for "stuck" thoughts.
     function box(u) {
@@ -42,12 +44,12 @@
         const a = answers || {};
         const petals = PETALS[a.energy_level] || 6;
         const ripples = RIPPLES[a.energy_level] || 2;
-        const outer = SIZE[a.energy_level] || 38;
-        const laughing = a.feeling_like === 'laughing';
-        const heavy = a.feeling_like === 'crying' ? 1 : 0;
+        const like = a.feeling_like;
+        const outer = (SIZE[a.energy_level] || 38) * (like === 'hiding' ? 0.84 : 1);
+        const heavy = like === 'crying' ? 1 : a.physical === 'heavy' ? 0.5 : 0;
         const hollow = isHollow(a);
-        const centre = (CENTRE[a.physical] || 0.54) + (a.feeling_like === 'screaming' ? 0.05 : 0);
-        const depth = (DEPTH[a.physical] || (a.energy_level ? 0.13 : 0.04)) * (laughing ? 1.1 : 1);
+        const centre = (CENTRE[a.physical] || 0.54) + (like === 'screaming' ? 0.05 : like === 'staying' ? -0.08 : 0);
+        const depth = (DEPTH[a.physical] || (a.energy_level ? 0.13 : 0.04)) * (like === 'laughing' ? 1.1 : 1) * (a.thoughts === 'foggy' ? 0.6 : 1);
         const pace = TURN / (BREATH[a.energy_level] || 8);
 
         return Array.from({ length: LAYERS }, (_, i) => {
@@ -65,9 +67,9 @@
                 let r = 1 - deep + deep * petal * 1.25;
                 if (a.thoughts === 'stuck') r *= 0.5 + 0.5 * box(u);
                 let x = Math.sin(u) * r;
-                const y = -Math.cos(u) * r;
+                const y = -Math.cos(u) * r * (like === 'resting' ? 0.84 : 1);
                 // Weight drops to the bottom.
-                if (heavy) x *= 0.79 + 0.15 * (y + 1);
+                x *= 1 - heavy * (0.21 - 0.15 * (y + 1));
                 points.push([x0 + x * size, y0 + y * size]);
             }
 

@@ -38,8 +38,8 @@
             <div class="band">
                 <h2 class="display focus-read">Blurry to exact in about four minutes</h2>
                 <ol class="how">
-                    <li><div class="how-shape" data-soft="4" data-answers='{"energy_level":"high"}'></div><h3>Answer four questions</h3><p>Energy, thoughts, body, and what you feel like doing. Your answers draw the shape.</p>
-                        <div class="demo demo-pills" aria-hidden="true"><span>High</span><span>Racing</span><span>Tense</span></div></li>
+                    <li><div class="how-shape" data-soft="4" data-answers='{"energy_level":"high"}'></div><h3>Answer four questions</h3><p>Energy, mind, body, and what you feel like doing. Your answers draw the shape.</p>
+                        <div class="demo demo-pills" aria-hidden="true"><span>A lot</span><span>Jumping around</span><span>Tense</span></div></li>
                     <li><div class="how-shape" data-soft="2.3" data-answers='{"energy_level":"high","thoughts":"racing"}'></div><h3>Write a little</h3><p>A few prompts that follow from your answers. Leave any of them blank.</p>
                         <div class="demo demo-note" aria-hidden="true"><span>Two papers due Friday.</span></div></li>
                     <li><div class="how-shape" data-soft="1.1" data-answers='{"energy_level":"high","thoughts":"racing","physical":"tense"}'></div><h3>Add your voice or face</h3><p>Optional. Your body sometimes says something your words don’t.</p>
@@ -1038,12 +1038,14 @@
 
         // Words this student has chosen before, so the ladder can point them out.
         let usedWords = {};
+        let closestWord = null;
 
         function wordChipHTML(item) {
             const times = usedWords[item.word];
             const used = times ? `<em>You’ve used this ${times === 1 ? 'once' : `${times} times`}</em>` : '';
+            const closest = item.word === closestWord ? '<em>Maybe closest to what you wrote</em>' : '';
             return `<button class="word-chip" aria-pressed="false" data-word="${escapeHTML(item.word)}"
-                        onclick="chooseWord(this.dataset.word)"><strong>${escapeHTML(item.word)}</strong><span>${escapeHTML(item.hint)}</span>${used}</button>`;
+                        onclick="chooseWord(this.dataset.word)"><strong>${escapeHTML(item.word)}</strong><span>${escapeHTML(item.hint)}</span>${closest}${used}</button>`;
         }
 
         async function renderWordLadder(result) {
@@ -1060,8 +1062,11 @@
                 return;
             }
             const likely = [result.emotion, result.also_possible].filter(Boolean)
-                .map(mood => emotionWords.find(m => m.mood === mood));
-            const others = emotionWords.filter(m => !likely.includes(m));
+                .map(mood => emotionWords.find(m => m.mood === mood))
+                .map(m => ({ ...m, words: [...m.words].sort((a, b) =>
+                    result.closest_words.indexOf(a.word) - result.closest_words.indexOf(b.word)) }));
+            closestWord = result.closest_words.find(word => likely.some(m => m.words.some(w => w.word === word)));
+            const others = emotionWords.filter(m => !likely.some(l => l.mood === m.mood));
             const groupHTML = (m) => `
                 <h4>${moodDot(m.mood)} ${escapeHTML(m.label)}</h4>
                 <div class="word-grid">${m.words.map(wordChipHTML).join('')}</div>`;
@@ -1109,7 +1114,7 @@
         }
 
         function lockWord() {
-            const { word, hint, mood } = pickedWord;
+            const { word, hint, mood, step } = pickedWord;
             if (!updateStoredCheckIn(record => { record.chosen_word = word; })) {
                 document.getElementById('lockHint').textContent = 'That didn’t save. Your browser may be blocking storage for this site.';
                 return;
@@ -1121,6 +1126,11 @@
                 <p class="lead">${escapeHTML(hint[0].toUpperCase() + hint.slice(1))}.</p>
                 <p class="locked-note">Locked in and saved to your patterns.</p>
                 ${mood !== lastResult.emotion ? '<p>That’s different from MoodLens’s first guess, which is useful: you know yourself best.</p>' : ''}
+                <div class="next-step">
+                    <h2 class="section-title">One thing to try next</h2>
+                    <p>${escapeHTML(step.text)}</p>
+                    <p class="section-note">${escapeHTML(step.why)} <a href="${escapeHTML(step.source.url)}" target="_blank" rel="noopener">${escapeHTML(step.source.title)}</a></p>
+                </div>
                 <button class="btn" onclick="changeWord()">Change word</button>`;
             document.getElementById('pickWord').hidden = true;
             document.getElementById('lockBar').hidden = true;
