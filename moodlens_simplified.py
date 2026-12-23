@@ -166,6 +166,33 @@ def _accounts_config():
     }
 
 
+# Pages look the same for everyone: check-ins and accounts are filled in by the browser.
+PAGES = {"index", "name_it", "words", "lesson", "wellbeing", "history", "account", "numbers", "privacy", "results"}
+
+
+def _release():
+    """A name for this version of the site on Vercel, or None elsewhere."""
+    return os.environ.get("VERCEL_GIT_COMMIT_SHA", "")[:12] or None
+
+
+@app.url_defaults
+def version_static_files(endpoint, values):
+    """Give each release its own addresses, so browsers can keep files and not ask again."""
+    # The styles load the font by its plain address, so that one stays the same.
+    if endpoint == "static" and _release() and not values["filename"].startswith("fonts/"):
+        values["v"] = _release()
+
+
+@app.after_request
+def keep_pages_close(response):
+    """Tabs open without waiting: the browser and Vercel's network keep the pages."""
+    if _release() and request.endpoint in PAGES and response.status_code == 200:
+        response.headers["Cache-Control"] = "public, max-age=300"
+        # Vercel drops its copy when a new version goes live.
+        response.headers["Vercel-CDN-Cache-Control"] = "max-age=86400"
+    return response
+
+
 @app.context_processor
 def inject_shared():
     """Every page shows the "Get help now" sheet and knows whether accounts and AI are on."""

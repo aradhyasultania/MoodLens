@@ -372,11 +372,14 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
         position: relative;
         inset: auto;
         width: auto;
-        height: calc(27svh + var(--bar));
+        height: calc(20svh + var(--bar));
         margin-top: calc(-1 * var(--bar));
         padding-top: var(--bar);
     }
-    .lens-shape { width: min(27svh, 60vw); }
+    .lens-shape { width: min(20svh, 60vw); }
+    /* Smaller while answering, so more of the answers show at once. */
+    body[data-step="initialQuestionsStep"] .lens { height: calc(16svh + var(--bar)); }
+    body[data-step="initialQuestionsStep"] .lens-shape { width: 17svh; }
     .lens-note { inset: auto 12px 10px; font-size: 1rem; text-wrap: balance; }
     .lens-word { font-size: clamp(2.2rem, 11vw, 3.4rem); }
     /* Leave room for the keyboard and the camera. */
@@ -386,15 +389,20 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
     body[data-step="journalingStep"] .lens-shape,
     body[data-step="voiceStep"] .lens-shape,
     body[data-step="faceStep"] .lens-shape { width: 16svh; }
-    .choice { min-height: 64px; font-size: 1.3rem; }
+    .choices { gap: 9px; }
+    .choice { min-height: 58px; font-size: 1.3rem; }
     /* Continue stays in reach when the answers run past the screen. */
     #sentNote { font-size: .8rem; line-height: 1.35; }
-    #initialQuestionsStep .actions { position: sticky; bottom: 0; margin-top: 16px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--ground); }
+    :is(#initialQuestionsStep, #journalingStep, #voiceStep, #faceStep) .actions { z-index: 1; position: sticky; bottom: 0; margin-top: 16px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--ground); }
     .progress { margin-bottom: 24px; }
 }
 @media (max-width: 720px) {
     /* During a check-in the bottom bar would sit on top of the keyboard. */
     body:not([data-step="welcomeStep"]):not([data-step="resultsStep"]) .tabs { display: none; }
+    /* It rises once a word is chosen, so it doesn't cover the words before that. */
+    .lock-bar:has(.btn:disabled) { padding: 10px 16px; }
+    .lock-bar .btn:disabled { display: none; }
+    .lock-bar .btn { animation: rise-in 0.35s var(--settle); }
     .lock-bar { bottom: calc(74px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 480px) {

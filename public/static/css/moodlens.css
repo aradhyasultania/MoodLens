@@ -383,6 +383,11 @@ dialog.sheet {
     border-radius: 28px 28px 0 0;
 }
 dialog.sheet::backdrop { background: rgba(23, 19, 31, 0.55); }
+/* On a phone the top of a sheet can be pulled down to close it. */
+@media (max-width: 639px) {
+    dialog.sheet:not(#helpSheet) .sheet-head { position: relative; touch-action: none; }
+    dialog.sheet:not(#helpSheet) .sheet-head::before { content: ""; position: absolute; top: -16px; left: calc(50% - 22px); width: 44px; height: 5px; background: var(--line); border-radius: 99px; }
+}
 @media (min-width: 640px) { dialog.sheet { margin: auto; padding: 36px; border-radius: 28px; } }
 .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .sheet-close { min-height: 44px; font-weight: 600; text-decoration: underline; background: none; border: none; cursor: pointer; }
@@ -454,6 +459,23 @@ html:not(.inks) .word-chip[aria-pressed="true"] > :not(.closest) { color: var(--
     html:not(.inks) .btn:not(.quiet):hover:not(:disabled) { color: var(--on-fill, #fff); background: var(--fill, var(--ink)) !important; }
     html:not(.inks) :is(.choice, .chip, .word-chip, .option-card, .mood-grid button, .near button):hover:not([aria-checked="true"], [aria-pressed="true"]) { background: var(--tint, #E3E4EB) !important; }
 }
+
+/* A tap's ripple (touch.js) sits between the button's colour and its words. It's a
+   faint wash of the text's own colour, so the words can always be read. */
+:where(html:not(.inks)) :where(.btn, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button) { position: relative; isolation: isolate; }
+.ripple { position: absolute; z-index: -1; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.ripple::before {
+    content: "";
+    position: absolute;
+    left: var(--rx); top: var(--ry);
+    width: var(--size); height: var(--size);
+    margin: calc(var(--size) / -2);
+    background: currentColor;
+    border-radius: 50%;
+    opacity: 0;
+}
+.ripple::before { animation: ripple 0.55s cubic-bezier(.2, .7, .3, 1); }
+@keyframes ripple { from { transform: scale(0); opacity: 0.24; } 55% { opacity: 0.16; } to { transform: scale(1); opacity: 0; } }
 
 /* Everything is painted by the button itself, from the front: the letters, the
    ink, the light tint. The letters change colour exactly where the ink's edge
