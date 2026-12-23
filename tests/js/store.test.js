@@ -6,6 +6,8 @@ function memory() {
     const map = new Map();
     return {
         map,
+        get length() { return map.size; },
+        key: (i) => [...map.keys()][i],
         getItem: (k) => map.has(k) ? map.get(k) : null,
         setItem: (k, v) => map.set(k, String(v)),
         removeItem: (k) => map.delete(k)
@@ -124,4 +126,26 @@ test('topics and scores go to the account; notes, typed words, lessons and setti
     assert.match(JSON.stringify(store.exportData()), /private.*0142/);
     store.removeAll();
     assert.deepStrictEqual([...storage.map.keys()], ['moodlens_account']);
+});
+
+test('deleting everything clears this browser with or without an account', () => {
+    const storage = memory();
+    const store = create(storage);
+    save(store, [rec('2026-12-01T10:00:00', { note: 'before signing in' })]);
+    store.saveSettings({ campus: '555 0142' });
+    store.setAccount(MAYA);
+    save(store, [rec('2026-12-02T10:00:00', { note: 'after' })]);
+    storage.setItem('another_site_setting', '1');
+    store.eraseBrowser();
+    assert.deepStrictEqual([...storage.map.keys()], ['moodlens_account', 'another_site_setting']);
+});
+
+test('pausing an account keeps its copy for later', () => {
+    const store = create(memory());
+    store.setAccount(MAYA);
+    save(store, [rec('2026-12-02T10:00:00', { note: 'mine' })]);
+    store.pauseAccount();
+    assert.deepStrictEqual(store.history(), []);
+    store.setAccount(MAYA);
+    assert.strictEqual(store.history()[0].note, 'mine');
 });

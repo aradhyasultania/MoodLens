@@ -39,6 +39,23 @@
             <div class="account-shape" id="outShape" aria-hidden="true"></div>
         </section>
 
+        <section class="account" id="consent" hidden>
+            <div>
+                <h1 class="display">Save your check-ins to your account?</h1>
+                <p class="lead">Nothing has been saved to it yet. These can say a lot about your mental health, so it’s your choice.</p>
+                <form id="consentForm">
+                    <label class="agree"><input type="checkbox" required> <span>I’m 18 or older.</span></label>
+                    <label class="agree"><input type="checkbox" required> <span>I agree that MoodLens may save my check-ins, wellbeing scores, and the numbers for how I usually sound, so I can see them on any device. The <a href="/privacy#health-data">privacy page</a> says what’s saved and who can see it.</span></label>
+                    <div class="actions">
+                        <button type="button" class="btn quiet" id="declineConsent">No, sign out</button>
+                        <button class="btn primary">Save to account</button>
+                    </div>
+                </form>
+                <p class="small">You can change your mind at any time by deleting your account. MoodLens works without one too. To remove your sign-in details as well, choose “Delete my account too” below instead.</p>
+            </div>
+            <div class="account-shape" id="consentShape" aria-hidden="true"></div>
+        </section>
+
         <section class="account" id="signedIn" hidden>
             <div>
                 <h1 class="display" id="hello"></h1>
@@ -147,7 +164,7 @@
 
     <dialog class="sheet" id="deleteAllSheet" aria-labelledby="deleteAllTitle">
         <h2 class="section-title" id="deleteAllTitle">Delete everything?</h2>
-        <p>Your check-ins, notes, lessons, scores and settings will be gone for good from <span id="deleteAllWhere">this browser</span>.</p>
+        <p>Your check-ins, notes, lessons, scores and settings will be gone for good from <span id="deleteAllWhere">this browser</span>, including any made here without signing in or from another account.</p>
         <p class="small" id="deleteAllError" role="alert"></p>
         <div class="actions">
             <button type="button" class="btn quiet" onclick="this.closest('dialog').close()">Keep them</button>

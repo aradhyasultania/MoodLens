@@ -52,5 +52,20 @@ def test_privacy_page_is_public_and_linked(client, monkeypatch):
     assert "mailto:hello@example.com" in client.get("/privacy").get_data(as_text=True)
 
 
+def test_privacy_page_explains_health_information(client):
+    assert 'href="/privacy#health-data"' in client.get("/").get_data(as_text=True)
+    assert 'id="health-data"' in client.get("/privacy").get_data(as_text=True)
+
+
+def test_security_headers(client, monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_abc")
+    headers = client.get("/").headers
+    assert "frame-ancestors 'none'" in headers["Content-Security-Policy"]
+    assert "https://example.supabase.co" in headers["Content-Security-Policy"]
+    assert headers["X-Content-Type-Options"] == "nosniff"
+    assert "camera=(self)" in headers["Permissions-Policy"]
+
+
 def test_sign_in_library_is_served(client):
     assert client.get("/static/js/vendor/supabase-2.121.0.js").status_code == 200

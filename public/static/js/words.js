@@ -1,5 +1,5 @@
 // Shared by the pages built around single words: the colour panel with its
-// moving shape, the word card, help for crisis language, and small helpers.
+// moving shape, the word card, and small helpers.
 
 (function () {
     const { words: WORDS, moods: MOODS, categories: CATEGORIES, fallbackAction: FALLBACK } = window.MOODLENS_WORDS;
@@ -79,35 +79,6 @@
         };
     }
 
-    // ---- Help for crisis language ----
-    function crisisHTML(level) {
-        const call = (number, first) => `<a class="btn${first ? ' help' : ''}" href="tel:${number}">Call ${number}</a>`;
-        return `<div class="help-panel" role="alert">
-            <h2>This sounds really heavy. You don’t have to carry it alone.</h2>
-            <p>${level === 'imminent'
-                ? 'If you might act on this soon, call 911 now. You can also talk to someone at 988, free, day or night.'
-                : 'If you might hurt yourself, talk to someone now. It’s free and open day and night.'}</p>
-            <div class="help-actions">
-                ${level === 'imminent' ? call('911', true) + call('988') : call('988', true)}
-                <a class="btn" href="sms:988">Text 988</a>
-                <button type="button" class="btn quiet" data-help>More options</button>
-            </div>
-        </div>`;
-    }
-    // Keep `box` showing help for as long as `text` sounds like a crisis.
-    function watchForCrisis(box, text) {
-        const level = window.MoodLensCrisis(text);
-        if (box.dataset.level === level) return level;
-        const isNew = !box.innerHTML;
-        box.dataset.level = level;
-        box.innerHTML = level === 'none' ? '' : crisisHTML(level);
-        if (level !== 'none' && isNew) box.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
-        return level;
-    }
-    document.addEventListener('click', (event) => {
-        if (event.target.closest('[data-help]')) document.getElementById('helpSheet').showModal();
-    });
-
     // ---- The word card ----
     const actionHTML = (action) => `
         <p class="act-title">${escapeHTML(action.text)}</p>
@@ -156,6 +127,7 @@
         if (button) openCard(button.dataset.card, button);
     });
 
+    const { crisisHTML, watchForCrisis } = window.MoodLensCrisisHelp;
     window.MoodLensWords = {
         WORDS, MOODS, CATEGORIES, FALLBACK, BLANK, still, $, $$, escapeHTML, capital, answers, answersFor, shapeSVG,
         mood, colourOf, refocus, toast, panel, crisisHTML, watchForCrisis, actionHTML, nearHTML

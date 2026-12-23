@@ -30,20 +30,22 @@
 
     function render() {
         const account = Store.account();
+        const waiting = Account.waitingToAgree();
         $('signedIn').hidden = !account;
-        $('signedOut').hidden = Boolean(account) || !Account.enabled;
+        $('consent').hidden = !waiting;
+        $('signedOut').hidden = Boolean(account || waiting) || !Account.enabled;
         renderSettings();
-        $('deleteAccount').hidden = !account;
+        $('deleteAccount').hidden = !account && !waiting;
         const latest = Store.history().slice(-1)[0];
         const shape = window.MoodLensShape.shapeSVG(latest ? latest.user_responses : SAMPLE);
-        $(account ? 'inShape' : 'outShape').innerHTML = shape;
+        $(account ? 'inShape' : waiting ? 'consentShape' : 'outShape').innerHTML = shape;
         if (!account) return;
         $('hello').textContent = account.name ? `Hi, ${account.name}` : 'You’re signed in';
         const total = Store.history().length;
         $('savedCount').textContent = `${total ? checkIns(total) : 'No check-ins yet'}. Signed in as ${account.email}.`;
-        const waiting = Store.deviceHistory().length;
-        $('adopt').hidden = !waiting;
-        $('adoptText').textContent = `This browser has ${checkIns(waiting)} made without an account. Only add them if they’re yours.`;
+        const here = Store.deviceHistory().length;
+        $('adopt').hidden = !here;
+        $('adoptText').textContent = `This browser has ${checkIns(here)} made without an account. Only add them if they’re yours.`;
     }
 
     // ---- Settings ----
@@ -77,7 +79,7 @@
     });
     $('deleteAll').addEventListener('click', () => {
         $('deleteAllError').textContent = '';
-        $('deleteAllWhere').textContent = Store.account() ? 'your account and this browser' : 'this browser';
+        $('deleteAllWhere').textContent = Store.account() || Account.waitingToAgree() ? 'your account and this browser' : 'this browser';
         $('deleteAllSheet').showModal();
     });
     $('confirmDeleteAll').addEventListener('click', async () => {
@@ -112,6 +114,7 @@
 
     async function open() {
         const user = await Account.start();
+        if (user && Account.waitingToAgree()) return;
         if (user) {
             $('name').value = Store.account().name;
             await Account.sync();
@@ -170,6 +173,15 @@
         say('You’re signed out.');
         await showSignIn();
     }
+    $('consentForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        attempt(event.submitter, async () => {
+            await Account.agree();
+            $('consentForm').reset();
+            await open();
+        }, 'Couldn’t save your choice. Check your connection and try again.');
+    });
+    $('declineConsent').addEventListener('click', () => attempt($('declineConsent'), leave, 'Couldn’t sign out. Try again.'));
     $('signOut').addEventListener('click', () => attempt($('signOut'), async () => {
         const { check_ins: records, items } = Store.unsaved();
         if (records.length || items.length) {

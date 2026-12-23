@@ -134,6 +134,7 @@
         <section class="step" id="journalingStep">
             <label class="prompt" id="journalingQuestion" for="journalingTextarea"></label>
             <textarea class="textarea" id="journalingTextarea" placeholder="Type your thoughts here..."></textarea>
+            <div id="journalingHelp"></div>
             <p class="small" style="margin-top: 12px;">Write as much or as little as you like. You can leave it blank.</p>
             <div class="actions">
                 <button class="btn quiet" id="prevJournalingBtn" onclick="previousJournalingQuestion()" disabled>Back</button>
@@ -196,6 +197,7 @@
 
         <!-- Analysis Step -->
         <section class="step analysis" id="analysisStep" aria-live="polite">
+            <div id="analysisHelp"></div>
             <p class="prompt" id="analysisText">Reading back what you shared…</p>
         </section>
 
@@ -206,6 +208,8 @@
         </div>
     </main>
 
+    <script src="/word-library.js?v={{ word_script_version }}"></script>
+    <script src="{{ url_for('static', filename='js/crisis-check.js') }}"></script>
     <script src="{{ url_for('static', filename='js/feeling-shape.js') }}"></script>
     <script src="{{ url_for('static', filename='js/welcome.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='js/face-analyzer.js') }}"></script>
@@ -404,6 +408,17 @@
             }
         }
 
+        // Shows help as soon as anything written so far sounds like a crisis,
+        // without waiting for the server.
+        function watchWriting(boxId) {
+            const written = Object.values(journalingResponses).join('\n');
+            window.MoodLensCrisisHelp.watchForCrisis(document.getElementById(boxId), written);
+        }
+        document.getElementById('journalingTextarea').addEventListener('input', (event) => {
+            journalingResponses[journalingPrompts[currentJournalingQuestion].id] = event.target.value;
+            watchWriting('journalingHelp');
+        });
+
         function showJournalingQuestion(index) {
             if (index >= journalingPrompts.length) {
                 showVoiceAnalysis();
@@ -416,6 +431,7 @@
             document.getElementById('journalingQuestion').textContent = prompt.question;
             document.getElementById('journalingTextarea').placeholder = prompt.placeholder;
             document.getElementById('journalingTextarea').value = journalingResponses[prompt.id] || '';
+            watchWriting('journalingHelp');
             
             refocus('journalingQuestion');
             updateJournalingNavigation();
@@ -763,6 +779,7 @@
 
         function continueFromFace() {
             showStep('analysisStep');
+            watchWriting('analysisHelp');
             updateProgress();
             startAnalysis();
         }

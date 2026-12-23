@@ -149,6 +149,9 @@ button.day { cursor: pointer; }
 .sign-in form { margin-top: 10px; }
 .adopt { margin-bottom: 36px; }
 .adopt p { margin-bottom: 14px; }
+#consentForm { margin-bottom: 24px; }
+.agree { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; cursor: pointer; }
+.agree input { flex: none; width: 24px; height: 24px; accent-color: var(--ink); }
 .field-label { display: block; font-weight: 600; }
 .field {
     width: 100%;

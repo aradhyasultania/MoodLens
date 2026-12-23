@@ -1,5 +1,6 @@
 // Signing in, and keeping this browser and the student's account in step.
 // The Supabase library loads only on the Account page or once someone is signed in.
+// Nothing is saved to an account until its owner has agreed to that.
 // Fires "moodlens:account" on window when the history or the sign-in changes.
 
 (function () {
@@ -7,7 +8,9 @@
     const config = window.MOODLENS_ACCOUNTS; // null until accounts are switched on
     const SESSION_KEY = 'moodlens_session';
     const SAVE_DELAY = 400;
+    const POLICY_DATE = '2026-12-22'; // the privacy page students agreed to
     let clientPromise = null;
+    let waitingToAgree = null;
     let syncing = null;
     let timer = 0;
 
@@ -48,17 +51,30 @@
         return String(details.given_name || details.full_name || details.name || '').trim().split(/\s+/)[0];
     }
 
+    const hasAgreed = (user) => Boolean((user.user_metadata || {}).agreed);
+
     // Match this browser to whoever is signed in. Returns the user, or null.
+    // Until they agree, the browser carries on as if there were no account.
     async function start() {
         const supabase = await client();
         const { session } = await ask(supabase.auth.getSession());
         if (!session) {
+            waitingToAgree = null;
             if (Store.account()) Store.leaveAccount({ keepUnsaved: true });
             changed();
             return null;
         }
-        const { user } = session;
+        let { user } = session;
+        // They may have agreed on another device since this session began.
+        if (!hasAgreed(user)) ({ user } = await ask(supabase.auth.getUser()));
         const before = Store.account();
+        if (!hasAgreed(user)) {
+            if (before) Store.pauseAccount();
+            waitingToAgree = user;
+            changed();
+            return user;
+        }
+        waitingToAgree = null;
         if (before && before.id !== user.id) Store.leaveAccount({ keepUnsaved: true });
         Store.setAccount({ id: user.id, name: nameOf(user), email: user.email });
         changed();
@@ -108,18 +124,19 @@
     }
 
     async function deleteHistory() {
-        if (Store.account()) {
+        const { id } = Store.account() || waitingToAgree || {};
+        if (id) {
             await Promise.resolve(syncing).catch(() => {});
             const supabase = await client();
-            const { id } = Store.account();
             await ask(supabase.from('check_ins').delete().eq('user_id', id));
             await ask(supabase.from('saved_items').delete().eq('user_id', id));
         }
-        Store.removeAll();
+        Store.eraseBrowser();
     }
 
     async function endSession() {
-        Store.leaveAccount();
+        if (Store.account()) Store.leaveAccount();
+        waitingToAgree = null;
         const supabase = await client();
         await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
         // Offline, the library may keep the session; this browser must not.
@@ -134,6 +151,12 @@
         saveAll,
         deleteHistory,
         signOut: endSession,
+        // Signed in, but hasn't agreed to saving yet.
+        waitingToAgree: () => waitingToAgree,
+        async agree() {
+            await ask((await client()).auth.updateUser({ data: { agreed: { policy: POLICY_DATE, at: new Date().toISOString() } } }));
+            return start();
+        },
 
         // Which ways to sign in are switched on in Supabase.
         async providers() {

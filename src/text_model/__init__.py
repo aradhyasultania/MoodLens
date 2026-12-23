@@ -10,12 +10,16 @@ heads.json holds the small classifiers trained on top by training/train.py.
 """
 
 import json
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Iterable, List, Optional
 
 import numpy as np
+
+# onnxruntime reports usage to Microsoft unless this is set before it loads.
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"
 import onnxruntime
 from tokenizers import Tokenizer
 
