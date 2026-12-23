@@ -148,7 +148,7 @@
                 if (btn.getAttribute('aria-pressed') === 'true') return;
                 words.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
                 const text = btn.textContent;
-                band.querySelector('.word-hint').textContent = `${text.charAt(0).toUpperCase()}${text.slice(1)}: ${btn.dataset.hint}.`;
+                band.querySelector('.word-hint').textContent = `${text.charAt(0).toUpperCase()}${text.slice(1)}: ${btn.dataset.hint}`;
                 live.pulse(2);
             };
             btn.addEventListener('click', show);

@@ -1,6 +1,6 @@
 """
 The word library: every word MoodLens can suggest, with the mood it belongs
-to, a short hint and the shape it is drawn as.
+to, a short hint, an example and the shape it is drawn as.
 
 It joins two sources. The word ladder (emotion_words.py) gives the 48 short
 words. content/emotions.json gives 30 fuller cards: a definition, how close
@@ -54,9 +54,9 @@ _CARD_ONLY = {
 
 # Mood names with no card of their own, so typing one still leads somewhere.
 _MOOD_ONLY = {
-    "happy": ("happy", "something good is lifting you"),
-    "flat": ("neutral", "not much of anything right now"),
-    "tired": ("tired", "low on energy"),
+    "happy": ("happy", "something good is lifting you", "Your friends surprised you on your birthday."),
+    "flat": ("neutral", "not much of anything right now", "The day went by, and none of it stood out."),
+    "tired": ("tired", "low on energy", "It's 4 p.m. and you'd give anything for a nap."),
 }
 
 # Ladder words with no card of their own borrow the next step from a close one.
@@ -90,7 +90,7 @@ def _build_words() -> Dict[str, Dict]:
             shape = MOOD_SHAPES[mood]
             # Vary energy and thoughts so words in one mood don't all look the same.
             words[item["word"]] = {
-                "mood": mood, "hint": item["hint"], "broad": False,
+                "mood": mood, "hint": item["hint"], "example": item["example"], "broad": False,
                 "shape": "hml"[(i + 1) % 3] + "frs"[i % 3] + shape[2:],
             }
     names = {e["id"]: e["name"].lower() for e in LIBRARY["emotions"]}
@@ -98,15 +98,15 @@ def _build_words() -> Dict[str, Dict]:
         name = names[entry["id"]]
         if name in _CARD_ONLY:
             mood, hint = _CARD_ONLY[name]
-            words[name] = {"mood": mood, "hint": hint}
+            words[name] = {"mood": mood, "hint": hint, "example": entry["situations"][0]["text"]}
         words[name].update(
             shape=CARD_SHAPES[name],
             # The mood names are broad too, so the page offers closer words.
             broad=entry["level"] == "broad" or name in EMOTION_WORDS,
             card=_card(entry, names),
         )
-    for word, (mood, hint) in _MOOD_ONLY.items():
-        words[word] = {"mood": mood, "hint": hint, "broad": True, "shape": MOOD_SHAPES[mood]}
+    for word, (mood, hint, example) in _MOOD_ONLY.items():
+        words[word] = {"mood": mood, "hint": hint, "example": example, "broad": True, "shape": MOOD_SHAPES[mood]}
     return words
 
 

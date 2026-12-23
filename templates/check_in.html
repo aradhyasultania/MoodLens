@@ -56,9 +56,9 @@
                     <h3>{{ mood_labels[mood] }}</h3>
                     <div>
                         <div class="word-line">
-                            {% for w in words %}<button type="button" style="--i: {{ loop.index0 }}" data-hint="{{ w.hint }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ w.word }}</button>{% endfor %}
+                            {% for w in words %}<button type="button" style="--i: {{ loop.index0 }}" data-hint="{{ w.hint }}. For example: {{ w.example }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ w.word }}</button>{% endfor %}
                         </div>
-                        <p class="word-hint" aria-live="polite">{{ words[0].word|capitalize }}: {{ words[0].hint }}.</p>
+                        <p class="word-hint" aria-live="polite">{{ words[0].word|capitalize }}: {{ words[0].hint }}. For example: {{ words[0].example }}</p>
                     </div>
                     <div class="word-shape" data-mood="{{ mood }}" aria-hidden="true"></div>
                 </div>
@@ -1045,7 +1045,7 @@
             const used = times ? `<em>You’ve used this ${times === 1 ? 'once' : `${times} times`}</em>` : '';
             const closest = item.word === closestWord ? '<em>Maybe closest to what you wrote</em>' : '';
             return `<button class="word-chip" aria-pressed="false" data-word="${escapeHTML(item.word)}"
-                        onclick="chooseWord(this.dataset.word)"><strong>${escapeHTML(item.word)}</strong><span>${escapeHTML(item.hint)}</span>${closest}${used}</button>`;
+                        onclick="chooseWord(this.dataset.word)"><strong>${escapeHTML(item.word)}</strong><span>${escapeHTML(item.hint)}</span><small>${escapeHTML(item.example)}</small>${closest}${used}</button>`;
         }
 
         async function renderWordLadder(result) {
@@ -1114,7 +1114,7 @@
         }
 
         function lockWord() {
-            const { word, hint, mood, step } = pickedWord;
+            const { word, hint, example, mood, step } = pickedWord;
             if (!updateStoredCheckIn(record => { record.chosen_word = word; })) {
                 document.getElementById('lockHint').textContent = 'That didn’t save. Your browser may be blocking storage for this site.';
                 return;
@@ -1124,6 +1124,7 @@
             box.innerHTML = `
                 <h1 class="prompt">You’re feeling ${escapeHTML(word)}.</h1>
                 <p class="lead">${escapeHTML(hint[0].toUpperCase() + hint.slice(1))}.</p>
+                <p class="example">For example: ${escapeHTML(example)}</p>
                 <p class="locked-note">Locked in and saved to your patterns.</p>
                 ${mood !== lastResult.emotion ? '<p>That’s different from MoodLens’s first guess, which is useful: you know yourself best.</p>' : ''}
                 <div class="next-step">
