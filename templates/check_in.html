@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 {% include "_head.html" %}
-    <title>MoodLens · Find the exact word for what you feel</title>
-    <meta name="description" content="A short check-in that helps you find the exact word for what you feel.">
+    <title>MoodLens · Find the exact word for how you feel</title>
+    <meta name="description" content="A short check-in that helps you find the exact word for how you feel.">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/check-in.css') }}">
 </head>
 <body data-step="welcomeStep">
@@ -14,7 +14,7 @@
         <!-- Welcome Step -->
         <section class="step welcome active" id="welcomeStep" aria-labelledby="welcomeMessage">
             <div class="hero mood-grey" id="hero">
-                <h1 class="visually-hidden" id="welcomeMessage">MoodLens: find the exact word for what you feel</h1>
+                <h1 class="visually-hidden" id="welcomeMessage">MoodLens: find the exact word for how you feel</h1>
                 <div class="hero-shape" id="heroShape" aria-hidden="true"></div>
                 <p class="hero-line" aria-hidden="true">I’m <span id="heroWord">fine</span>.</p>
                 <div class="ring">
@@ -25,7 +25,7 @@
                 </div>
                 <p class="welcome-back" id="welcomeBack" hidden></p>
                 <div class="hero-foot">
-                    <p class="lead">“Fine” is out of focus. Answer a few questions and find the exact word for what you feel.</p>
+                    <p class="lead">Find the exact word for how you feel.</p>
                     <div class="hero-actions">
                         <button class="btn primary" onclick="startCheckIn()">Start a check-in</button>
                         <a class="btn" href="/name">I have a word</a>
