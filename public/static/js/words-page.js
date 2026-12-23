@@ -19,10 +19,12 @@
             <i>${shapeSVG(WORDS[word].shape)}</i><span><b>${word}</b><small>${times}</small></span></button>`;
     }
 
+    $('#filters').innerHTML = FILTERS.map(f => `<button type="button" class="chip" data-filter="${f.id}">${f.name}</button>`).join('');
+
     function render() {
         used = Store.wordCounts(Store.history());
         $('#count').textContent = `${LIBRARY.filter(w => used[w]).length} of ${LIBRARY.length} words in focus`;
-        $('#filters').innerHTML = FILTERS.map(f => `<button type="button" class="chip" data-filter="${f.id}" aria-pressed="${f === filter}">${f.name}</button>`).join('');
+        document.querySelectorAll('#filters .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.filter === filter.id));
         $('#tiles').innerHTML = MOODS.map(m => {
             const words = LIBRARY.filter(w => WORDS[w].mood === m.mood && filter.test(w));
             return words.length ? `<section class="word-group"><h2 class="section-title">${m.label}</h2><div class="tiles">${words.map(tile).join('')}</div></section>` : '';
@@ -35,10 +37,14 @@
         filter = FILTERS.find(f => f.id === chip.dataset.filter);
         const update = () => {
             render();
-            $(`[data-filter="${filter.id}"]`).focus({ preventScroll: true });
+            const chosen = $(`[data-filter="${filter.id}"]`);
+            chosen.focus({ preventScroll: true });
+            // On a phone the filters are one row to swipe along.
+            const row = $('#filters');
+            row.scrollTo({ left: chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
         };
         // Tiles that stay glide to their new place, where the browser can do it.
-        if (document.startViewTransition && !still) document.startViewTransition(update);
+        if (document.startViewTransition && !still && !matchMedia('(pointer: coarse)').matches) document.startViewTransition(update);
         else update();
     });
     window.addEventListener('moodlens:account', render);

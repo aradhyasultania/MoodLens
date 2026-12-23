@@ -197,6 +197,10 @@
     .mood-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
     .mood-grid button { flex-direction: row; align-items: center; justify-content: flex-start; padding: 10px 12px; font-size: 1.05rem; }
     .mood-grid i { flex: none; width: 34px; }
+    /* One row to swipe along. The last one on screen is cut off, which shows there's more. */
+    #filters { position: relative; flex-wrap: nowrap; margin-inline: calc(-1 * var(--gutter)); margin-block: -8px; padding: 8px var(--gutter); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    #filters::-webkit-scrollbar { display: none; }
+    #filters .chip { flex: none; }
     .tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
     .tile { gap: 10px; min-height: 72px; padding: 10px; }
     .tile i { width: 36px; }
