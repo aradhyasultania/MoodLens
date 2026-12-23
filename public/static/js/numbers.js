@@ -5,6 +5,14 @@
 
     const percent = (part, whole) => whole ? `${Math.round(part / whole * 100)}%` : '–';
 
+    const average = (sum, count) => count ? (sum / count).toFixed(1) : '–';
+    // From the rounded averages, so the three figures always agree.
+    const change = ({ before, now, all }) => {
+        if (!all) return '–';
+        const by = (average(now, all) - average(before, all)).toFixed(1);
+        return by > 0 ? `+${by}` : by.replace('-', '−').replace('−0.0', '0.0');
+    };
+
     // Add up each step over rows of { day, step, total }.
     function addUp(rows) {
         const sum = {};
@@ -14,10 +22,20 @@
             const [yes, partly, no] = ['yes', 'little', 'no'].map(answer => n(`${question}_${answer}`));
             return { yes, partly, no, good: yes + partly, all: yes + partly + no };
         };
+        // One step for each pair of ratings: clarity_2_4 is 2 before and 4 now.
+        const clarity = { all: 0, up: 0, same: 0, down: 0, before: 0, now: 0 };
+        [1, 2, 3, 4, 5].forEach(before => [1, 2, 3, 4, 5].forEach(now => {
+            const times = n(`clarity_${before}_${now}`);
+            clarity.all += times;
+            clarity[now > before ? 'up' : now < before ? 'down' : 'same'] += times;
+            clarity.before += before * times;
+            clarity.now += now * times;
+        }));
         return {
-            people: n('first_check_in'), returned: n('returned'), cameBack: n('came_back'),
+            clarity, people: n('first_check_in'), returned: n('returned'), cameBack: n('came_back'),
             started: n('started'), finished: n('finished'), lockedIn: n('locked_in'), named: n('named'),
             checkIns: n('finished') + n('named'),
+            // Asked for part of December 23, 2026, before the ratings.
             clearer: { yes: n('clearer_yes'), same: n('clearer_same'), no: n('clearer_no'), good: n('clearer_yes'), all: n('clearer_yes') + n('clearer_same') + n('clearer_no') },
             action: answers('action'), later: answers('later')
         };
@@ -40,11 +58,18 @@
                 ['2. Finished', t.finished, `Answered the questions and saw their words. That’s ${percent(t.finished, t.started)} of check-ins started.`],
                 ['3. Locked in a word', t.lockedIn, `Chose the word that fits. That’s ${percent(t.lockedIn, t.finished)} of check-ins finished.`]
             ]],
-            ['Is it helping?', 'For the first question, the percentage counts only “Yes”. For the others, it also counts “A little”. People can skip these questions.', [
-                ['Is this a clearer word than you’d have come up with on your own?', percent(t.clearer.good, t.clearer.all),
-                    `${t.clearer.all ? `${t.clearer.yes} yes, ${t.clearer.same} about the same, ${t.clearer.no} no.` : 'No answers yet.'} Asked right after someone locks in a word MoodLens suggested.`],
+            ['Do people know their feelings better?', 'After locking in a word, people rate how well they knew what they were feeling, from 1 (no idea) to 5 (exactly). They can skip it.', [
+                ['Before the check-in', average(t.clarity.before, t.clarity.all), 'The average rating, out of 5.'],
+                ['Now', average(t.clarity.now, t.clarity.all), 'The average right after, out of 5.'],
+                ['Change', change(t.clarity), 'Now minus before.'],
+                ['Check-ins rated', t.clarity.all, `${t.clarity.up} went up, ${t.clarity.same} stayed the same, ${t.clarity.down} went down.`]
+            ]],
+            ['Is it helping?', 'Each percentage is the share of answers that were “Yes” or “A little”. People can skip these questions.', [
                 question('Did the action help?', t.action, 'Asked after someone tries a suggested action.'),
-                question('Did naming it help?', t.later, 'Asked about their last word, the next time they visit.')
+                question('Did naming it help?', t.later, 'Asked about their last word, the next time they visit.'),
+                // Only there if someone answered it.
+                ...(t.clearer.all ? [['Earlier question: Is this a clearer word than you’d have come up with on your own?', percent(t.clearer.good, t.clearer.all),
+                    `${t.clearer.yes} yes, ${t.clearer.same} about the same, ${t.clearer.no} no. Only “Yes” counts here.`]] : [])
             ]]
         ];
     }
@@ -54,7 +79,7 @@
         if (t.people < ENOUGH) return `Not enough people to quote yet. A line you can copy shows up here at ${ENOUGH} people, and you have ${t.people}.`;
         const parts = [`${t.people} people completed ${t.checkIns} emotional check-ins`];
         if (t.started >= ENOUGH) parts.push(`${percent(t.finished, t.started)} of guided check-ins were finished`);
-        if (t.clearer.all >= ENOUGH) parts.push(`${percent(t.clearer.good, t.clearer.all)} of ${t.clearer.all} answers said MoodLens led to a clearer word than they’d have found alone`);
+        if (t.clarity.all >= ENOUGH) parts.push(`people reported that how well they knew what they were feeling went from an average of ${average(t.clarity.before, t.clarity.all)} to ${average(t.clarity.now, t.clarity.all)} out of 5, across ${t.clarity.all} rated check-ins`);
         if (t.action.all >= ENOUGH) parts.push(`${percent(t.action.good, t.action.all)} of ${t.action.all} answers said a suggested action helped at least a little`);
         if (t.later.all >= ENOUGH) parts.push(`${percent(t.later.good, t.later.all)} of ${t.later.all} answers on a later visit said naming the feeling had helped at least a little`);
         return `Built and launched MoodLens: ${parts.join('; ')}.`;
@@ -103,7 +128,7 @@
             '“I have a word”': t => t.named, 'Came back': t => t.returned, 'After a week': t => t.cameBack
         });
         fill($('dayAnswers'), byDay, {
-            'Clearer word': t => share(t.clearer), 'Action helped': t => share(t.action), 'Naming helped': t => share(t.later)
+            'Clarity before': t => average(t.clarity.before, t.clarity.all), 'Clarity now': t => average(t.clarity.now, t.clarity.all), 'Rated': t => t.clarity.all, 'Action helped': t => share(t.action), 'Naming helped': t => share(t.later)
         });
         document.querySelectorAll('#ranges .chip').forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.days) === days)));
     }

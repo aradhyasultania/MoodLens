@@ -1,0 +1,10 @@
+{# Asked once a word is locked in. ask.js fills in the choices and counts them. #}
+<dialog class="sheet" id="claritySheet" aria-labelledby="clarityTitle">
+    <div class="sheet-head">
+        <h2 class="section-title" id="clarityTitle">How well did you know what you were feeling?</h2>
+        <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
+    </div>
+    <div class="ask scale" id="clarityBefore"></div>
+    <div class="ask scale" id="clarityNow"></div>
+    <button type="button" class="btn primary block" id="clarityDone">Done</button>
+</dialog>

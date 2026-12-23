@@ -97,10 +97,12 @@ declare
   address text := coalesce(current_setting('request.headers', true)::json ->> 'cf-connecting-ip', 'unknown');
   visitor_code text;
 begin
-  if step_name is null or step_name not in ('started', 'finished', 'locked_in', 'named', 'first_check_in',
-                                  'returned', 'came_back', 'clearer_yes', 'clearer_same', 'clearer_no',
+  -- clarity_2_4 is a rating of 2 before the check-in and 4 after it.
+  if step_name is null or step_name !~ '^clarity_[1-5]_[1-5]$' and step_name not in ('started', 'finished', 'locked_in', 'named', 'first_check_in',
+                                  'returned', 'came_back',
                                   'action_yes', 'action_little', 'action_no', 'later_yes', 'later_little', 'later_no',
                                   -- Earlier questions asked right after locking in. Kept so nothing is lost.
+                                  'clearer_yes', 'clearer_same', 'clearer_no',
                                   'fit_yes', 'fit_little', 'fit_no', 'helped_yes', 'helped_little', 'helped_no') then
     return;
   end if;
