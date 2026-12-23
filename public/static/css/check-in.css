@@ -284,6 +284,14 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
 .locked-word .btn { margin-top: 22px; }
 .next-step { margin-top: 32px; }
 .next-step .section-note { margin: 8px 0 0; }
+/* The words in their pop-up. Close stays in reach while they scroll. */
+.word-sheet { max-width: 760px; }
+.word-sheet .sheet-close { position: sticky; z-index: 3; top: 0; float: right; padding: 0 14px; margin: -8px -14px 0 12px; background: var(--surface); border-radius: 999px; }
+.word-sheet .prompt { font-size: clamp(1.7rem, 3vw, 2.2rem); }
+.word-sheet .word-chip { background: var(--ground); }
+.word-sheet .word-chip[aria-pressed="true"] { background: var(--ink); }
+.word-sheet .ask { margin-bottom: 0; }
+.word-sheet .lock-bar { bottom: 0; box-shadow: 0 0 0 5px var(--surface), 0 40px 0 var(--surface); }
 /* Stays in reach while the student looks through the words. */
 .lock-bar {
     position: sticky;

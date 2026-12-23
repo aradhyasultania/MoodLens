@@ -35,6 +35,13 @@
 
     {% include "_word_card.html" %}
     {% include "_ai_ask.html" %}
+    <dialog class="sheet" id="fitSheet" aria-labelledby="fitWord">
+        <div class="sheet-head">
+            <h2 class="section-title" id="fitWord"></h2>
+            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
+        </div>
+        <div class="ask" id="fit"></div>
+    </dialog>
     <script src="{{ url_for('static', filename='js/ask.js') }}"></script>
     <script src="{{ url_for('static', filename='js/name.js') }}"></script>
 </body>

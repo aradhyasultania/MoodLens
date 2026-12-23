@@ -37,17 +37,29 @@
     }
 
     // Right after locking in. The answer is only counted, not kept. `state` lasts
-    // for one check-in, so trying another word doesn't count twice.
-    function askFit(box, state) {
-        const reply = document.createElement('p');
-        reply.className = 'small';
-        reply.setAttribute('role', 'status');
+    // for one check-in, so trying another word doesn't count twice. `done` gets
+    // whether they'd like to pick another word.
+    function askFit(box, state, done) {
         ask(box, 'Does this word fit how you feel?', FITS, null, (value) => {
             if (!state.fitCounted) countAnswer('fit', value);
             state.fitCounted = true;
-            reply.textContent = value === 0 ? 'Good to know. “Change word” lets you try another.' : '';
+            if (value !== 0) return done(false);
+            const title = document.createElement('h3');
+            title.className = 'ask-title';
+            title.textContent = 'Want to try another word?';
+            const buttons = document.createElement('div');
+            buttons.className = 'chips';
+            buttons.append(...[['Pick another word', true], ['Keep this one', false]].map(([label, another]) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'btn';
+                button.textContent = label;
+                button.addEventListener('click', () => done(another));
+                return button;
+            }));
+            box.replaceChildren(title, buttons);
+            buttons.firstChild.focus();
         });
-        box.append(reply);
     }
 
     // Actions are remembered by name; one from a word card goes by its text.

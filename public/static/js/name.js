@@ -183,8 +183,7 @@
             <div class="buttons apart"><button type="button" class="btn quiet" id="back">Back</button><button type="button" class="btn primary" id="save">${verb} “${escapeHTML(feeling.word)}”</button></div>
             <p class="small" id="saveStatus" role="status"></p>`);
         lens.show({ colour: mood(feeling.mood).colour, shape: shapeOf(), soft: 0, word: feeling.word, note: capital(hint) });
-        const level = watchForCrisis($('#noteHelp'), `${feeling.word}\n${before.note || ''}`);
-        if (level === 'none') window.MoodLensSettings.askAi(about); // shows this step again with the right note
+        watchForCrisis($('#noteHelp'), `${feeling.word}\n${before.note || ''}`);
         $('#topics').addEventListener('click', (event) => {
             const chip = event.target.closest('.chip');
             if (!chip) return;
@@ -255,7 +254,6 @@
             <p class="lead">${escapeHTML(own ? 'Your own word, kept just as you said it.' : card.definition)}</p>
             ${own ? '' : `<p class="example">For example: ${escapeHTML(known(word).example)}</p>`}
             <p class="locked-note">Locked in and saved to your patterns.</p>
-            <div class="ask" id="fit"></div>
             <div class="buttons"><button type="button" class="btn" id="change">Change word</button>
                 ${card ? `<button type="button" class="btn quiet" data-card="${word}">What makes it different</button>` : ''}</div>
             <div class="section">
@@ -286,7 +284,6 @@
             });
             $('#breathe').hidden = !/slow breathing/.test(actions[shownAction].text);
         };
-        Ask.askFit($('#fit'), asked);
         showAction();
         if (actions.length > 1) {
             $('#another').addEventListener('click', () => {
@@ -304,7 +301,7 @@
         });
         if ($('#ai')) {
             $('#ai').addEventListener('click', () => {
-                Store.saveSettings({ ai: !aiOn() });
+                Store.saveAi(!aiOn());
                 $('#ai').setAttribute('aria-checked', String(aiOn()));
                 suggestWords();
             });
@@ -314,6 +311,18 @@
             });
             suggestWords();
         }
+        // Support lines come first, so nothing pops up over them.
+        if (level === 'none' && !asked.fitCounted) askFit();
+    }
+
+    function askFit() {
+        const sheet = $('#fitSheet');
+        $('#fitWord').textContent = `You’re feeling ${feeling.word}.`;
+        Ask.askFit($('#fit'), asked, (another) => {
+            sheet.close();
+            if (another) $('#change').click();
+        });
+        sheet.showModal();
     }
 
     // ---- Breathing with the shape: two short breaths in, one long breath out ----
@@ -343,7 +352,7 @@
     }
 
     // ---- Optional AI: closer words, only after the student has named it ----
-    const aiOn = () => Boolean(document.body.dataset.ai) && Store.settings().ai === true;
+    const aiOn = () => Boolean(document.body.dataset.ai) && Store.ai() === true;
 
     async function suggestWords() {
         const box = $('#aiWords');
@@ -363,6 +372,7 @@
             if (!box.isConnected || !aiOn()) return;
             if (data.risk !== 'none') {
                 box.replaceChildren();
+                $('#fitSheet').close();
                 $('#resultHelp').innerHTML = crisisHTML(data.risk);
                 $('#resultHelp').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
                 return;
@@ -391,9 +401,10 @@
     start();
     document.fonts.ready.then(fit);
     const given = new URLSearchParams(location.search).get('word');
-    if (given && known(given)) {
+    window.MoodLensSettings.askAi(() => {
+        if (!given || !known(given)) return;
         history.replaceState(null, '', '/name');
         feeling = { word: given, mood: WORDS[given].mood };
         about();
-    }
+    });
 })();

@@ -202,3 +202,27 @@ test('topics wait in this browser until their owner agrees to save them', () => 
     store.receive([rec('2026-12-01T10:00:00', { topic: 'Family' }), rec('2026-12-02T10:00:00')], []);
     assert.deepStrictEqual(store.unsaved().check_ins, []);
 });
+
+test('the AI answer follows the account, and "Delete everything" clears it', () => {
+    const first = create(memory());
+    first.setAccount(MAYA);
+    assert.strictEqual(first.ai(), undefined);
+    first.saveAi(false);
+    const { items } = first.outgoing();
+    assert.deepStrictEqual(items, [{ name: 'moodlens_ai', value: { on: false } }]);
+
+    const second = create(memory());
+    second.setAccount(MAYA);
+    assert.strictEqual(second.receive([], items), true);
+    assert.strictEqual(second.ai(), false); // so it isn't asked again here
+    second.eraseBrowser();
+    assert.strictEqual(second.ai(), undefined);
+});
+
+test('an AI answer given before accounts saved it still counts', () => {
+    const store = create(memory());
+    store.saveSettings({ ai: true });
+    assert.strictEqual(store.ai(), true);
+    store.saveAi(false);
+    assert.strictEqual(store.ai(), false);
+});

@@ -19,7 +19,7 @@
             <li><strong>Face, if you use it.</strong> Camera images are read inside your browser and never uploaded or saved. Only a few numbers describing your expression are sent, and they aren’t saved.</li>
             <li><strong>Voice, if you use it.</strong> Recordings are read inside your browser and never uploaded or saved. Only numbers such as pitch, loudness and pace are sent. Your browser keeps the numbers from your last few check-ins, so your voice can be compared with how you usually sound.</li>
             <li><strong>Naming a feeling yourself.</strong> Your word and note stay in your browser, where MoodLens checks them for signs of crisis.</li>
-            <li><strong>AI, if you say yes.</strong> MoodLens asks once, before you write anything, and nothing goes to the AI unless you say yes. You can change your answer after a check-in or in <a href="/account">settings</a>. If it’s on, your word and note, or a guided check-in’s suggested mood and what you wrote, are sent through MoodLens’s server to an AI model run by Cloudflare. It looks for closer words, and for signs of crisis the other checks missed, so the page can show you support lines. Nobody is alerted. MoodLens doesn’t save what was sent or what the AI said, and Cloudflare says it doesn’t keep it or train AI on it.</li>
+            <li><strong>AI, if you say yes.</strong> MoodLens asks once, before your first check-in starts, and nothing goes to the AI unless you say yes. You can change your answer after a check-in or in <a href="/account">settings</a>. It’s kept in your browser, and in your account if you’re signed in. If it’s on, your word and note, or a guided check-in’s suggested mood and what you wrote, are sent through MoodLens’s server to an AI model run by Cloudflare. It looks for closer words, and for signs of crisis the other checks missed, so the page can show you support lines. Nobody is alerted. MoodLens doesn’t save what was sent or what the AI said, and Cloudflare says it doesn’t keep it or train AI on it.</li>
         </ul>
         <p>The software that reads your face is downloaded from public file hosts, jsDelivr and Google. They can see your internet address, but not your camera.</p>
 
@@ -30,9 +30,10 @@
         <h2 class="section-title">If you sign in</h2>
         <p>An account is optional, and only for people 18 or older. After you sign in, MoodLens asks before it saves any check-ins to your account. If you agree, it saves:</p>
         <ul>
-            <li>The same check-in history, including what each check-in was about, your wellbeing check scores, and the numbers for how you usually sound. What you write is left out: notes, lesson answers and words MoodLens doesn’t know stay in your browser. So do your settings. If you agreed before check-ins asked what they were about, that part stays in your browser until you say yes to it in <a href="/account">settings</a>.</li>
+            <li>The same check-in history, including what each check-in was about, your wellbeing check scores, and the numbers for how you usually sound. What you write is left out: notes, lesson answers and words MoodLens doesn’t know stay in your browser. So do your other settings. If you agreed before check-ins asked what they were about, that part stays in your browser until you say yes to it in <a href="/account">settings</a>.</li>
             <li>What your sign-in shares, from the moment you sign in. Google shares your name, email address, profile picture link and an ID for your Google account. GitHub shares the same kinds of details and your username. If you sign in by email, it’s only your email address.</li>
             <li>The name you ask MoodLens to call you.</li>
+            <li>Whether AI may read what you write, so you aren’t asked again on another device. Only your yes or no is saved.</li>
             <li>Sign-in records, such as the time, internet address and browser type.</li>
         </ul>
         <p>MoodLens uses your Google or GitHub details only to sign you in, keep your history with your account, and greet you by name. It can’t see your Google password, messages, contacts or files.</p>

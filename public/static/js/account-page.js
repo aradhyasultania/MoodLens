@@ -55,7 +55,7 @@
     // ---- Settings ----
     function renderSettings() {
         const settings = Store.settings();
-        if ($('ai')) $('ai').setAttribute('aria-checked', String(settings.ai === true));
+        if ($('ai')) $('ai').setAttribute('aria-checked', String(Store.ai() === true));
         if ($('counts')) $('counts').setAttribute('aria-checked', String(Boolean(settings.counts_id)));
         if ($('uncounted')) $('uncounted').setAttribute('aria-checked', String(!window.MoodLensSettings.isCounted()));
         if (document.activeElement !== $('campus')) $('campus').value = settings.campus || '';
@@ -63,7 +63,7 @@
         $('dataCount').textContent = `${checkIns(Store.history().length)}${scores ? ` and ${scores} wellbeing check${scores === 1 ? '' : 's'}` : ''}, with your notes and settings, in one file.`;
     }
     if ($('ai')) $('ai').addEventListener('click', () => {
-        Store.saveSettings({ ai: !Store.settings().ai });
+        Store.saveAi(!Store.ai());
         renderSettings();
     });
     if ($('counts')) $('counts').addEventListener('click', () => {

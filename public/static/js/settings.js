@@ -69,15 +69,16 @@
     // `question` is fit, action or later: see ask.js.
     const countAnswer = (question, value) => countStep(`${question}_${{ 1: 'yes', 0.5: 'little', 0: 'no' }[value]}`);
 
-    // Ask once, before any writing, if AI may read it. Nothing is sent without a yes,
-    // and closing the question counts as a no.
-    function askAi(answered) {
+    // Ask once, before a check-in starts, if AI may read what they write. Nothing is
+    // sent without a yes, and closing the question counts as a no. Then carry on.
+    function askAi(carryOn) {
         const sheet = document.getElementById('aiAsk');
-        if (!sheet || Store.settings().ai !== undefined) return;
+        if (!sheet || Store.ai() !== undefined) return carryOn();
+        document.getElementById('aiAskAccount').hidden = !Store.account();
         sheet.returnValue = '';
         sheet.addEventListener('close', () => {
-            Store.saveSettings({ ai: sheet.returnValue === 'yes' });
-            if (answered) answered();
+            Store.saveAi(sheet.returnValue === 'yes');
+            carryOn();
         }, { once: true });
         sheet.showModal();
     }
