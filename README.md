@@ -1,6 +1,6 @@
 # MoodLens
 
-**Find the word for what you feel.**
+**Find the exact word for how you feel.**
 
 "I'm fine" doesn't say much. MoodLens is a short check-in for college students that helps you get from "fine" to something closer, like "swamped", "left out" or "hopeful".
 
