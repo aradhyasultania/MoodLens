@@ -97,10 +97,18 @@
             && Date.now() - new Date(last.timestamp) >= HOUR;
         box.hidden = !due;
         if (!due) return;
+        let answered = false;
         ask(box, `Last time, you felt ${last.chosen_word}. Did naming it help?`, HELPED, null, (value) => {
+            if (answered) return;
+            answered = true;
+            box.style.pointerEvents = 'none';
             countAnswer('later', value);
             Store.updateCheckIn(last.timestamp, r => { r.naming_helped = value; });
-            done(true);
+            // A beat, so the choice is visible.
+            setTimeout(() => {
+                box.style.pointerEvents = '';
+                done(true);
+            }, 550);
         });
         const skip = document.createElement('button');
         skip.type = 'button';

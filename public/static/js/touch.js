@@ -8,8 +8,10 @@
         const box = el.getBoundingClientRect();
         // From the keyboard there is no pointer, so it starts in the middle.
         const keyed = event.type === 'click';
-        const x = keyed ? box.left + box.width / 2 : event.clientX;
-        const y = keyed ? box.top + box.height / 2 : event.clientY;
+        // A fast pointer is already far away when it leaves; keep the spot on the
+        // button, or the colour wouldn't cover it.
+        const x = keyed ? box.left + box.width / 2 : Math.min(Math.max(event.clientX, box.left), box.right);
+        const y = keyed ? box.top + box.height / 2 : Math.min(Math.max(event.clientY, box.top), box.bottom);
         el.style.setProperty('--reach', `${Math.ceil(Math.hypot(box.width, box.height)) + 8}px`);
         // A word card's lines are coloured one by one, each from its own corner.
         const lines = el.classList.contains('word-chip') ? el.children : [];
