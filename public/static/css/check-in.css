@@ -2,7 +2,11 @@
 
 .step { display: none; }
 .step.active { display: block; }
-.flow .step.active, .refocus { animation: focus-in 0.45s ease-out; }
+.refocus { animation: focus-in 0.45s ease-out; }
+/* Steps slide in from the way the student is going. Support lines don't. */
+.flow .step.active > :not(#initialOptionsGrid, .help-panel, :has(.help-panel)) { animation: slide-in 0.45s var(--settle); }
+.flow .step.active > .refocus:not(:has(.help-panel)) { animation: slide-in 0.45s var(--settle), focus-in 0.45s ease-out; }
+#nextInitialBtn:not(:disabled), #lockButton:not(:disabled) { animation: ready 0.4s ease-out; }
 
 /* ---- Hero ---- */
 .hero {
@@ -90,6 +94,10 @@
 #later .chips { justify-content: center; gap: clamp(8px, 1vw, 12px); margin-bottom: 16px; }
 #later .chip { min-height: 60px; padding-inline: clamp(18px, 2vw, 28px); border-color: var(--ink); font-size: 1.2rem; font-weight: 600; }
 #later .btn { font-size: 1.1rem; }
+/* The question rises in, and so does the home page once it's answered. */
+#later > *, .answered :is(.hero-line, .ring, .welcome-back, .hero-foot) { animation: rise-in 0.5s var(--settle) backwards; }
+#later > :nth-child(2) { animation-delay: 0.08s; }
+#later > :nth-child(3) { animation-delay: 0.16s; }
 .hero-foot {
     position: relative;
     display: flex;
@@ -172,7 +180,7 @@
 .closing { position: relative; padding: clamp(80px, 11vw, 160px) var(--gutter) 0; text-align: center; color: #fff; background: var(--ink); overflow: hidden; }
 .closing h2 { font-size: clamp(3rem, 10vw, 10rem); line-height: 0.95; letter-spacing: -0.065em; margin-bottom: 40px; }
 .closing .btn.primary { min-height: 64px; padding-inline: 36px; font-size: 1.25rem; color: var(--ink); background: #fff; border-color: #fff; }
-.closing .btn.primary:hover { background: var(--mood-yellow); border-color: var(--mood-yellow); }
+.closing .btn.primary { --fill: var(--mood-yellow); --on-fill: var(--ink); }
 .closing :focus-visible { outline-color: #fff; }
 .crowd { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1vw; max-width: 1500px; margin: clamp(40px, 6vw, 90px) auto -7vw; }
 .crowd > div { color: var(--mood); }
@@ -275,9 +283,7 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
 .word-chip small { margin-top: 4px; font-size: 1rem; color: var(--muted); }
 .word-chip em { font-style: normal; font-weight: 600; }
 .word-chip .closest { order: -1; align-self: flex-start; padding: 3px 12px; margin-bottom: 6px; font-size: 1rem; color: var(--ink); background: var(--ground); border-radius: 999px; }
-.word-chip:hover { border-color: var(--ink); }
-.word-chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.word-chip[aria-pressed="true"] small { color: #D8D6E0; }
+.word-chip small { --on-fill: #D8D6E0; }
 .ai-help { margin-top: 28px; }
 #aiWords { margin-top: 16px; }
 .locked-word { padding-top: 0; border-top: 0; }
@@ -321,7 +327,7 @@ body[data-picking] .section-note { max-width: none; }
     box-shadow: 0 0 0 5px var(--ground); /* apart from a chosen word right behind it */
     animation: focus-in 0.3s ease-out;
 }
-.lock-bar .btn { flex-shrink: 0; max-width: 100%; color: var(--ink); background: #fff; border-color: #fff; }
+.lock-bar .btn { --fill: #D3D0DE; --on-fill: var(--ink); flex-shrink: 0; max-width: 100%; color: var(--ink); background: #fff; border-color: #fff; }
 .lock-bar .btn:disabled { opacity: 0.6; }
 .lock-bar .btn:focus-visible { outline-color: #fff; }
 

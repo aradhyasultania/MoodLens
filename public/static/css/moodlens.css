@@ -36,6 +36,8 @@
     --radius: 18px;
     --gutter: clamp(20px, 4vw, 56px);
     --bar: 72px;
+    --settle: cubic-bezier(.2, .8, .2, 1);
+    --spring: cubic-bezier(.3, 1.6, .5, 1);
     --ticks: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 10px);
 }
 
@@ -98,7 +100,6 @@ button { font: inherit; color: inherit; }
     font-weight: 500;
     text-decoration: none;
 }
-.tabs a:hover { text-decoration: underline; }
 .tabs a[aria-current="page"] { background: var(--ink); color: #fff; text-decoration: none; }
 
 .settings-link {
@@ -111,7 +112,6 @@ button { font: inherit; color: inherit; }
     text-decoration: none;
     border-radius: 999px;
 }
-.settings-link:hover { text-decoration: underline; }
 .settings-link[aria-current="page"] { background: var(--ink); color: #fff; text-decoration: none; }
 
 .help-link {
@@ -124,7 +124,6 @@ button { font: inherit; color: inherit; }
     border-radius: 999px;
     cursor: pointer;
 }
-.help-link:hover { background: var(--ink); color: #fff; }
 
 @media (max-width: 720px) {
     :root { --bar: 64px; }
@@ -213,15 +212,11 @@ button { font: inherit; color: inherit; }
     border-radius: 999px;
     cursor: pointer;
 }
-.btn:hover { background: var(--ink); color: #fff; }
-.btn { transition: background-color 0.18s, color 0.18s, transform 0.18s; }
-.btn:active { transform: scale(0.96); }
 .btn:disabled { opacity: 0.35; cursor: not-allowed; background: transparent; color: inherit; }
 .btn.primary, .btn.help { background: var(--ink); color: #fff; }
-.btn.primary:hover, .btn.help:hover { background: #3A3348; }
+.btn.primary, .btn.help { --fill: #4A4062; }
 .btn.primary:disabled { background: var(--ink); color: #fff; }
 .btn.quiet { border-color: transparent; padding-inline: 4px; text-decoration: underline; }
-.btn.quiet:hover { background: none; color: var(--ink); text-decoration-thickness: 2px; }
 .btn.block { width: 100%; }
 
 .actions {
@@ -250,10 +245,7 @@ button { font: inherit; color: inherit; }
     border-radius: var(--radius);
     cursor: pointer;
 }
-.choice { transition: transform 0.25s cubic-bezier(.2, .8, .2, 1), border-color 0.15s; }
-.choice:hover, .choice:focus-visible { border-color: var(--ink); }
-@media (hover: hover) { .choice:hover { transform: translateX(10px); } }
-.choice[aria-checked="true"] { background: var(--ink); color: #fff; }
+.choice:focus-visible { border-color: var(--ink); }
 
 /* ---- Word chips ---- */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -266,8 +258,6 @@ button { font: inherit; color: inherit; }
     border-radius: 999px;
     cursor: pointer;
 }
-.chip:hover { border-color: var(--ink); }
-.chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
 
 /* ---- Switch ---- */
 .switch {
@@ -361,8 +351,8 @@ button { font: inherit; color: inherit; }
     border-bottom: 1px solid var(--line);
     cursor: pointer;
 }
-.row-title { font-weight: 600; font-size: 1.2rem; }
-.row:hover .row-title { text-decoration: underline; text-decoration-thickness: 2px; }
+.row-title { font-weight: 600; font-size: 1.2rem; transition: translate 0.35s var(--settle); }
+@media (hover: hover) { .row:hover .row-title { translate: 10px 0; } }
 .row-meta { color: var(--muted); white-space: nowrap; }
 
 /* ---- Crisis / help ---- */
@@ -437,7 +427,89 @@ main { overflow-x: clip; }
 }
 @keyframes bloom { from { transform: scale(0); } }
 
-/* Headings sharpen one word at a time as they scroll in (class set by script). */
+/* ---- How things respond ----
+   Pointing at a button blooms its colour from where the pointer came in
+   (touch.js sets --x, --y and --reach). Pressing gives a little, letting go
+   springs back. Chosen answers and words fill the same way. */
+@property --bloom { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --ink-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --tint-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
+.btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .switch, .sheet-close, .link, .week-word {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.35s var(--settle), scale 0.35s var(--spring), --ink-r 0.5s cubic-bezier(.4, .2, .2, 1), --tint-r 0.5s cubic-bezier(.4, .2, .2, 1), border-color 0.2s, opacity 0.25s, text-underline-offset 0.25s, outline-offset 0.2s;
+}
+:is(.btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .sheet-close, .link, .week-word):active:not(:disabled) { scale: 0.96; }
+
+/* Everything is painted by the button itself, from the front: the letters, the
+   ink, the light tint. The letters change colour exactly where the ink's edge
+   crosses them, so they can always be read. */
+.btn:not(.quiet, :disabled), .help-link, .choice, .chip, .word-chip, .word-chip > :not(.closest), .option-card, .mood-grid button, .near button {
+    --at: var(--x, 50%) var(--y, 50%);
+    --letters: radial-gradient(circle at var(--at), var(--on-fill, #fff) calc(var(--ink-r) - 1px), currentColor var(--ink-r));
+    --ink-fill: radial-gradient(circle at var(--at), var(--fill, var(--ink)) calc(var(--ink-r) - 1px), transparent var(--ink-r));
+    --tint-fill: radial-gradient(circle at var(--at), var(--tint, #E3E4EB) calc(var(--tint-r) - 1px), transparent var(--tint-r));
+    background-origin: border-box !important;
+}
+.btn:not(.quiet, :disabled), .help-link, .choice, .chip {
+    background-image: var(--letters), var(--ink-fill), var(--tint-fill) !important;
+    background-clip: text, border-box, border-box !important;
+    -webkit-text-fill-color: transparent;
+}
+.word-chip, .option-card, .mood-grid button, .near button { background-image: var(--ink-fill), var(--tint-fill) !important; }
+.word-chip > :not(.closest) { background-image: var(--letters); background-clip: text; -webkit-text-fill-color: transparent; }
+@media (forced-colors: active) {
+    .btn, .help-link, .choice, .chip, .word-chip > * { -webkit-text-fill-color: currentColor !important; }
+}
+
+.btn:active, .help-link:active, .choice[aria-checked="true"], .chip[aria-pressed="true"], .word-chip[aria-pressed="true"] { --ink-r: var(--reach, 600px); }
+.choice:active, .chip:active, .word-chip:active, .option-card:active, .mood-grid button:active, .near button:active { --tint-r: var(--reach, 600px); }
+
+@media (hover: hover) {
+    .btn:hover, .help-link:hover { --ink-r: var(--reach, 600px); }
+    .choice:hover, .chip:hover, .word-chip:hover, .option-card:hover, .mood-grid button:hover, .near button:hover { --tint-r: var(--reach, 600px); }
+    .btn:not(.quiet):hover:not(:disabled) { transform: translateY(-2px); }
+    .btn.quiet:hover:not(:disabled), .link:hover, .sheet-close:hover { text-underline-offset: 7px; }
+    .choice:hover { border-color: var(--ink); transform: translateX(10px); }
+    .chip:hover { border-color: var(--ink); transform: translateY(-2px); }
+    .word-chip:hover { border-color: var(--ink); transform: translateY(-4px); }
+    .tabs a:not([aria-current]):hover, .settings-link:not([aria-current]):hover { background: rgba(23, 19, 31, 0.1); }
+    .switch:hover::after { scale: 1.12; }
+}
+.tabs a, .settings-link { transition: background-color 0.25s, scale 0.35s var(--spring); }
+.tabs a:active, .settings-link:active { scale: 0.95; }
+.switch { transition: background-color 0.2s, outline-offset 0.2s; }
+.switch::after { transition: transform 0.4s var(--spring), scale 0.3s var(--spring), background-color 0.2s; }
+
+/* Opening things. Support lines are always there at once: nothing that shows
+   them moves or fades in. */
+@keyframes slide-in { from { translate: var(--from, 28px) 0; opacity: 0; } }
+@keyframes rise-in { from { translate: 0 28px; opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes ready { 40% { scale: 1.05; } }
+.choice { animation: slide-in 0.45s var(--settle) backwards; }
+.choice:nth-of-type(2) { animation-delay: 0.04s; }
+.choice:nth-of-type(3) { animation-delay: 0.08s; }
+.choice:nth-of-type(4) { animation-delay: 0.12s; }
+.choice:nth-of-type(n + 5) { animation-delay: 0.16s; }
+dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s var(--settle); }
+.refocus:has(.help-panel) { animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+    :root { interpolate-size: allow-keywords; }
+    dialog.sheet[open]:not(#helpSheet)::backdrop { animation: fade-in 0.3s; }
+    details::details-content { height: 0; overflow: clip; transition: height 0.4s var(--settle), content-visibility 0.4s allow-discrete; }
+    details[open]::details-content { height: auto; }
+}
+
+/* Moving between pages: a quick cross-fade, and the menu's marker slides over. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    .tabs a[aria-current="page"] { view-transition-name: tab; }
+    ::view-transition { pointer-events: none; }
+    ::view-transition-group(*) { animation-duration: 0.28s; animation-timing-function: var(--settle); }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+}
 
 .footer {
     display: flex;
@@ -456,7 +528,23 @@ main { overflow-x: clip; }
 /* ---- A question about whether something helped ---- */
 .ask { margin: 24px 0; }
 .ask-title { margin-bottom: 12px; font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
-.sheet .ask .chip { background: var(--ground); }
-.sheet .ask .chip[aria-pressed="true"] { background: var(--ink); }
-.scale .chips { display: grid; grid-template-columns: repeat(5, 1fr); }
-.scale-ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: 1rem; color: var(--muted); }
+.sheet .ask .chip { --tint: #D9DAE4; background: var(--ground); }
+#tried .chips { animation: rise-in 0.4s var(--settle); }
+#clarityDone:not(:disabled) { animation: ready 0.4s ease-out; }
+/* Two ratings read like a small table: what's asked on the left, the same five
+   numbers lined up on the right. On a phone, each label sits above its row. */
+#claritySheet .section-title { margin: 0; line-height: 1.15; text-wrap: balance; }
+#claritySheet .sheet-close { margin-top: -8px; }
+.scale { display: grid; grid-template-columns: 11em minmax(0, 1fr); align-items: center; gap: 8px 12px; margin: 0; }
+.scale .ask-title { grid-area: 2 / 1; margin: 0; }
+.scale .chips { grid-area: 2 / 2; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.scale .chip { min-height: 52px; padding: 0; font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.scale-ends { grid-area: 1 / 2; display: flex; justify-content: space-between; margin: 0; padding-inline: 4px; font-size: 1rem; color: var(--muted); }
+#clarityBefore { margin-top: 28px; }
+#clarityNow { margin-top: 6px; }
+#clarityDone { margin-top: 32px; }
+@media (max-width: 519px) {
+    .scale { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .scale > * { grid-area: auto !important; }
+    #clarityNow { margin-top: 24px; }
+}

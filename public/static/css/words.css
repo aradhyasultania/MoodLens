@@ -67,7 +67,6 @@
     border: 2px solid transparent;
     border-radius: var(--radius);
     cursor: pointer;
-    transition: border-color 0.15s, transform 0.35s cubic-bezier(.2, .8, .2, 1);
 }
 .suggestions button { max-width: 330px; padding: 12px 20px; line-height: 1.25; animation: focus-in 0.3s ease-out; }
 .suggestions b { display: block; font-size: 1.35rem; letter-spacing: -0.03em; }
@@ -81,7 +80,7 @@
 @media (hover: hover) {
     .mood-grid button:hover { transform: translateY(-6px); }
     .mood-grid button:hover i { transform: scale(1.15); }
-    .option-card:hover { transform: translateY(-3px); }
+    .option-card:hover, .near button:hover, .suggestions button:hover { transform: translateY(-4px); }
 }
 
 /* ---- Steps ---- */
@@ -124,13 +123,13 @@
     overflow: hidden;
     cursor: pointer;
 }
-.tile::before { content: ""; position: absolute; inset: 0; background: var(--mood); clip-path: circle(0 at 44px 50%); transition: clip-path 0.55s cubic-bezier(.2, .8, .2, 1); }
+.tile::before { content: ""; position: absolute; inset: 0; background: var(--mood); clip-path: circle(var(--bloom) at var(--x, 44px) var(--y, 50%)); transition: --bloom 0.6s cubic-bezier(.4, .2, .2, 1); }
 .tile > * { position: relative; }
 .tile i { flex: none; width: 56px; color: var(--mood); transition: color 0.25s, transform 0.7s cubic-bezier(.2, .8, .2, 1), filter 0.4s; }
 .tile.unused i { color: #B4B3C0; filter: blur(3px); }
 .tile b { display: block; font-size: 1.35rem; line-height: 1.1; letter-spacing: -0.04em; }
 .tile small { font-size: 0.95rem; color: var(--muted); transition: color 0.2s; }
-.tile:hover::before, .tile:focus-visible::before { clip-path: circle(150% at 44px 50%); }
+.tile:hover::before, .tile:focus-visible::before { --bloom: 150%; }
 .tile:hover i, .tile:focus-visible i { color: #fff; filter: none; transform: scale(1.08); }
 .tile:hover small, .tile:focus-visible small { color: var(--ink); }
 

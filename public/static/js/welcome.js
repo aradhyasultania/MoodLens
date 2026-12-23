@@ -29,7 +29,10 @@
         asking = !$('later').hidden;
         $('welcomeStep').classList.toggle('asking', asking);
         if (asking && !wasAsking) showAsking(last);
-        if (!asking && wasAsking) showHero();
+        if (!asking && wasAsking) {
+            $('welcomeStep').classList.add('answered');
+            showHero();
+        }
     }
 
     // ---- Hero: turning the ring takes a feeling from vague to exact ----
