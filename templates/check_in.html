@@ -44,7 +44,7 @@
                         <div class="demo demo-note" aria-hidden="true"><span>Two papers due Friday.</span></div></li>
                     <li><div class="how-shape" data-soft="1.1" data-answers='{"energy_level":"high","thoughts":"racing","physical":"tense"}'></div><h3>Add your voice or face</h3><p>Optional. Your body sometimes says something your words don’t.</p>
                         <div class="demo demo-voice" aria-hidden="true">{% for i in range(22) %}<i style="--n: {{ (i * 37) % 23 }}"></i>{% endfor %}</div></li>
-                    <li><div class="how-shape mood-red named" data-soft="0" data-answers='{"energy_level":"high","thoughts":"racing","physical":"tense","feeling_like":"screaming"}'></div><h3>Pick the word</h3><p>MoodLens suggests a direction. You decide which word is true.</p>
+                    <li><div class="how-shape mood-plum named" data-soft="0" data-answers='{"energy_level":"high","thoughts":"racing","physical":"tense","feeling_like":"screaming"}'></div><h3>Pick the word</h3><p>MoodLens suggests a direction. You decide which word is true.</p>
                         <div class="demo demo-pills" aria-hidden="true"><span>behind</span><span class="on">swamped</span></div></li>
                 </ol>
             </div>
@@ -52,7 +52,7 @@
             <div class="words" aria-labelledby="wordsTitle">
                 <h2 class="display focus-read" id="wordsTitle">{{ word_count }} words that aren’t “fine”</h2>
                 {% for mood, words in emotion_words.items() %}
-                <div class="word-band mood-{{ mood_family[mood] }}">
+                <div class="word-band mood-{{ mood_colour[mood] }}">
                     <h3>{{ mood_labels[mood] }}</h3>
                     <div>
                         <div class="word-line">
@@ -101,7 +101,7 @@
                 <h2>So, how are you?</h2>
                 <button class="btn primary" onclick="startCheckIn()">Start a check-in</button>
                 <div class="crowd" id="crowd" aria-hidden="true">
-                    <div class="mood-blue"></div><div class="mood-red"></div><div class="mood-yellow"></div><div class="mood-green"></div><div class="mood-grey"></div>
+                    <div class="mood-blue"></div><div class="mood-plum"></div><div class="mood-yellow"></div><div class="mood-green"></div><div class="mood-grey"></div>
                 </div>
             </div>
             {% include "_footer.html" %}
@@ -291,7 +291,7 @@
         }
 
         function setLensMood(mood) {
-            window.MoodLensShape.bloom(document.getElementById('lens'), mood ? MOOD_FAMILY[mood] || 'grey' : 'none');
+            window.MoodLensShape.bloom(document.getElementById('lens'), mood ? MOOD_COLOUR[mood] || 'grey' : 'none');
         }
 
         // Replay the focus-in motion when content changes inside the same step.
@@ -859,12 +859,12 @@
             }[ch]));
         }
 
-        // Mood Meter families: colour carries meaning (energy x pleasantness), not decoration.
-        const MOOD_FAMILY = {{ mood_family|tojson }};
+        // One colour per mood: colour carries meaning, not decoration.
+        const MOOD_COLOUR = {{ mood_colour|tojson }};
         const MOOD_LABELS = {{ mood_labels|tojson }};
 
         function moodDot(mood) {
-            return `<span class="mood-dot mood-${MOOD_FAMILY[mood] || 'grey'}" aria-hidden="true"></span>`;
+            return `<span class="mood-dot mood-${MOOD_COLOUR[mood] || 'grey'}" aria-hidden="true"></span>`;
         }
 
         function bodyCueHTML(title, reflection) {

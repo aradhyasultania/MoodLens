@@ -21,11 +21,16 @@
 
     /* Mood fields (energy x pleasantness, as in the Mood Meter).
        Ink text passes 4.5:1 on all of them. */
-    --mood-red: #FF5A72;     /* high energy, unpleasant */
-    --mood-yellow: #FFC526;  /* high energy, pleasant */
-    --mood-blue: #86ACFF;    /* low energy, unpleasant */
-    --mood-green: #55CB8F;   /* low energy, pleasant */
-    --mood-grey: #BFBECB;
+/* One colour per mood. Chosen together so they stay apart for colour-blind
+       students too, with dark text readable on each: change one, check them all. */
+    --mood-red: #F8485F;     /* frustrated */
+    --mood-pink: #F493D3;    /* anxious */
+    --mood-plum: #BC5FC8;    /* overwhelmed */
+    --mood-blue: #6F93FF;    /* sad */
+    --mood-sky: #B5DEFA;     /* tired */
+    --mood-yellow: #FFCF33;  /* happy */
+    --mood-green: #5AC884;   /* calm */
+    --mood-grey: #96959F;    /* flat */
 
     --font: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
     --radius: 18px;
@@ -374,6 +379,9 @@ dialog.sheet::backdrop { background: rgba(23, 19, 31, 0.55); }
 
 /* ---- Moods ---- */
 .mood-red { --mood: var(--mood-red); }
+.mood-pink { --mood: var(--mood-pink); }
+.mood-plum { --mood: var(--mood-plum); }
+.mood-sky { --mood: var(--mood-sky); }
 .mood-yellow { --mood: var(--mood-yellow); }
 .mood-blue { --mood: var(--mood-blue); }
 .mood-green { --mood: var(--mood-green); }

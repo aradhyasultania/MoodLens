@@ -2,7 +2,7 @@
 // one, say what it's about, and get one thing to try.
 
 (function () {
-    const { WORDS, MOODS, FALLBACK, BLANK, still, $, $$, escapeHTML, capital, shapeSVG, mood, familyOf, refocus, toast,
+    const { WORDS, MOODS, FALLBACK, BLANK, still, $, $$, escapeHTML, capital, shapeSVG, mood, colourOf, refocus, toast,
         panel, crisisHTML, watchForCrisis, actionHTML, nearHTML } = window.MoodLensWords;
     const Store = window.MoodLensStore;
     const TOPICS = ['Classes', 'An exam', 'Roommate', 'Friends', 'Relationship', 'Home', 'Money', 'A rejection', 'Something else'];
@@ -59,9 +59,9 @@
         return [...new Set(found)].slice(0, innerWidth < 720 ? 3 : 5);
     }
 
-    const look = (family, shape, soft) => hero.show({ family, shape, soft: soft ? LOOSE : 0, origin: innerWidth > 860 ? '74% 40%' : '60% 40%' });
+    const look = (colour, shape, soft) => hero.show({ colour, shape, soft: soft ? LOOSE : 0, origin: innerWidth > 860 ? '74% 40%' : '60% 40%' });
     const moodButtons = () => `<div class="mood-grid">${MOODS.map(m => `
-        <button type="button" class="mood-${m.family}" data-mood="${m.mood}"><i>${shapeSVG(m.shape)}</i>${m.label}</button>`).join('')}</div>`;
+        <button type="button" class="mood-${m.colour}" data-mood="${m.mood}"><i>${shapeSVG(m.shape)}</i>${m.label}</button>`).join('')}</div>`;
 
     const typed = () => input.value.trim().toLowerCase().replace(/\s+/g, ' ');
     let shown = null;
@@ -70,7 +70,7 @@
         const text = typed();
         const found = text ? matches(text) : [];
         const close = found[0] && (found[0] === text || (text.length > 1 && found[0].startsWith(text)));
-        if (close) look(familyOf(found[0]), WORDS[found[0]].shape, found[0] !== text);
+        if (close) look(colourOf(found[0]), WORDS[found[0]].shape, found[0] !== text);
         else look('none', BLANK, true);
         $('#suggestions').hidden = watchForCrisis($('#sayHelp'), text) !== 'none';
 
@@ -128,8 +128,8 @@
     $('#suggestions').addEventListener('pointerover', (event) => {
         const button = event.target.closest('button');
         if (!button) return;
-        if (button.dataset.word) look(familyOf(button.dataset.word), WORDS[button.dataset.word].shape, false);
-        else look(mood(button.dataset.mood).family, mood(button.dataset.mood).shape, true);
+        if (button.dataset.word) look(colourOf(button.dataset.word), WORDS[button.dataset.word].shape, false);
+        else look(mood(button.dataset.mood).colour, mood(button.dataset.mood).shape, true);
     });
     $('#suggestions').addEventListener('pointerleave', suggest);
 
@@ -137,7 +137,7 @@
     function narrow() {
         const broad = feeling.word;
         const closer = Object.keys(WORDS).filter(w => WORDS[w].mood === feeling.mood && w !== broad);
-        const base = { family: familyOf(broad), shape: WORDS[broad].shape, soft: LOOSE, word: broad, note: 'Point at a word to see it come into focus.' };
+        const base = { colour: colourOf(broad), shape: WORDS[broad].shape, soft: LOOSE, word: broad, note: 'Point at a word to see it come into focus.' };
         step(`
             <h1 class="prompt">${capital(broad)} covers a lot. Which word is closer?</h1>
             <div class="options">${closer.map(w => `<button type="button" class="option-card" data-word="${w}"><b>${w}</b><span>${escapeHTML(WORDS[w].hint)}</span></button>`).join('')}</div>
@@ -180,7 +180,7 @@
             <div id="noteHelp"></div>
             <div class="buttons apart"><button type="button" class="btn quiet" id="back">Back</button><button type="button" class="btn primary" id="save">${verb} “${escapeHTML(feeling.word)}”</button></div>
             <p class="small" id="saveStatus" role="status"></p>`);
-        lens.show({ family: mood(feeling.mood).family, shape: shapeOf(), soft: 0, word: feeling.word, note: `${capital(hint)}.` });
+        lens.show({ colour: mood(feeling.mood).colour, shape: shapeOf(), soft: 0, word: feeling.word, note: `${capital(hint)}.` });
         watchForCrisis($('#noteHelp'), `${feeling.word}\n${before.note || ''}`);
         $('#topics').addEventListener('click', (event) => {
             const chip = event.target.closest('.chip');
@@ -270,7 +270,7 @@
                 <div id="aiWords" aria-live="polite"></div>
             </div>` : ''}
             <div class="section buttons"><a class="btn primary" href="/history">See your patterns</a><button type="button" class="btn" id="again">Check in again</button></div>`);
-        lens.show({ family: mood(feeling.mood).family, shape: shapeOf(), soft: 0, word, note: feeling.isNew && card ? 'A new word for your collection.' : 'Saved to your patterns.' });
+        lens.show({ colour: mood(feeling.mood).colour, shape: shapeOf(), soft: 0, word, note: feeling.isNew && card ? 'A new word for your collection.' : 'Saved to your patterns.' });
         lens.pulse();
 
         const showAction = () => {

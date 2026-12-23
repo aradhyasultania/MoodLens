@@ -31,6 +31,7 @@
     font-size: clamp(4rem, 15.5vw, 16rem);
     line-height: 0.92;
     letter-spacing: -0.065em;
+    white-space: nowrap;
 }
 .hero-line span { display: inline-block; filter: blur(var(--word-blur, 0)); will-change: filter; }
 

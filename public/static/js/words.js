@@ -23,7 +23,7 @@
     const drawn = {};
     const shapeSVG = (code) => drawn[code] || (drawn[code] = Shape.shapeSVG(answers(code)));
     const mood = (name) => MOODS.find(m => m.mood === name);
-    const familyOf = (word) => mood(WORDS[word].mood).family;
+    const colourOf = (word) => mood(WORDS[word].mood).colour;
 
     // What to draw for a check-in: the student's own answers, or their word's shape.
     function answersFor(checkIn) {
@@ -67,7 +67,7 @@
                     code = next.shape;
                     shape.set(answers(code));
                 }
-                if (next.family) Shape.bloom(root, next.family, next.origin);
+                if (next.colour) Shape.bloom(root, next.colour, next.origin);
                 if (next.soft !== undefined) shape.soften(next.soft);
                 const word = $('.panel-word', root);
                 if (next.word !== undefined && word.textContent !== next.word) {
@@ -113,7 +113,7 @@
         <p class="act-title">${escapeHTML(action.text)}</p>
         <p>${escapeHTML(action.why)} <a class="small" href="${escapeHTML(action.source.url)}" target="_blank" rel="noopener">${escapeHTML(action.source.title)}</a></p>`;
     const nearHTML = (items) => `<div class="near">${items.map(({ word, text, attr }) => `
-        <button type="button" ${attr}="${word}" class="mood-${familyOf(word)}"><i>${shapeSVG(WORDS[word].shape)}</i><span><b>${word}</b>${text}</span></button>`).join('')}</div>`;
+        <button type="button" ${attr}="${word}" class="mood-${colourOf(word)}"><i>${shapeSVG(WORDS[word].shape)}</i><span><b>${word}</b>${text}</span></button>`).join('')}</div>`;
 
     const card = document.getElementById('wordCard');
     let cardPanel = null;
@@ -126,7 +126,7 @@
         const last = Store.history().filter(r => r.chosen_word === word).pop();
         cardPanel = cardPanel || panel($('.panel', card));
         cardPanel.show({
-            shape, family: familyOf(word), word,
+            shape, colour: colourOf(word), word,
             note: last ? `Last used ${new Date(last.timestamp).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}` : 'You haven’t used this one yet.'
         });
         const body = document.getElementById('wordCardBody');
@@ -158,6 +158,6 @@
 
     window.MoodLensWords = {
         WORDS, MOODS, CATEGORIES, FALLBACK, BLANK, still, $, $$, escapeHTML, capital, answers, answersFor, shapeSVG,
-        mood, familyOf, refocus, toast, panel, crisisHTML, watchForCrisis, actionHTML, nearHTML
+        mood, colourOf, refocus, toast, panel, crisisHTML, watchForCrisis, actionHTML, nearHTML
     };
 })();

@@ -20,7 +20,7 @@ from flask import Flask, Response, jsonify, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
 
 from src.core.emotion_detector import UnifiedEmotionDetector
-from src.core.emotion_words import EMOTION_WORDS, MOOD_FAMILY, MOOD_LABELS
+from src.core.emotion_words import EMOTION_WORDS, MOOD_COLOUR, MOOD_LABELS
 from src.core.face_signals import (
     InvalidFaceSignals,
     build_reflection,
@@ -181,7 +181,7 @@ def index():
         "check_in.html",
         emotion_words=EMOTION_WORDS,
         mood_labels=MOOD_LABELS,
-        mood_family=MOOD_FAMILY,
+        mood_colour=MOOD_COLOUR,
         word_count=sum(len(words) for words in EMOTION_WORDS.values()),
     )
 
@@ -420,7 +420,7 @@ def history():
     """Pattern history page"""
     word_moods = {word: entry["mood"] for word, entry in WORDS.items()}
     return render_template(
-        "history.html", word_moods=word_moods, mood_family=MOOD_FAMILY, mood_labels=MOOD_LABELS
+        "history.html", word_moods=word_moods, mood_colour=MOOD_COLOUR, mood_labels=MOOD_LABELS
     )
 
 

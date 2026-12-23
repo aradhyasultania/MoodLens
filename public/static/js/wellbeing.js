@@ -37,7 +37,7 @@
             <div class="choices" role="radiogroup" aria-labelledby="question">${OPTIONS.map((o, i) => `<button type="button" class="choice" role="radio" aria-checked="false" data-points="${5 - i}">${o}</button>`).join('')}</div>
             <div class="buttons">${n ? '<button type="button" class="btn quiet" id="back">Back</button>' : '<a class="btn quiet" href="/history">Not now</a>'}</div>`);
         requestAnimationFrame(() => requestAnimationFrame(() => { $('.progress-fill').style.width = `${(n + 1) * 20}%`; }));
-        lens.show({ shape: SHAPES[Math.round(average)], family: 'none', soft: 7 - n * 1.3, word: '', note: 'Your answers shape this. It isn’t a grade.' });
+        lens.show({ shape: SHAPES[Math.round(average)], colour: 'none', soft: 7 - n * 1.3, word: '', note: 'Your answers shape this. It isn’t a grade.' });
         lens.size(sizeFor(average));
 
         const choices = $('.choices');
@@ -85,7 +85,7 @@
                 ${campus ? '' : '<a class="btn" href="/account#campus">Add campus counseling</a>'}</div></div>` : ''}
             <div class="buttons"><a class="btn${low ? '' : ' primary'}" href="/history#wellbeing">See it in Patterns</a></div>
             <p class="small source">WHO-5 Well-Being Index, World Health Organization, 1998.</p>`);
-        lens.show({ shape: SHAPES[Math.round(total / 20)], family: low ? 'blue' : total <= 50 ? 'grey' : 'green', soft: 0, word: String(total), note: 'out of 100' });
+        lens.show({ shape: SHAPES[Math.round(total / 20)], colour: low ? 'blue' : total <= 50 ? 'grey' : 'green', soft: 0, word: String(total), note: 'out of 100' });
         lens.size(sizeFor(total / 20));
     }
 

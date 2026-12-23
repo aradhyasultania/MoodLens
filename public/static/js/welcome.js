@@ -22,7 +22,7 @@
     // ---- Hero: turning the ring takes a feeling from vague to exact ----
     const FEELINGS = [
         { words: ['fine', 'sad', 'homesick'], moods: ['grey', 'blue', 'blue'], shape: shape('moderate', 'racing', 'neutral', 'crying') },
-        { words: ['stressed', 'overwhelmed', 'swamped'], moods: ['grey', 'red', 'red'], shape: shape('high', 'racing', 'tense', 'screaming') },
+        { words: ['stressed', 'overwhelmed', 'swamped'], moods: ['grey', 'plum', 'plum'], shape: shape('high', 'racing', 'tense', 'screaming') },
         { words: ['good', 'happy', 'proud'], moods: ['grey', 'yellow', 'yellow'], shape: shape('high', 'flowing', 'relaxed', 'laughing') },
         { words: ['okay', 'calm', 'relieved'], moods: ['grey', 'green', 'green'], shape: shape('moderate', 'flowing', 'relaxed', 'laughing') }
     ];
@@ -38,6 +38,17 @@
 
     const heroShape = Shape.live($('heroShape'), FEELINGS[0].shape, { follow: hero, soft: 5.7 });
 
+    // Keep "I'm ..." on one line: longer words are set smaller.
+    const line = document.querySelector('.hero-line');
+    function fitLine() {
+        line.style.fontSize = '';
+        const room = line.clientWidth;
+        const size = parseFloat(getComputedStyle(line).fontSize);
+        if (line.scrollWidth > room) line.style.fontSize = `${Math.floor(size * room / line.scrollWidth * 0.98)}px`;
+    }
+    window.addEventListener('resize', fitLine);
+    document.fonts.ready.then(fitLine);
+
     function render() {
         const v = Number(ring.value);
         const feeling = FEELINGS[current];
@@ -46,7 +57,10 @@
         const blur = 0.035 * (1 - v / 100) + (v < 100 ? 0.09 * near : 0);
         if (now !== stage) heroShape.pulse(now > stage ? 1.6 : -1);
         stage = now;
-        $('heroWord').textContent = feeling.words[stage];
+        if ($('heroWord').textContent !== feeling.words[stage]) {
+            $('heroWord').textContent = feeling.words[stage];
+            fitLine();
+        }
         ring.setAttribute('aria-valuetext', feeling.words[stage]);
         const wide = innerWidth > 860;
         Shape.bloom(hero, feeling.moods[stage], wide ? '74% 42%' : '70% 40%');
@@ -144,13 +158,13 @@
 
     // ---- Sample month ----
     const DAYS = {
-        swamped: ['red', FEELINGS[1].shape], worried: ['red', MOOD_SHAPES.anxious], pressured: ['red', MOOD_SHAPES.frustrated],
-        homesick: ['blue', FEELINGS[0].shape], drained: ['blue', shape('low', 'stuck', 'neutral', 'nothing')], lonely: ['blue', shape('low', 'flowing', 'tense', 'crying')],
+        swamped: ['plum', FEELINGS[1].shape], worried: ['pink', MOOD_SHAPES.anxious], irritated: ['red', MOOD_SHAPES.frustrated],
+        homesick: ['blue', FEELINGS[0].shape], drained: ['sky', shape('low', 'stuck', 'neutral', 'nothing')], lonely: ['blue', shape('low', 'flowing', 'tense', 'crying')],
         proud: ['yellow', FEELINGS[2].shape], excited: ['yellow', shape('high', 'racing', 'neutral', 'laughing')],
         settled: ['green', FEELINGS[3].shape], relieved: ['green', shape('low', 'flowing', 'relaxed', 'laughing')],
         bored: ['grey', MOOD_SHAPES.neutral]
     };
-    const MONTH = 'homesick,,worried,settled,,proud,drained,,swamped,pressured,,relieved,excited,bored,lonely,swamped,,settled,homesick,,proud,pressured,swamped,,drained,relieved,,swamped'.split(',');
+    const MONTH = 'homesick,,worried,settled,,proud,drained,,swamped,irritated,,relieved,excited,bored,lonely,swamped,,settled,homesick,,proud,irritated,swamped,,drained,relieved,,swamped'.split(',');
     const grid = $('monthGrid');
     grid.innerHTML = MONTH.map((word, i) => word
         ? `<div class="mood-${DAYS[word][0]}" data-word="${word}" style="--i: ${i}">${Shape.shapeSVG(DAYS[word][1])}</div>`
