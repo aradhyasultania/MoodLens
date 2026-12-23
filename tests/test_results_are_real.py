@@ -133,6 +133,7 @@ def test_the_topic_is_saved_once_and_only_when_named(client):
 
 @pytest.mark.parametrize("initial,questions", [
     (answers("bad", "high", "go_wrong", topic="classes"), ["What happened with your classes?", "What are you worried will happen?"]),
+    (answers("bad", "low", "loss", topic="career"), ["What happened with your career plans?", "What do you wish was different?"]),
     (answers("mixed", "high", "proud", "loss", topic="nothing"), ["What happened?", "What do you wish was different?"]),
     (answers("okay", "low", "need_rest"), ["What happened?", "What’s been taking your energy?"]),
     (answers("good", "high", "relaxed"), ["What happened?", "What was the best part?"]),

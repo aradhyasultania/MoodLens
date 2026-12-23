@@ -40,12 +40,13 @@ THOUGHTS = {
 
 # What a check-in was about, as Patterns shows it. The other two answers name no topic.
 TOPICS = {
-    'classes': 'Classes', 'people': 'People', 'family': 'Family', 'money': 'Money',
-    'health': 'Health', 'future': 'The future',
+    'classes': 'Classes', 'career': 'Career', 'people': 'People', 'family': 'Family',
+    'money': 'Money', 'health': 'Health', 'future': 'The future',
 }
 
 WHAT_HAPPENED = {
     'classes': 'What happened with your classes?',
+    'career': 'What happened with your career plans?',
     'people': 'What happened with the people in your life?',
     'family': 'What happened with your family?',
     'money': 'What happened with money?',

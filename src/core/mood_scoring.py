@@ -54,7 +54,8 @@ ANSWER_POINTS: Dict[str, Dict[str, Dict[str, int]]] = {
 # Ladder words that often go with a line, and with what it's about when that
 # changes them. Closest first. Claude's judgment, not measured on students.
 ANSWER_WORDS: Dict[str, Dict[str, List[str]]] = {
-    "looking_forward": {"": ["excited", "hopeful"], "future": ["hopeful", "excited"], "health": ["hopeful", "excited"]},
+    "looking_forward": {"": ["excited", "hopeful"], "career": ["hopeful", "excited"],
+                        "future": ["hopeful", "excited"], "health": ["hopeful", "excited"]},
     "proud": {"": ["proud"]},
     "made_my_day": {"": ["grateful", "connected"], "people": ["connected", "grateful"]},
     "fun": {"": ["playful"], "people": ["playful", "connected"]},
@@ -63,16 +64,19 @@ ANSWER_WORDS: Dict[str, Dict[str, List[str]]] = {
     "normal_day": {"": ["okay"]},
     "need_rest": {"": ["sleepy", "sluggish"]},
     "bugging": {"": ["irritated"]},
-    "go_wrong": {"": ["worried", "nervous"], "classes": ["nervous", "worried"], "people": ["insecure", "worried"],
-                 "health": ["worried", "scared"]},
-    "too_much": {"": ["swamped", "scattered"], "classes": ["swamped", "behind"], "people": ["pressured", "scattered"],
-                 "family": ["pressured", "swamped"], "money": ["pressured", "stuck"], "future": ["pressured", "stuck"]},
-    "unfair": {"": ["resentful", "angry"], "classes": ["angry", "powerless"], "family": ["powerless", "resentful"],
-               "money": ["powerless", "resentful"], "health": ["powerless", "angry"], "future": ["powerless", "impatient"]},
-    "loss": {"": ["homesick", "grieving"], "classes": ["disappointed", "discouraged"], "people": ["lonely", "hurt"],
-             "money": ["disappointed", "discouraged"], "health": ["discouraged", "grieving"],
+    "go_wrong": {"": ["worried", "nervous"], "classes": ["nervous", "worried"], "career": ["nervous", "insecure"],
+                 "people": ["insecure", "worried"], "health": ["worried", "scared"]},
+    "too_much": {"": ["swamped", "scattered"], "classes": ["swamped", "behind"], "career": ["pressured", "behind"],
+                 "people": ["pressured", "scattered"], "family": ["pressured", "swamped"], "money": ["pressured", "stuck"],
+                 "future": ["pressured", "stuck"]},
+    "unfair": {"": ["resentful", "angry"], "classes": ["angry", "powerless"], "career": ["powerless", "resentful"],
+               "family": ["powerless", "resentful"], "money": ["powerless", "resentful"],
+               "health": ["powerless", "angry"], "future": ["powerless", "impatient"]},
+    "loss": {"": ["homesick", "grieving"], "classes": ["disappointed", "discouraged"], "career": ["discouraged", "disappointed"],
+             "people": ["lonely", "hurt"], "money": ["disappointed", "discouraged"], "health": ["discouraged", "grieving"],
              "future": ["discouraged", "disappointed"]},
-    "exhausted": {"": ["drained", "worn out"], "classes": ["burnt out", "worn out"], "health": ["worn out", "sluggish"]},
+    "exhausted": {"": ["drained", "worn out"], "classes": ["burnt out", "worn out"], "career": ["burnt out", "worn out"],
+                  "health": ["worn out", "sluggish"]},
     "flat": {"": ["numb", "disconnected"], "people": ["disconnected", "numb"]},
 }
 
