@@ -37,7 +37,8 @@
             checkIns: n('finished') + n('named'),
             // Asked for part of December 23, 2026, before the ratings.
             clearer: { yes: n('clearer_yes'), same: n('clearer_same'), no: n('clearer_no'), good: n('clearer_yes'), all: n('clearer_yes') + n('clearer_same') + n('clearer_no') },
-            action: answers('action'), later: answers('later')
+            action: answers('action'), later: answers('later'),
+            ai: { shown: n('ai_shown'), picked: n('ai_picked'), namedShown: n('ai_named_shown'), namedPicked: n('ai_named_picked') }
         };
     }
 
@@ -70,6 +71,10 @@
                 // Only there if someone answered it.
                 ...(t.clearer.all ? [['Earlier question: Is this a clearer word than you’d have come up with on your own?', percent(t.clearer.good, t.clearer.all),
                     `${t.clearer.yes} yes, ${t.clearer.same} about the same, ${t.clearer.no} no. Only “Yes” counts here.`]] : [])
+            ]],
+            ['Do people pick the AI’s words?', 'Only check-ins where someone said yes to AI, wrote something, and the AI had words to suggest.', [
+                ['Picked an AI word', percent(t.ai.picked, t.ai.shown), `${t.ai.picked} of ${t.ai.shown} check-ins with questions. The AI’s words were on the page when they locked in a word.`],
+                ['Switched to an AI word', percent(t.ai.namedPicked, t.ai.namedShown), `${t.ai.namedPicked} of ${t.ai.namedShown} “I have a word” check-ins. Here the AI suggests words only after they’ve chosen their own, so expect this to be lower.`]
             ]]
         ];
     }

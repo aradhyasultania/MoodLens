@@ -1252,7 +1252,7 @@
                 if (!words.length) return say('Nothing closer this time. Go with the word that feels right.');
                 box.innerHTML = `<h4>Closer to what you wrote</h4><div class="word-grid">${words.map(s => `
                     <button class="word-chip" aria-pressed="${Boolean(pickedWord && pickedWord.word === s.word)}" data-word="${escapeHTML(s.word)}"
-                        onclick="chooseWord(this.dataset.word)"><strong>${escapeHTML(s.word)}</strong><span>${escapeHTML(WORDS[s.word].hint)}</span><small>${escapeHTML(s.reason)}</small></button>`).join('')}</div>`;
+                        onclick="chooseWord(this.dataset.word, true)"><strong>${escapeHTML(s.word)}</strong><span>${escapeHTML(WORDS[s.word].hint)}</span><small>${escapeHTML(s.reason)}</small></button>`).join('')}</div>`;
             } catch (error) {
                 console.error('Word suggestions failed:', error);
                 if (box.isConnected && aiOn()) say('Suggestions aren’t available right now. The words above still work.');
@@ -1272,9 +1272,9 @@
         let pickedWord = null;
         let lockedWord = null;
 
-        function chooseWord(word) {
+        function chooseWord(word, fromAi) {
             const entry = WORDS[word];
-            const item = { ...entry, word, step: entry.card.actions[0] };
+            const item = { ...entry, word, fromAi, step: entry.card.actions[0] };
             pickedWord = item;
             document.querySelectorAll('.word-chip').forEach(chip => {
                 chip.setAttribute('aria-pressed', String(chip.dataset.word === word));
@@ -1302,9 +1302,13 @@
         }
 
         function lockWord() {
-            const { word, hint, example, mood, step } = pickedWord;
+            const { word, fromAi, hint, example, mood, step } = pickedWord;
             const saved = updateStoredCheckIn(record => { record.chosen_word = word; });
             if (saved && !lockedWord) MoodLensSettings.countStep('locked_in');
+            // Did the AI's words get picked? Only counts taps in the AI's own list.
+            const count = (step) => { if (saved && !asked[step]) { asked[step] = true; MoodLensSettings.countStep(step); } };
+            if (document.querySelector('#aiWords .word-chip')) count('ai_shown');
+            if (fromAi) count('ai_picked');
             lockedWord = pickedWord;
             const box = document.getElementById('lockedWord');
             box.innerHTML = `

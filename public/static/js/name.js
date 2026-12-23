@@ -344,6 +344,13 @@
     // ---- Optional AI: closer words, only after the student has named it ----
     const aiOn = () => Boolean(document.body.dataset.ai) && Store.ai() === true;
 
+    // Whether the AI's words get picked, at most once each per check-in.
+    function countOnce(step) {
+        if (asked[step]) return;
+        asked[step] = true;
+        window.MoodLensSettings.countStep(step);
+    }
+
     async function suggestWords() {
         const box = $('#aiWords');
         const say = (text) => { box.innerHTML = `<p class="small">${text}</p>`; };
@@ -369,6 +376,7 @@
             }
             if (!data.suggestions.length) return say('Nothing closer this time. Your word may already fit.');
             box.innerHTML = nearHTML(data.suggestions.map(s => ({ word: s.word, text: `${escapeHTML(s.reason)} <q>${escapeHTML(s.quote)}</q>`, attr: 'data-swap' })));
+            countOnce('ai_named_shown');
         } catch (error) {
             console.error('Word suggestions failed:', error);
             if (box.isConnected && aiOn()) say('Suggestions aren’t available right now. Your check-in is saved.');
@@ -384,6 +392,7 @@
         };
         change(saved);
         Store.updateCheckIn(saved.timestamp, change);
+        countOnce('ai_named_picked');
         result();
         toast(`Changed to ${word}`);
     }

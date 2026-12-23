@@ -30,6 +30,13 @@ test('the earlier question shows only if someone answered it', () => {
     assert.strictEqual(figure(addUp(rows({ clearer_yes: 3, clearer_same: 5, clearer_no: 2 })), CLEARER), '30%');
 });
 
+test('AI words picked are a share of the check-ins that showed them', () => {
+    const t = addUp(rows({ ai_shown: 8, ai_picked: 2, ai_named_shown: 5, ai_named_picked: 1 }));
+    assert.strictEqual(figure(t, 'Picked an AI word'), '25%');
+    assert.match(row(t, 'Picked an AI word')[2], /^2 of 8 /);
+    assert.strictEqual(figure(t, 'Switched to an AI word'), '20%');
+});
+
 test('no data shows dashes, not made-up percentages', () => {
     assert.strictEqual(figure(addUp([]), 'Now'), '–');
     assert.strictEqual(figure(addUp([]), 'Did naming it help?'), '–');
