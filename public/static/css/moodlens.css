@@ -531,5 +531,20 @@ dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s v
 .sheet .ask .chip { --tint: #D9DAE4; background: var(--ground); }
 #tried .chips { animation: rise-in 0.4s var(--settle); }
 #clarityDone:not(:disabled) { animation: ready 0.4s ease-out; }
-.scale .chips { display: grid; grid-template-columns: repeat(5, 1fr); }
-.scale-ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: 1rem; color: var(--muted); }
+/* Two ratings read like a small table: what's asked on the left, the same five
+   numbers lined up on the right. On a phone, each label sits above its row. */
+#claritySheet .section-title { margin: 0; line-height: 1.15; text-wrap: balance; }
+#claritySheet .sheet-close { margin-top: -8px; }
+.scale { display: grid; grid-template-columns: 11em minmax(0, 1fr); align-items: center; gap: 8px 12px; margin: 0; }
+.scale .ask-title { grid-area: 2 / 1; margin: 0; }
+.scale .chips { grid-area: 2 / 2; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.scale .chip { min-height: 52px; padding: 0; font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.scale-ends { grid-area: 1 / 2; display: flex; justify-content: space-between; margin: 0; padding-inline: 4px; font-size: 1rem; color: var(--muted); }
+#clarityBefore { margin-top: 28px; }
+#clarityNow { margin-top: 6px; }
+#clarityDone { margin-top: 32px; }
+@media (max-width: 519px) {
+    .scale { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .scale > * { grid-area: auto !important; }
+    #clarityNow { margin-top: 24px; }
+}

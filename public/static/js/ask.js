@@ -52,11 +52,16 @@
                 rating[id] = value;
                 done.disabled = !(rating.clarityBefore && rating.clarityNow);
             });
-            const ends = document.createElement('p');
-            ends.className = 'scale-ends';
-            ends.innerHTML = '<span>1 = no idea</span><span>5 = exactly</span>';
-            box.append(ends);
+            const [lowest, , , , highest] = box.querySelectorAll('.chip');
+            lowest.setAttribute('aria-label', '1, no idea');
+            highest.setAttribute('aria-label', '5, exactly');
         });
+        // Said once, above the numbers both rows line up under.
+        const ends = document.createElement('p');
+        ends.className = 'scale-ends';
+        ends.setAttribute('aria-hidden', 'true');
+        ends.innerHTML = '<span>No idea</span><span>Exactly</span>';
+        document.querySelector('#clarityBefore .chips').before(ends);
         done.onclick = () => {
             countStep(`clarity_${rating.clarityBefore}_${rating.clarityNow}`);
             state.clarityCounted = true;
