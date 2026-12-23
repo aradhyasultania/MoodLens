@@ -174,7 +174,7 @@
                 <label class="section-title" for="note">Say a little more, if you like</label>
                 <textarea class="textarea" id="note" rows="4" maxlength="500" placeholder="What happened?">${escapeHTML(before.note || '')}</textarea>
                 <p class="small">${aiOn()
-                    ? 'This note is kept only in this browser. You turned on AI word suggestions, so it’s also sent to find closer words, and MoodLens doesn’t keep it.'
+                    ? 'This note is kept only in this browser. You turned on AI, so it’s also sent to find closer words and check for signs of a crisis, and MoodLens doesn’t keep it.'
                     : 'This note stays in this browser.'}</p>
             </div>
             <div id="noteHelp"></div>
@@ -267,7 +267,7 @@
             ${document.body.dataset.ai && level === 'none' ? `
             <div class="section">
                 <div class="switch-row"><div><h2 class="section-title" id="aiTitle">Other words to consider</h2>
-                    <p class="small">Optional AI. When it’s on, your word and note are sent through MoodLens to Cloudflare’s AI to find closer words. MoodLens doesn’t keep them. You always pick.</p></div>
+                    <p class="small">Optional AI. When it’s on, your word and note are sent through MoodLens to Cloudflare’s AI, to find closer words and to show support lines if they sound like a crisis. MoodLens doesn’t keep them. You always pick.</p></div>
                     <button type="button" class="switch" role="switch" id="ai" aria-checked="${aiOn()}" aria-labelledby="aiTitle"></button></div>
                 <div id="aiWords" aria-live="polite"></div>
             </div>` : ''}

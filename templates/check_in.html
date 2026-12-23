@@ -6,7 +6,7 @@
     <meta name="description" content="A short check-in that helps you find the exact word for how you feel.">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/check-in.css') }}">
 </head>
-<body data-step="welcomeStep">
+<body data-step="welcomeStep" data-ai="{{ '1' if ai_available }}">
     {% set active = 'checkin' %}
     {% include "_topbar.html" %}
 
@@ -1055,10 +1055,17 @@
                 .map(mood => moodLabel(mood, result).toLowerCase()).join(', or maybe ');
 
             const resultsHTML = `
-                ${crisisBannerHTML(result)}
+                <div id="resultHelp">${crisisBannerHTML(result)}</div>
                 <div class="section" id="pickWord">
                     <h1 class="prompt">Your answers lean toward ${escapeHTML(leaning)}. Which word fits best?</h1>
                     <div id="wordLadder"></div>
+                    ${document.body.dataset.ai && !result.crisis_detected ? `
+                    <div class="ai-help">
+                        <div class="switch-row"><div><h2 class="section-title" id="aiTitle">Let AI read what you write</h2>
+                            <p class="small">Optional. It suggests closer words, and shows support lines if your writing sounds like a crisis. When it’s on, the mood above and what you write in a check-in are sent through MoodLens to Cloudflare’s AI. MoodLens doesn’t keep them. You always pick the word.</p></div>
+                            <button type="button" class="switch" role="switch" id="ai" aria-checked="${aiOn()}" aria-labelledby="aiTitle" onclick="switchAi()"></button></div>
+                        <div id="aiWords" aria-live="polite"></div>
+                    </div>` : ''}
                     <details class="why">
                         <summary>Why this guess?</summary>
                         <p>${escapeHTML(why.join(' '))}</p>
@@ -1090,6 +1097,7 @@
             setLensMood(result.emotion);
             document.getElementById('lensWord').textContent = '';
             renderWordLadder(result);
+            if (document.getElementById('ai')) suggestWords();
             window.scrollTo(0, 0);
         }
 
@@ -1128,11 +1136,12 @@
 
         // Words this student has chosen before, so the ladder can point them out.
         let usedWords = {};
+        let usualWord = null;
         let closestWord = null;
 
         function wordChipHTML(item) {
             const times = usedWords[item.word];
-            const used = times ? `<em>You’ve used this ${times === 1 ? 'once' : `${times} times`}</em>` : '';
+            const used = item.word === usualWord ? '<em>You often pick this for a check-in like this one</em>' : times ? `<em>You’ve used this ${times === 1 ? 'once' : `${times} times`}</em>` : '';
             const closest = item.word === closestWord ? '<em>Maybe closest to what you said</em>' : '';
             return `<button class="word-chip" aria-pressed="false" data-word="${escapeHTML(item.word)}"
                         onclick="chooseWord(this.dataset.word)"><strong>${escapeHTML(item.word)}</strong><span>${escapeHTML(item.hint)}</span><small>${escapeHTML(item.example)}</small>${closest}${used}</button>`;
@@ -1142,6 +1151,7 @@
             const container = document.getElementById('wordLadder');
             if (!container) return;
             usedWords = MoodLensStore.wordCounts(MoodLensStore.history());
+            usualWord = MoodLensStore.usualWord(MoodLensStore.history(), result.check_in);
             try {
                 if (!emotionWords) {
                     const response = await fetch('/api/emotion-words');
@@ -1152,7 +1162,8 @@
                 return;
             }
             // Without writing, only a few words have a place; the rest follow in their usual order.
-            const place = (item) => (result.closest_words.indexOf(item.word) + 1) || Infinity;
+            // The word they usually pick goes first, and everything else stays as it was.
+            const place = (item) => item.word === usualWord ? 0 : (result.closest_words.indexOf(item.word) + 1) || Infinity;
             const likely = [result.emotion, result.also_possible].filter(Boolean)
                 .map(mood => emotionWords.find(m => m.mood === mood))
                 .map(m => ({ ...m, words: [...m.words].sort((a, b) => place(a) === place(b) ? 0 : place(a) - place(b)) }));
@@ -1170,14 +1181,57 @@
                 </details>`;
         }
 
+        // ---- Optional AI: closer words, read from the writing. Off until the student turns it on. ----
+        const { words: WORDS } = window.MOODLENS_WORDS;
+        const aiOn = () => Boolean(document.body.dataset.ai) && MoodLensStore.settings().ai === true;
+
+        function switchAi() {
+            MoodLensStore.saveSettings({ ai: !aiOn() });
+            document.getElementById('ai').setAttribute('aria-checked', String(aiOn()));
+            suggestWords();
+        }
+
+        async function suggestWords() {
+            const box = document.getElementById('aiWords');
+            const say = (text) => { box.innerHTML = `<p class="small">${text}</p>`; };
+            if (!aiOn()) return box.replaceChildren();
+            const note = Object.values(journalingResponses).map(text => text.trim()).filter(Boolean).join('\n').slice(0, 10001);
+            if (!note) return say('This reads what you write, and you didn’t write anything this time.');
+            say('Reading what you wrote…');
+            try {
+                const response = await fetch('/api/suggest-words', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ word: MOOD_LABELS[lastResult.emotion].toLowerCase(), note })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error);
+                if (!box.isConnected || !aiOn()) return;
+                if (data.risk !== 'none') {
+                    box.replaceChildren();
+                    const help = document.getElementById('resultHelp');
+                    help.innerHTML = window.MoodLensCrisisHelp.crisisHTML(data.risk);
+                    help.scrollIntoView({ block: 'center' });
+                    return;
+                }
+                const words = data.suggestions.filter(s => !WORDS[s.word].broad);
+                if (!words.length) return say('Nothing closer this time. Go with the word that feels right.');
+                box.innerHTML = `<div class="word-grid">${words.map(s => `
+                    <button class="word-chip" aria-pressed="${Boolean(pickedWord && pickedWord.word === s.word)}" data-word="${escapeHTML(s.word)}"
+                        onclick="chooseWord(this.dataset.word)"><strong>${escapeHTML(s.word)}</strong><span>${escapeHTML(WORDS[s.word].hint)}</span><small>${escapeHTML(s.reason)}</small></button>`).join('')}</div>`;
+            } catch (error) {
+                console.error('Word suggestions failed:', error);
+                if (box.isConnected && aiOn()) say('Suggestions aren’t available right now. The words above still work.');
+            }
+        }
+
         // Tapping a word only tries it. The lock-in button saves it.
         let pickedWord = null;
         let lockedWord = null;
 
         function chooseWord(word) {
-            const all = emotionWords.flatMap(m => m.words.map(w => ({ ...w, mood: m.mood })));
-            const item = all.find(w => w.word === word);
-            if (!item) return;
+            const entry = WORDS[word];
+            const item = { ...entry, word, step: entry.card.actions[0] };
             pickedWord = item;
             document.querySelectorAll('.word-chip').forEach(chip => {
                 chip.setAttribute('aria-pressed', String(chip.dataset.word === word));

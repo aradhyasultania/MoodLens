@@ -23,7 +23,7 @@ MoodLens suggests, and you decide. It isn't a diagnosis or a replacement for car
 - Photos and voice recordings never leave your device.
 - What you write in the guided check-in goes to MoodLens's server to suggest a word, and isn't saved.
 - Your history stays in your browser unless you sign in and choose to save it.
-- AI word suggestions, which use an outside service, are off until you turn them on.
+- AI, which uses an outside service to suggest words and spot signs of crisis, is off until you turn it on.
 - You can download or delete your data whenever you like.
 
 The [privacy page](https://trymoodlens.vercel.app/privacy) has the details.

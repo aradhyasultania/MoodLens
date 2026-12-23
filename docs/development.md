@@ -20,7 +20,7 @@ How the text model was trained and tested is in [training/README.md](../training
 - **Face:** MediaPipe Face Landmarker, in the browser. About 8 MB downloads the first time.
 - **Voice:** the Web Audio API, in the browser.
 - **Accounts (optional):** Supabase, with Google, GitHub or email sign-in.
-- **AI word suggestions (optional):** Gemma on Cloudflare Workers AI.
+- **AI word suggestions and an extra crisis check (optional):** Gemma on Cloudflare Workers AI.
 
 ## Settings
 

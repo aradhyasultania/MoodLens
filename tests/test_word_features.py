@@ -71,8 +71,9 @@ def test_pages_load(client, path):
 
 
 def test_ai_is_hidden_and_off_without_settings(client):
-    assert 'data-ai=""' in client.get("/name").get_data(as_text=True)
-    assert "AI word suggestions" not in client.get("/account").get_data(as_text=True)
+    for path in ("/", "/name"):
+        assert 'data-ai=""' in client.get(path).get_data(as_text=True)
+    assert "Let AI read what you write" not in client.get("/account").get_data(as_text=True)
     assert ask(client).status_code == 503
 
 
@@ -111,7 +112,7 @@ def test_unreadable_ai_reply_is_an_error_not_a_guess(client, ai, reply):
 def test_suggestions_check_input_and_limit_calls(client, ai):
     ai({"risk": "none", "suggestions": []})
     assert ask(client, word="").status_code == 400
-    assert ask(client, note="x" * 501).status_code == 400
+    assert ask(client, note="x" * 10002).status_code == 400
     codes = [ask(client).status_code for _ in range(word_suggestions.LIMIT + 1)]
     assert codes == [200] * word_suggestions.LIMIT + [429]
 

@@ -100,7 +100,6 @@
 .act { padding: 26px; background: var(--surface); border-radius: var(--radius); }
 .act + .act { margin-top: 14px; }
 .act-title { margin-bottom: 10px; font-size: 1.4rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.025em; }
-.switch-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 #aiWords { margin-top: 16px; }
 #aiWords q { color: var(--muted); }
 
