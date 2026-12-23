@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { create, mergeHistory, wordCounts, milestone, helpfulActions, HISTORY_KEY, VOICE_KEY } = require('../../public/static/js/store.js');
+const { create, mergeHistory, wordCounts, usualWord, milestone, helpfulActions, HISTORY_KEY, VOICE_KEY } = require('../../public/static/js/store.js');
 
 function memory() {
     const map = new Map();
@@ -99,6 +99,24 @@ test('personal touches come from the student\'s own history', () => {
     ];
     assert.deepStrictEqual(wordCounts(history), { lonely: 2 });
     assert.deepStrictEqual(helpfulActions(history), ['Walk']);
+});
+
+test('the usual word is one chosen more than once after the same line, topic counting double', () => {
+    const past = (day, line, chosen_word, topic) => rec(`2026-12-0${day}T10:00:00`, { user_responses: { bad_thought: line }, chosen_word, topic });
+    const now = past(9, 'exhausted', undefined, 'Classes');
+    const drained = [past(1, 'exhausted', 'drained', 'Classes'), past(2, 'exhausted', 'drained', 'Classes')];
+
+    assert.strictEqual(usualWord([], now), null);
+    assert.strictEqual(usualWord(drained.slice(1), now), null, 'once is not a habit');
+    assert.strictEqual(usualWord(drained, now), 'drained');
+    assert.strictEqual(usualWord(drained, past(9, 'go_wrong')), null, 'a different line');
+    const sleepy = [3, 4, 5].map(day => past(day, 'exhausted', 'sleepy', 'Family'));
+    assert.strictEqual(usualWord([...drained, ...sleepy], now), 'drained', '2 about classes beat 3 about family');
+    assert.strictEqual(usualWord([...drained, ...sleepy], { ...now, topic: 'Money' }), 'sleepy');
+    const unsure = [past(1, 'unsure', 'numb'), past(2, 'unsure', 'numb')];
+    assert.strictEqual(usualWord(unsure, past(9, 'unsure')), null, '“Not sure” is not a line');
+    assert.strictEqual(usualWord([...drained, { ...now, chosen_word: 'sleepy' }, past(8, 'exhausted', 'sleepy')], now), 'drained', 'this check-in does not count');
+    assert.strictEqual(usualWord([rec('2026-11-01T10:00:00', { chosen_word: 'sad' })], now), null, 'older check-ins have no line');
 });
 
 test('topics and scores go to the account; notes, typed words, lessons and settings stay here', () => {

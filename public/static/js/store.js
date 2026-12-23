@@ -64,6 +64,21 @@
         return counts;
     }
 
+    // The word this student keeps choosing when they pick the same line as in `now`
+    // ("I'm exhausted"), or null. The same topic counts double, and once isn't a habit.
+    function usualWord(history, now) {
+        const LINES = ['good_thought', 'okay_thought', 'bad_thought'];
+        const lines = (r) => LINES.map(q => (r.user_responses || {})[q]).filter(v => v && v !== 'unsure');
+        const alike = history.filter(r => r.chosen_word && r.timestamp !== now.timestamp
+            && lines(r).some(line => lines(now).includes(line)));
+        const points = {};
+        alike.forEach(r => { points[r.chosen_word] = (points[r.chosen_word] || 0) + (now.topic && r.topic === now.topic ? 2 : 1); });
+        const times = wordCounts(alike);
+        // Newest first, so a tie goes to the word used most recently.
+        return [...alike].reverse().map(r => r.chosen_word).filter(word => times[word] > 1)
+            .reduce((best, word) => best && points[best] >= points[word] ? best : word, null);
+    }
+
     // What a check-in just added to `history` means for the site totals: the first one
     // here, or the first one a week or more after that. Null for all the others.
     function milestone(history) {
@@ -203,7 +218,7 @@
         return store;
     }
 
-    const api = { create, mergeHistory, wordCounts, milestone, helpfulActions, HISTORY_KEY, VOICE_KEY, WELLBEING_KEY, LESSONS_KEY, SETTINGS_KEY };
+    const api = { create, mergeHistory, wordCounts, usualWord, milestone, helpfulActions, HISTORY_KEY, VOICE_KEY, WELLBEING_KEY, LESSONS_KEY, SETTINGS_KEY };
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
     } else {
