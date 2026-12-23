@@ -1079,7 +1079,8 @@
             const resultsHTML = `
                 <div id="resultHelp">${crisisBannerHTML(result)}</div>
                 <div id="pickWord">
-                    <h1 class="prompt">Your answers lean toward ${escapeHTML(leaning)}. Which word fits best?</h1>
+                    <h1 class="prompt">Which word fits best?</h1>
+                    <p class="section-note">Your answers lean toward ${escapeHTML(leaning)}. An exact word tells you more.</p>
                     <div id="wordLadder"></div>
                     <div id="aiWords" aria-live="polite"></div>
                     <details class="why">
@@ -1206,7 +1207,6 @@
                 <h4>${moodDot(m.mood)} ${escapeHTML(m.label)}</h4>
                 <div class="word-grid">${m.words.map(wordChipHTML).join('')}</div>`;
             container.innerHTML = `
-                <p class="section-note">${likely.length > 1 ? 'Those are broad labels.' : `“${escapeHTML(moodLabel(likely[0].mood, result))}” is a broad label.`} A more exact word tells you more about what you need.</p>
                 ${likely.length > 1 ? likely.map(groupHTML).join('') : `<div class="word-grid">${likely[0].words.map(wordChipHTML).join('')}</div>`}
                 <details class="other-moods">
                     <summary>None of these fit? See the rest of the {{ word_count }} words</summary>
@@ -1278,6 +1278,8 @@
             pickedWord = item;
             document.querySelectorAll('.word-chip').forEach(chip => {
                 chip.setAttribute('aria-pressed', String(chip.dataset.word === word));
+                // The lock-in bar never covers the word they just chose.
+                if (chip.dataset.word === word) chip.scrollIntoView({ block: 'nearest' });
             });
             // The word brings the shape fully into focus.
             setLensMood(item.mood);
