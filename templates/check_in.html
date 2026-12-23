@@ -30,13 +30,12 @@
                         <button class="btn primary" onclick="startCheckIn()">Start a check-in</button>
                         <a class="btn" href="/name">I have a word</a>
                         <button class="btn quiet" id="nextFeeling" type="button">Show another feeling</button>
-                        <button class="btn quiet" id="pauseHero" type="button">Pause</button>
                     </div>
                 </div>
             </div>
 
             <div class="band">
-                <h2 class="display focus-read">Blurry to exact in about four minutes</h2>
+                <h2 class="display">Blurry to exact in about four minutes</h2>
                 <ol class="how">
                     <li><div class="how-shape" data-soft="4" data-answers='{"energy_level":"high"}'></div><h3>Answer four questions</h3><p>Energy, mind, body, and what you feel like doing. Your answers draw the shape.</p>
                         <div class="demo demo-pills" aria-hidden="true"><span>A lot</span><span>Jumping around</span><span>Tense</span></div></li>
@@ -50,7 +49,7 @@
             </div>
 
             <div class="words" aria-labelledby="wordsTitle">
-                <h2 class="display focus-read" id="wordsTitle">{{ word_count }} words that aren’t “fine”</h2>
+                <h2 class="display" id="wordsTitle">{{ word_count }} words that aren’t “fine”</h2>
                 {% for mood, words in emotion_words.items() %}
                 <div class="word-band mood-{{ mood_colour[mood] }}">
                     <h3>{{ mood_labels[mood] }}</h3>
@@ -67,7 +66,7 @@
 
             <div class="band month">
                 <div>
-                    <h2 class="display focus-read">Every check-in leaves its shape</h2>
+                    <h2 class="display">Every check-in leaves its shape</h2>
                     <p class="lead">Patterns lines them up, so you can see a rough week, a good one, and the words you reach for. This is a sample month.</p>
                     <p class="month-word" id="monthWord" aria-hidden="true"></p>
                 </div>
@@ -75,7 +74,7 @@
             </div>
 
             <div class="band privacy">
-                <h2 class="display focus-read">It’s your business</h2>
+                <h2 class="display">It’s your business</h2>
                 <div class="privacy-cols">
                     <div>
                         <h3 class="section-title">Never leaves your device</h3>

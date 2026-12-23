@@ -56,9 +56,9 @@
         });
         const names = days.slice(0, 7).map(d => `<span aria-hidden="true">${d.date.toLocaleDateString(undefined, { weekday: 'short' })}</span>`);
         const cells = days.map(({ date, list }, i) => {
-            if (!list.length) return `<span class="day none" style="--i: ${i}" aria-hidden="true"></span>`;
+            if (!list.length) return `<span class="day none" aria-hidden="true"></span>`;
             const label = `${date.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}: ${wordOf(list[0])}`;
-            return `<button type="button" class="day mood-${colourOf(list[0])}" style="--i: ${i}" data-i="${i}" aria-pressed="false" aria-label="${escapeHTML(label)}">${Shape.shapeSVG(Words.answersFor(list[0]))}</button>`;
+            return `<button type="button" class="day mood-${colourOf(list[0])}" data-i="${i}" aria-pressed="false" aria-label="${escapeHTML(label)}">${Shape.shapeSVG(Words.answersFor(list[0]))}</button>`;
         });
         $('days').innerHTML = names.concat(cells).join('');
     }
@@ -70,13 +70,8 @@
         document.querySelectorAll('button.day').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
         Shape.bloom($('picked'), colourOf(list[0]), '50% 45%');
         pickedShape.set(Words.answersFor(list[0]));
-        pickedShape.pulse(2.2);
         $('pickedDate').textContent = date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-        const word = $('pickedWord');
-        word.textContent = wordOf(list[0]);
-        word.classList.remove('refocus');
-        void word.offsetWidth;
-        word.classList.add('refocus');
+        $('pickedWord').textContent = wordOf(list[0]);
         $('pickedAlso').textContent = [
             list[0].topic && `About ${topicPhrase(list[0].topic)}`,
             list.length > 1 && `Earlier that day: ${list.slice(1).map(wordOf).join(', ')}`
@@ -109,6 +104,23 @@
         });
     }
 
+    // ---- One plain sentence about the four weeks ----
+    function renderTakeaway() {
+        const recent = days.flatMap(d => d.list);
+        const moods = countBy(recent, moodOf);
+        const top = moods.filter(([, n]) => n === (moods[0] || [])[1]).map(([mood]) => (MOOD_LABELS[mood] || mood).toLowerCase());
+        const box = $('takeaway');
+        if (recent.length < 3) {
+            box.textContent = recent.length
+                ? 'A few more check-ins and you’ll see which feelings come up most.'
+                : 'No check-ins in the last four weeks. Your next one will show up here.';
+        } else if (top.length > 2) {
+            box.textContent = `You felt many different things across ${recent.length} check-ins. No one feeling stood out.`;
+        } else {
+            box.innerHTML = `You felt <strong>${top.map(escapeHTML).join('</strong> and <strong>')}</strong> most often: ${moods[0][1]} ${top.length > 1 ? 'times each in' : 'of'} ${recent.length} check-ins.`;
+        }
+    }
+
     // ---- Words and mood mix for the chosen period ----
     function countBy(list, key) {
         const counts = {};
@@ -121,6 +133,7 @@
         const list = checkIns.filter(c => c.date >= from);
         const named = countBy(list.filter(c => c.chosen_word), c => c.chosen_word);
         const most = named.length ? named[0][1] : 1;
+        $('periodEmpty').textContent = list.length ? '' : 'No check-ins in this time.';
         $('summary').textContent = `${list.length} check-in${list.length === 1 ? '' : 's'}, ${named.length} different word${named.length === 1 ? '' : 's'}.`;
         $('words').innerHTML = named.length
             ? named.map(([word, n]) => `<button type="button" data-word="${escapeHTML(word)}" aria-label="${escapeHTML(word)}, ${n} time${n === 1 ? '' : 's'}" style="--size: ${(n / most).toFixed(2)}">${escapeHTML(word)}</button>`).join('')
@@ -136,7 +149,7 @@
         const recent = days.flatMap(d => [...d.list].reverse()).filter(c => c.topic);
         const topics = countBy(recent, c => c.topic);
         $('topicsNote').textContent = topics.length
-            ? 'Choose one to find those days above.'
+            ? 'Choose one to find those days in the calendar.'
             : 'When you name a feeling yourself, you can say what it was about. Those will line up here.';
         $('topics').innerHTML = topics.map(([topic, n]) => `
             <button type="button" class="topic" data-topic="${escapeHTML(topic)}" aria-pressed="false">
@@ -161,7 +174,6 @@
         }).join('');
     }
 
-    let lessonShape = null;
     function renderPanels() {
         const lesson = Insights.pickLesson(Words.WORDS, checkIns, Date.now());
         const word = lesson ? lesson.focus : 'anxious';
@@ -170,9 +182,7 @@
             ? 'One short lesson, picked from the words you used.'
             : 'One short lesson on two close words. Name a feeling this week and the next one comes from your own words.';
         $('lessonPanel').className = `pt-panel lesson-panel mood-${Words.colourOf(word)}`;
-        const answers = Words.answers(Words.WORDS[word].shape);
-        if (lessonShape) lessonShape.set(answers);
-        else lessonShape = Shape.live($('lessonShape'), answers, { follow: $('lessonPanel') });
+        $('lessonShape').innerHTML = Shape.shapeSVG(Words.answers(Words.WORDS[word].shape));
 
         const done = window.MoodLensStore.wellbeing();
         const due = Insights.wellbeingDue(checkIns, done, Date.now());
@@ -227,11 +237,16 @@
         return own ? rest : { ...rest, chosen_word: word };
     }
 
+    function showFromServer(loaded) {
+        document.querySelectorAll('.from-server').forEach(el => { el.hidden = !loaded; });
+    }
+
     async function loadPeriod(value) {
         period = value;
         document.querySelectorAll('[data-days]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.days) === value)));
         const list = renderPeriod();
-        $('periodContent').hidden = !list.length;
+        document.querySelectorAll('.in-period').forEach(el => { el.hidden = !list.length; });
+        $('detailsError').hidden = true;
         if (!list.length) return;
         const now = new Date();
         const clientTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
@@ -246,11 +261,11 @@
             if (!response.ok) throw new Error(data.error || 'Could not load patterns');
             if (period !== value) return;
             renderDetails(data);
-            $('details').hidden = false;
+            showFromServer(true);
             $('detailsError').hidden = true;
         } catch (error) {
             console.error('Error loading patterns:', error);
-            $('details').hidden = true;
+            showFromServer(false);
             $('detailsError').hidden = false;
         }
     }
@@ -267,10 +282,6 @@
         if (!day) return;
         stopPlaying();
         pick(Number(day.dataset.i));
-    });
-    $('days').addEventListener('pointerover', (event) => {
-        const day = event.target.closest('[data-i]');
-        if (day && event.pointerType === 'mouse' && !playing) pick(Number(day.dataset.i));
     });
     $('playMonth').addEventListener('click', playMonth);
     document.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => loadPeriod(Number(b.dataset.days))));
@@ -291,8 +302,11 @@
             document.querySelectorAll('#words button, #mix button').forEach(x => x.setAttribute('aria-pressed', String(on && x === b)));
             kept = on ? b : null;
             highlight(on ? testFor(b) : null);
+            if (on && box === $('words')) showCalendar();
         });
     });
+
+    const showCalendar = () => $('days').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
 
     $('topics').addEventListener('click', (event) => {
         const row = event.target.closest('.topic');
@@ -305,7 +319,7 @@
         // Topics cover all four weeks, whatever period is chosen below.
         document.querySelectorAll('button.day').forEach(b => b.classList.toggle('dim', !days[b.dataset.i].list.some(about)));
         pick(days.findLastIndex(d => d.list.some(about)));
-        $('days').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+        showCalendar();
     });
 
     $('deleteHistory').addEventListener('click', () => {
@@ -338,6 +352,7 @@
         $('emptyState').hidden = true;
         $('patternsContent').hidden = false;
         renderDays();
+        renderTakeaway();
         renderTopics();
         renderWeeks();
         renderPanels();
