@@ -78,7 +78,7 @@
         if (current !== undefined) return question();
         const tried = document.createElement('button');
         tried.type = 'button';
-        tried.className = 'btn';
+        tried.className = 'btn primary';
         tried.textContent = 'I tried it';
         tried.addEventListener('click', () => question().querySelector('.chip').focus());
         box.replaceChildren(tried);
