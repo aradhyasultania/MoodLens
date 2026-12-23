@@ -89,7 +89,7 @@
                     <section>
                         <h2 class="section-title">How you’ve felt</h2>
                         <div class="mix" id="mix"></div>
-                        <p class="small">Choose a word or a colour to find those days.</p>
+                        <p class="small">Choose a word or a mood to find those days.</p>
                     </section>
                 </div>
                 <div class="pt-two" id="details" hidden>
@@ -133,7 +133,7 @@
 
     <script>
         const WORD_MOODS = {{ word_moods|tojson }};
-        const MOOD_FAMILY = {{ mood_family|tojson }};
+        const MOOD_COLOUR = {{ mood_colour|tojson }};
         const MOOD_LABELS = {{ mood_labels|tojson }};
     </script>
     {% include "_word_card.html" %}

@@ -2,7 +2,7 @@
 // Then the student's own days, and one line about the other word.
 
 (function () {
-    const { WORDS, still, $, $$, escapeHTML, capital, shapeSVG, familyOf, refocus, toast, panel, watchForCrisis } = window.MoodLensWords;
+    const { WORDS, still, $, $$, escapeHTML, capital, shapeSVG, colourOf, refocus, toast, panel, watchForCrisis } = window.MoodLensWords;
     const Store = window.MoodLensStore;
     const TIMES = ['', 'once', 'twice', 'three times', 'four times', 'five times'];
 
@@ -22,7 +22,7 @@
         const near = at < 50 ? focus : other;
         // Most out of focus halfway, where the two words meet.
         const blur = Math.max(0, 1 - Math.abs(at - 50) / 38);
-        stage.show({ family: familyOf(near), shape: WORDS[near].shape, soft: blur * 5 });
+        stage.show({ colour: colourOf(near), shape: WORDS[near].shape, soft: blur * 5 });
         word.textContent = near;
         word.style.filter = `blur(${(blur * innerWidth / 70).toFixed(1)}px)`;
         const line = at < 34 ? WORDS[focus].card.definition : at > 66 ? WORDS[other].card.definition : lesson.difference;
@@ -63,7 +63,7 @@
         $('#look').hidden = false;
         $('#lookText').textContent = `You called ${lesson.days.length === 1 ? 'this' : 'these'} “${focus}”. Would you still? There is no right answer.`;
         $('#lookDays').innerHTML = lesson.days.slice(0, 6).map(c => `
-            <div class="look-day mood-${familyOf(focus)}" data-at="${escapeHTML(c.timestamp)}">
+            <div class="look-day mood-${colourOf(focus)}" data-at="${escapeHTML(c.timestamp)}">
                 <div class="look-head"><span>${day(c)}${c.topic ? `, ${escapeHTML(c.topic.toLowerCase())}` : ''}</span><i>${shapeSVG(WORDS[focus].shape)}</i></div>
                 <p class="look-note">${escapeHTML(c.note || 'You didn’t write a note that day.')}</p>
                 <div class="chips" role="group" aria-label="Which word fits ${day(c)}?">${[focus, other].map(w => `<button type="button" class="chip" data-word="${w}" aria-pressed="${w === focus}">${capital(w)}</button>`).join('')}</div>
@@ -76,7 +76,7 @@
         const chosen = chip.dataset.word;
         Store.updateCheckIn(box.dataset.at, r => { r.chosen_word = chosen; });
         $$('.chip', box).forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
-        box.className = `look-day mood-${familyOf(chosen)}`;
+        box.className = `look-day mood-${colourOf(chosen)}`;
         const shape = $('i', box);
         shape.innerHTML = shapeSVG(WORDS[chosen].shape);
         refocus(shape);

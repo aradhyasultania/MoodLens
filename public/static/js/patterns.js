@@ -2,7 +2,6 @@
 
 (function () {
     const DAYS_SHOWN = 28;
-    const FAMILY_NAMES = { red: 'Tense, upset', yellow: 'Upbeat', blue: 'Low, drained', green: 'Calm', grey: 'Flat' };
     const INSIGHT_TITLES = {
         most_common_emotion: 'Most common feeling',
         time_pattern: 'Time of day',
@@ -26,7 +25,7 @@
 
     // The word the student chose is the truth; the first guess is only a fallback.
     const moodOf = (c) => (!c.own_word && WORD_MOODS[c.chosen_word]) || c.emotion;
-    const familyOf = (c) => MOOD_FAMILY[moodOf(c)] || 'grey';
+    const colourOf = (c) => MOOD_COLOUR[moodOf(c)] || 'grey';
     const wordOf = (c) => c.chosen_word || (MOOD_LABELS[c.emotion] || c.emotion).toLowerCase();
 
     const topicPhrase = (topic) => topic.toLowerCase().replace('roommate', 'your roommate');
@@ -59,7 +58,7 @@
         const cells = days.map(({ date, list }, i) => {
             if (!list.length) return `<span class="day none" style="--i: ${i}" aria-hidden="true"></span>`;
             const label = `${date.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}: ${wordOf(list[0])}`;
-            return `<button type="button" class="day mood-${familyOf(list[0])}" style="--i: ${i}" data-i="${i}" aria-pressed="false" aria-label="${escapeHTML(label)}">${Shape.shapeSVG(Words.answersFor(list[0]))}</button>`;
+            return `<button type="button" class="day mood-${colourOf(list[0])}" style="--i: ${i}" data-i="${i}" aria-pressed="false" aria-label="${escapeHTML(label)}">${Shape.shapeSVG(Words.answersFor(list[0]))}</button>`;
         });
         $('days').innerHTML = names.concat(cells).join('');
     }
@@ -69,7 +68,7 @@
         picked = i;
         const { date, list } = days[i];
         document.querySelectorAll('button.day').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
-        Shape.bloom($('picked'), familyOf(list[0]), '50% 45%');
+        Shape.bloom($('picked'), colourOf(list[0]), '50% 45%');
         pickedShape.set(Words.answersFor(list[0]));
         pickedShape.pulse(2.2);
         $('pickedDate').textContent = date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -126,8 +125,8 @@
         $('words').innerHTML = named.length
             ? named.map(([word, n]) => `<button type="button" data-word="${escapeHTML(word)}" aria-label="${escapeHTML(word)}, ${n} time${n === 1 ? '' : 's'}" style="--size: ${(n / most).toFixed(2)}">${escapeHTML(word)}</button>`).join('')
             : '<p class="small">After a check-in, pick the word that fits best. Your words will show up here.</p>';
-        $('mix').innerHTML = countBy(list, familyOf).map(([family, n]) =>
-            `<button type="button" class="mood-${family}" data-family="${family}" style="--share: ${n}"><span>${FAMILY_NAMES[family]}</span> <b>${Math.round(n / list.length * 100)}%</b></button>`).join('');
+        $('mix').innerHTML = countBy(list, moodOf).map(([mood, n], i, all) =>
+            `<button type="button" class="mood-${MOOD_COLOUR[mood] || 'grey'}" data-mood="${escapeHTML(mood)}" style="--share: ${(n / all[0][1]).toFixed(3)}"><span>${escapeHTML(MOOD_LABELS[mood] || mood)}</span><i></i><b>${Math.round(n / list.length * 100)}%</b></button>`).join('');
         highlight();
         return list;
     }
@@ -142,7 +141,7 @@
         $('topics').innerHTML = topics.map(([topic, n]) => `
             <button type="button" class="topic" data-topic="${escapeHTML(topic)}" aria-pressed="false">
                 <b>${escapeHTML(topic)}</b>
-                <span class="topic-shapes">${recent.filter(c => c.topic === topic).map(c => `<i class="mood-${familyOf(c)}">${Shape.shapeSVG(Words.answersFor(c))}</i>`).join('')}</span>
+                <span class="topic-shapes">${recent.filter(c => c.topic === topic).map(c => `<i class="mood-${colourOf(c)}">${Shape.shapeSVG(Words.answersFor(c))}</i>`).join('')}</span>
                 <span class="visually-hidden">${count(n, 'check-in')}</span>
             </button>`).join('');
     }
@@ -153,7 +152,7 @@
             const words = [...new Map(week.flatMap(d => [...d.list].reverse()).filter(c => c.chosen_word).map(c => [c.chosen_word, c])).values()];
             return `<div><div class="week-words">${words.map(c => {
                 const card = !c.own_word && (Words.WORDS[c.chosen_word] || {}).card;
-                const look = `class="week-word mood-${familyOf(c)}"`;
+                const look = `class="week-word mood-${colourOf(c)}"`;
                 return card
                     ? `<button type="button" ${look} data-card="${escapeHTML(c.chosen_word)}">${escapeHTML(c.chosen_word)}</button>`
                     : `<span ${look}>${escapeHTML(c.chosen_word)}</span>`;
@@ -170,7 +169,7 @@
         $('lessonText').textContent = lesson
             ? 'One short lesson, picked from the words you used.'
             : 'One short lesson on two close words. Name a feeling this week and the next one comes from your own words.';
-        $('lessonPanel').className = `pt-panel lesson-panel mood-${Words.familyOf(word)}`;
+        $('lessonPanel').className = `pt-panel lesson-panel mood-${Words.colourOf(word)}`;
         const answers = Words.answers(Words.WORDS[word].shape);
         if (lessonShape) lessonShape.set(answers);
         else lessonShape = Shape.live($('lessonShape'), answers, { follow: $('lessonPanel') });
@@ -278,7 +277,7 @@
 
     // Point at a word or colour to try it; click to keep it on.
     let kept = null;
-    const testFor = (b) => b.dataset.word ? (c) => c.chosen_word === b.dataset.word : (c) => familyOf(c) === b.dataset.family;
+    const testFor = (b) => b.dataset.word ? (c) => c.chosen_word === b.dataset.word : (c) => moodOf(c) === b.dataset.mood;
     [$('words'), $('mix')].forEach(box => {
         box.addEventListener('pointerover', (event) => {
             const b = event.target.closest('button');

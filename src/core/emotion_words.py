@@ -81,8 +81,9 @@ MOOD_LABELS = {
     "calm": "Calm", "happy": "Happy", "neutral": "Flat", "tired": "Tired",
 }
 
-# Mood Meter family (energy x pleasantness), used for colour.
-MOOD_FAMILY = {
-    "anxious": "red", "frustrated": "red", "overwhelmed": "red", "happy": "yellow",
-    "sad": "blue", "tired": "blue", "calm": "green", "neutral": "grey",
+# Each mood has its own colour. Close moods sit near each other, following the Mood
+# Meter (energy x pleasantness): reds and pinks are tense, blues are low.
+MOOD_COLOUR = {
+    "anxious": "pink", "frustrated": "red", "overwhelmed": "plum", "happy": "yellow",
+    "sad": "blue", "tired": "sky", "calm": "green", "neutral": "grey",
 }

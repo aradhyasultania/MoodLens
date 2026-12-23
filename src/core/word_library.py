@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import Dict, Optional
 
-from src.core.emotion_words import EMOTION_WORDS, MOOD_FAMILY, MOOD_LABELS
+from src.core.emotion_words import EMOTION_WORDS, MOOD_COLOUR, MOOD_LABELS
 from src.core.safety import CRISIS_PHRASES, IMMINENT_CUES
 
 LIBRARY = json.loads((Path(__file__).resolve().parents[2] / "content" / "emotions.json").read_text(encoding="utf-8"))
@@ -105,7 +105,7 @@ WORDS = _build_words()
 WORD_DATA = {
     "words": WORDS,
     "moods": [
-        {"mood": m, "label": MOOD_LABELS[m], "family": MOOD_FAMILY[m], "shape": MOOD_SHAPES[m]}
+        {"mood": m, "label": MOOD_LABELS[m], "colour": MOOD_COLOUR[m], "shape": MOOD_SHAPES[m]}
         for m in EMOTION_WORDS
     ],
     "categories": LIBRARY["categories"],

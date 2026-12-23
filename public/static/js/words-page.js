@@ -1,7 +1,7 @@
 // Words page: the 30 library words. Each comes into focus once it's been used.
 
 (function () {
-    const { WORDS, CATEGORIES, still, $, shapeSVG, familyOf } = window.MoodLensWords;
+    const { WORDS, CATEGORIES, still, $, shapeSVG, colourOf } = window.MoodLensWords;
     const Store = window.MoodLensStore;
     const LIBRARY = CATEGORIES.flatMap(c => Object.keys(WORDS).filter(w => WORDS[w].card && WORDS[w].card.category === c.id));
     const FILTERS = [
@@ -16,7 +16,7 @@
     function tile(word) {
         const n = used[word];
         const times = !n ? 'Not used yet' : n === 1 ? 'Used once' : `Used ${n} times`;
-        return `<button type="button" class="tile mood-${familyOf(word)}${n ? '' : ' unused'}" data-card="${word}" style="view-transition-name: word-${word.replace(/ /g, '-')}">
+        return `<button type="button" class="tile mood-${colourOf(word)}${n ? '' : ' unused'}" data-card="${word}" style="view-transition-name: word-${word.replace(/ /g, '-')}">
             <i>${shapeSVG(WORDS[word].shape)}</i><span><b>${word}</b><small>${times}</small></span></button>`;
     }
 
