@@ -116,6 +116,7 @@ Settings come from environment variables:
 | `HOST` | `127.0.0.1` | Set to `0.0.0.0` to listen on all interfaces |
 | `SUPABASE_URL` | none | Supabase project URL. Accounts stay hidden until this and the next one are set. |
 | `SUPABASE_PUBLISHABLE_KEY` | none | Starts with `sb_publishable_`. Never use a secret key here: this one is sent to every visitor. |
+| `CONTACT_EMAIL` | none | Shown publicly on the privacy page |
 
 Setup for accounts is in [docs/accounts.md](docs/accounts.md).
 
@@ -251,6 +252,7 @@ The points for each answer and the feeling phrases are in `src/core/mood_scoring
 | `/api/patterns` | POST | Summarize check-ins sent from the browser |
 | `/api/emergency` | GET | Crisis resources |
 | `/history` | GET | Pattern tracking dashboard |
+| `/privacy` | GET | Privacy policy. Update it whenever what is collected or saved changes |
 | `/account` | GET | Sign in, sign out, download or delete data |
 | `/health` | GET | System health check |
 

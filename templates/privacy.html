@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+    <title>MoodLens · Privacy</title>
+    <meta name="description" content="What MoodLens reads, what it saves, who can see it, and how to delete it.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+</head>
+<body>
+    {% include "_topbar.html" %}
+
+    <main class="pt policy">
+        <h1 class="display">Privacy</h1>
+        <p class="lead">MoodLens is a check-in that helps college students find the word for what they feel. This page says what it reads, what it saves, and how to delete it. Last updated December 22, 2026.</p>
+
+        <h2 class="section-title">During a check-in</h2>
+        <ul>
+            <li><strong>Answers and writing.</strong> These are sent to MoodLens’s server to suggest a mood and to check for signs of crisis, so the page can show you support lines. Nobody is alerted. The server doesn’t save them.</li>
+            <li><strong>Face, if you use it.</strong> Camera images are read inside your browser and never uploaded or saved. Only a few numbers describing your expression are sent, and they aren’t saved.</li>
+            <li><strong>Voice, if you use it.</strong> Recordings are read inside your browser and never uploaded or saved. Only numbers such as pitch, loudness and pace are sent. Your browser keeps the numbers from your last few check-ins, so your voice can be compared with how you usually sound.</li>
+        </ul>
+        <p>The software that reads your face is downloaded from public file hosts, such as jsDelivr. They can see your internet address, but not your camera.</p>
+
+        <h2 class="section-title">Your history without an account</h2>
+        <p>Your check-in history is saved only in your browser: your four answers, the suggested mood, the word you chose, what your face and voice suggested, which actions helped, and the time. What you write is not in it. When you open Patterns, this history is sent to MoodLens’s server to work out your patterns, and it isn’t saved there.</p>
+
+        <h2 class="section-title">If you sign in</h2>
+        <p>An account is optional. With one, MoodLens also saves:</p>
+        <ul>
+            <li>The same check-in history, and the numbers for how you usually sound. What you write is still never saved.</li>
+            <li>What your sign-in shares. Google shares your name, email address, profile picture link and an ID for your Google account. GitHub shares the same kinds of details and your username. If you sign in by email, it’s only your email address.</li>
+            <li>The name you ask MoodLens to call you.</li>
+            <li>Sign-in records, such as the time, internet address and browser type.</li>
+        </ul>
+        <p>MoodLens uses your Google or GitHub details only to sign you in, keep your history with your account, and greet you by name. It can’t see your Google password, messages, contacts or files.</p>
+
+        <h2 class="section-title">Where it’s kept and who can see it</h2>
+        <ul>
+            <li>Accounts are stored in a database hosted by Supabase in the United States. The website runs on Vercel, which keeps short-term technical logs, such as internet addresses and pages visited.</li>
+            <li>Other students can’t see your check-ins. The person who runs MoodLens could technically open the database.</li>
+            <li>MoodLens doesn’t sell your data, show ads, or use your data to train AI. It isn’t shared with anyone except Supabase and Vercel, which run the service, or if the law requires it.</li>
+        </ul>
+
+        <h2 class="section-title">Seeing and deleting your data</h2>
+        <ul>
+            <li><strong>Download it:</strong> choose “Download my data” on the <a href="/account">Account page</a>.</li>
+            <li><strong>Delete your history:</strong> choose “Delete my history” on the <a href="/history">Patterns page</a>. If you’re signed in, this deletes it from your account too.</li>
+            <li><strong>Delete your account:</strong> choose “Delete my account” on the Account page. This removes your sign-in details and everything saved with them.</li>
+        </ul>
+        <p>Account data is kept until you delete it. You can also remove MoodLens’s access in your <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Google account</a>, but that alone doesn’t delete your MoodLens account.</p>
+
+        <h2 class="section-title">Good to know</h2>
+        <p>MoodLens is made for college students and isn’t meant for children under 13. If this page changes in a way that matters, the date at the top will change with it.</p>
+        {% if contact_email %}<p>Questions, or need help deleting something? Write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>{% endif %}
+    </main>
+    {% include "_footer.html" %}
+</body>
+</html>

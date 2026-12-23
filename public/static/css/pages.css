@@ -173,3 +173,9 @@ button.day { cursor: pointer; }
     .account { grid-template-columns: minmax(0, 1fr); min-height: 0; }
     .account-shape { width: 40%; grid-row: 1; justify-self: start; }
 }
+
+/* ---- Privacy ---- */
+.policy { max-width: 860px; margin-left: 0; }
+.policy .section-title { margin: 48px 0 14px; }
+.policy ul { padding-left: 1.2em; }
+.policy li + li, .policy ul + p, .policy p + ul { margin-top: 12px; }
