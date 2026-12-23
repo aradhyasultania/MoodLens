@@ -11,7 +11,7 @@ test('steps add up across days', () => {
     assert.strictEqual(figure(t, 'Check-ins finished'), 20);
     assert.strictEqual(figure(t, 'Said naming it helped'), '75%');
     // The earlier question stays visible, and out of the new one.
-    assert.strictEqual(figure(t, 'Earlier question: naming it helped'), '100%');
+    assert.strictEqual(figure(t, 'Old question: naming it helped'), '100%');
     assert.strictEqual(figure(t, 'Said the word fit'), '–');
 });
 

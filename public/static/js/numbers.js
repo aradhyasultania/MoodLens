@@ -24,18 +24,20 @@
         };
     }
 
+    const answered = ({ good, all }, note) => all ? `${good} of ${all} answers were ${note}` : 'No answers yet';
+
     function figures(t) {
         return [
-            ['People who checked in', t.people, 'Browsers with a first check-in'],
-            ['Check-ins finished', t.checkIns, `${t.finished} guided, ${t.named} by naming a feeling`],
-            ['Completion rate', percent(t.finished, t.started), `${t.finished} of ${t.started} guided check-ins started`],
-            ['Words locked in', t.words, 'Feelings people settled on a word for'],
-            ['Said the word fit', percent(t.fit.good, t.fit.all), `${t.fit.good} of ${t.fit.all} answered yes or mostly, right after locking in`],
-            ['Said an action helped', percent(t.action.good, t.action.all), `${t.action.good} of ${t.action.all} answered yes or a little, after trying one`],
-            ['Said naming it helped', percent(t.later.good, t.later.all), `${t.later.good} of ${t.later.all} answered yes or a little, on a later visit`],
-            ['Came back', t.returned, 'Checked in again an hour or more after their last one'],
-            ['Came back a week later', t.cameBack, 'Checked in again 7 or more days after their first'],
-            ['Earlier question: naming it helped', percent(t.earlier.good, t.earlier.all), `${t.earlier.good} of ${t.earlier.all}, asked right after locking in. Replaced by the three above.`]
+            ['People who checked in', t.people, 'Finished at least one check-in'],
+            ['Check-ins finished', t.checkIns, `${t.finished} with the guided questions, ${t.named} by choosing “I have a word”`],
+            ['Completion rate', percent(t.finished, t.started), `${t.started} guided check-ins started, ${t.finished} finished`],
+            ['Words locked in', t.words, 'Times someone chose a final word for their feeling'],
+            ['Said the word fit', percent(t.fit.good, t.fit.all), answered(t.fit, '“Yes” or “Mostly”, right after locking in a word')],
+            ['Said an action helped', percent(t.action.good, t.action.all), answered(t.action, '“Yes” or “A little”, after trying a suggestion')],
+            ['Said naming it helped', percent(t.later.good, t.later.all), answered(t.later, '“Yes” or “A little”, about their last word on their next visit')],
+            ['Came back', t.returned, 'People who checked in again, at least an hour after their last check-in'],
+            ['Came back a week later', t.cameBack, 'People who checked in again, at least 7 days after their first check-in'],
+            ['Old question: naming it helped', percent(t.earlier.good, t.earlier.all), `${answered(t.earlier, '“Yes” or “A little”')}. Asked right after locking in, until December 23, 2026.`]
         ];
     }
 
@@ -57,21 +59,21 @@
 
     const $ = (id) => document.getElementById(id);
     const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
-    const share = ({ good, all }) => `${good} of ${all}`;
+    const share = ({ good, all }) => all ? `${good} of ${all}` : '–';
     let data = null;
 
     function show(days) {
         // The database's days are New York days.
         const from = new Date(Date.now() - (days - 1) * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
         const rows = days ? data.days.filter(r => r.day >= from) : data.days;
-        $('figures').replaceChildren(...[...figures(addUp(rows)), ['Accounts, all time', data.accounts, 'Not counting yours']].map(([name, value, note]) => {
+        $('figures').replaceChildren(...[...figures(addUp(rows)), ['Accounts, all time', data.accounts, 'People who signed in, not counting you']].map(([name, value, note]) => {
             const box = document.createElement('div');
             box.append(make('dt', name), make('dd', value), make('p', note));
             return box;
         }));
 
         const head = document.createElement('tr');
-        head.append(...['Day', 'New people', 'Started', 'Finished', 'Named', 'Words', 'Word fit', 'Action helped', 'Naming helped', 'Came back', 'A week later', 'Earlier question'].map(t => make('th', t)));
+        head.append(...['Day', 'New people', 'Guided started', 'Guided finished', 'Had a word', 'Words locked in', 'Word fit', 'Action helped', 'Naming helped', 'Came back', 'A week later', 'Old question'].map(t => make('th', t)));
         $('days').replaceChildren(head, ...[...new Set(rows.map(r => r.day))].map(day => {
             const t = addUp(rows.filter(r => r.day === day));
             const row = document.createElement('tr');
