@@ -1,7 +1,7 @@
 // The three questions about whether MoodLens helped, shared by both check-ins:
 // how well did they know their feeling before and now (right away), did an action help
-// (once they've done it, often on the next visit), and did naming the feeling help
-// (on the next visit, once there's been time to tell).
+// (after trying it), and did
+// naming the feeling help (on the next visit, once there's been time to tell).
 // Each page counts only the first answer.
 
 (function () {
@@ -81,88 +81,50 @@
         record.actions_feedback[name] = value;
     }
 
-    // They've only just read the action, so first they say they'll try it, and their
-    // next visit asks how it went. `action` is from a word card; `when` is the check-in.
-    function askTry(box, action, when, current, answered) {
-        const name = actionName(action.text);
-        const question = () => ask(box, 'Did it help?', HELPED, current, (value) => {
-            if (planned()) Store.saveSettings({ trying: null });
-            answered(name, value);
-        });
-        const planned = () => {
-            const plan = Store.settings().trying;
-            return plan && plan.name === name && plan.timestamp === when;
-        };
-        const button = (label, kind, clicked) => {
-            const el = document.createElement('button');
-            el.type = 'button';
-            el.className = `btn ${kind}`;
-            el.textContent = label;
-            el.addEventListener('click', clicked);
-            return el;
-        };
-        const promised = () => {
-            const note = document.createElement('p');
-            note.className = 'try-note';
-            note.tabIndex = -1;
-            note.textContent = 'Good. Next time you’re here, we’ll ask if it helped.';
-            box.replaceChildren(note, button('I’ve already done it', 'quiet', () => question().querySelector('.chip').focus()));
-            return note;
-        };
+    // "I tried it" first, so nobody is asked about something they haven't done.
+    function askTried(box, current, answered) {
+        const question = () => ask(box, 'Did it help?', HELPED, current, answered);
         if (current !== undefined) return question();
-        if (planned()) return promised();
-        box.replaceChildren(button('I’ll try this', '', () => {
-            Store.saveSettings({ trying: { name, title: action.title, timestamp: when, at: Date.now() } });
-            promised().focus({ preventScroll: true });
-        }));
+        const tried = document.createElement('button');
+        tried.type = 'button';
+        tried.className = 'btn';
+        tried.textContent = 'I tried it';
+        tried.addEventListener('click', () => question().querySelector('.chip').focus());
+        box.replaceChildren(tried);
     }
 
-    // On a later visit: did naming the last word help, then did the action they said
-    // they'd try. One at a time; skipping is remembered. `done` gets whether they answered.
+    // On a later visit, about the last word. Skipping it is remembered.
+    // `done` gets whether they answered.
     function askLater(box, done) {
-        const settings = Store.settings();
-        const past = (time) => Date.now() - new Date(time) >= HOUR;
         const last = Store.history().slice(-1)[0];
-        const naming = last && last.chosen_word && last.naming_helped === undefined
-            && settings.later_skipped !== last.timestamp && past(last.timestamp);
-        const plan = settings.trying;
-        const trying = !naming && plan && past(plan.at) && Store.history().some(r => r.timestamp === plan.timestamp);
-        box.hidden = !naming && !trying;
-        if (box.hidden) return;
-
+        const due = last && last.chosen_word && last.naming_helped === undefined
+            && Store.settings().later_skipped !== last.timestamp
+            && Date.now() - new Date(last.timestamp) >= HOUR;
+        box.hidden = !due;
+        if (!due) return;
         let answered = false;
-        const once = (save) => (value) => {
+        ask(box, `Last time, you felt ${last.chosen_word}. Did naming it help?`, HELPED, null, (value) => {
             if (answered) return;
             answered = true;
             box.style.pointerEvents = 'none';
-            save(value);
+            countAnswer('later', value);
+            Store.updateCheckIn(last.timestamp, r => { r.naming_helped = value; });
             // A beat, so the choice is visible.
             setTimeout(() => {
                 box.style.pointerEvents = '';
                 done(true);
-            }, 450);
-        };
-        if (naming) {
-            ask(box, `Last time, you felt ${last.chosen_word}. Did naming it help?`, HELPED, null, once((value) => {
-                countAnswer('later', value);
-                Store.updateCheckIn(last.timestamp, r => { r.naming_helped = value; });
-            }));
-        } else {
-            ask(box, `Last time, your plan was: ${plan.title[0].toLowerCase()}${plan.title.slice(1)}. Did it help?`, HELPED, null, once((value) => {
-                Store.updateCheckIn(plan.timestamp, r => rateAction(r, plan.name, value));
-                Store.saveSettings({ trying: null });
-            }));
-        }
+            }, 550);
+        });
         const skip = document.createElement('button');
         skip.type = 'button';
         skip.className = 'btn quiet';
-        skip.textContent = naming ? 'Skip' : 'I didn’t try it';
+        skip.textContent = 'Skip';
         skip.addEventListener('click', () => {
-            Store.saveSettings(naming ? { later_skipped: last.timestamp } : { trying: null });
+            Store.saveSettings({ later_skipped: last.timestamp });
             done(false);
         });
         box.append(skip);
     }
 
-    window.MoodLensAsk = { askClarity, askTry, askLater, rateAction, actionName };
+    window.MoodLensAsk = { askClarity, askTried, askLater, rateAction, actionName };
 })();

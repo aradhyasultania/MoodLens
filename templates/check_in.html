@@ -1325,8 +1325,8 @@
             document.getElementById('aboutWord').innerHTML = `
                 <p>An example of ${escapeHTML(word)}: ${escapeHTML(example)}</p>
                 ${mood !== lastResult.emotion ? '<p>Your word is different from MoodLens’s first guess, which is useful: you know yourself best.</p>' : ''}`;
-            window.MoodLensAsk.askTry(document.getElementById('tried'), step, lastResult.check_in.timestamp,
-                actionRating(window.MoodLensAsk.actionName(step.text)), rateNamed);
+            const name = window.MoodLensAsk.actionName(step.text);
+            window.MoodLensAsk.askTried(document.getElementById('tried'), actionRating(name), value => rateNamed(name, value));
             showPicking(false);
             lensShape.pulse(3);
             refocus('lockedWord');

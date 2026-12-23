@@ -18,7 +18,7 @@
         window.MoodLensAsk.askLater($('later'), (answered) => {
             if (answered) thanks = ' Thanks, that’s saved in your patterns.';
             welcomeBack();
-            ($('later').querySelector('.chip') && !$('later').hidden ? $('later').querySelector('.chip') : $('startButton')).focus({ preventScroll: true });
+            $('startButton').focus({ preventScroll: true });
         });
         // The question already names the last word.
         const named = last && last.chosen_word && $('later').hidden && !thanks;
