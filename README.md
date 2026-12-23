@@ -116,6 +116,7 @@ Settings come from environment variables:
 | `SUPABASE_PUBLISHABLE_KEY` | none | Starts with `sb_publishable_`. Never use a secret key here: this one is sent to every visitor. |
 | `CLOUDFLARE_ACCOUNT_ID` | none | Cloudflare account for the optional AI word suggestions. The option stays hidden until this and the next one are set. |
 | `CLOUDFLARE_API_TOKEN` | none | A token with the Workers AI permission. It stays on the server. |
+| `CONTACT_EMAIL` | none | Shown publicly on the privacy page |
 
 Setup for accounts is in [docs/accounts.md](docs/accounts.md).
 
@@ -261,6 +262,7 @@ The points for each answer and the feeling phrases are in `src/core/mood_scoring
 | `/api/patterns` | POST | Summarize check-ins sent from the browser |
 | `/api/emergency` | GET | Crisis resources |
 | `/history` | GET | Pattern tracking dashboard |
+| `/privacy` | GET | Privacy policy. Update it whenever what is collected or saved changes |
 | `/account` | GET | Sign in, sign out, download or delete data |
 | `/health` | GET | System health check |
 

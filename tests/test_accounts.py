@@ -43,5 +43,14 @@ def test_secret_key_is_never_sent_to_the_browser(client, monkeypatch, key):
     assert "window.MOODLENS_ACCOUNTS = null" in page
 
 
+def test_privacy_page_is_public_and_linked(client, monkeypatch):
+    assert 'href="/privacy"' in client.get("/").get_data(as_text=True)
+    page = client.get("/privacy")
+    assert page.status_code == 200
+    assert "mailto:" not in page.get_data(as_text=True)
+    monkeypatch.setenv("CONTACT_EMAIL", "hello@example.com")
+    assert "mailto:hello@example.com" in client.get("/privacy").get_data(as_text=True)
+
+
 def test_sign_in_library_is_served(client):
     assert client.get("/static/js/vendor/supabase-2.121.0.js").status_code == 200

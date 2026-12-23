@@ -430,6 +430,12 @@ def account():
     return render_template("account.html")
 
 
+@app.route("/privacy")
+def privacy():
+    """Privacy policy. Google sign-in links here, so keep the address the same."""
+    return render_template("privacy.html", contact_email=os.environ.get("CONTACT_EMAIL", "").strip())
+
+
 @app.route("/results")
 def results():
     """Results page"""

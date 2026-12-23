@@ -13,7 +13,8 @@ Accounts use a free [Supabase](https://supabase.com) project. Until the two sett
 2. In [Google Auth Platform](https://console.cloud.google.com/auth/overview), set up the app with the audience **External**. Keep only the basic scopes: `openid`, email and profile.
 3. Under **Clients**, create a **Web application** client. Add `https://trymoodlens.vercel.app` and `https://mood-lens-lovat.vercel.app` as JavaScript origins, and the callback URL from step 1 as the redirect URI.
 4. Paste the client ID and secret into Supabase's Google page and turn it on.
-5. Under **Audience** in Google, choose **Publish app**. While it says "Testing", only people you list can sign in.
+5. Under **Branding**, fill in the app name, support email (shown publicly), home page `https://trymoodlens.vercel.app`, privacy policy `https://trymoodlens.vercel.app/privacy`, and the authorized domains `trymoodlens.vercel.app` and your project's `<ref>.supabase.co`. Leave the logo empty: adding one starts a Google review.
+6. Under **Audience** in Google, choose **Publish app**. While it says "Testing", only people you list can sign in.
 
 GitHub works the same way, from **Authentication > Sign In / Providers > GitHub**. The Account page shows whichever of Google, GitHub and email are on.
 

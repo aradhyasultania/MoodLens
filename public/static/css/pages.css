@@ -225,3 +225,9 @@ button.week-word:hover { transform: translateX(6px); }
     .topic i { width: 36px; }
     .weeks { grid-template-columns: 1fr 1fr; gap: 26px 12px; }
 }
+
+/* ---- Privacy ---- */
+.policy { max-width: 860px; margin-left: 0; }
+.policy .section-title { margin: 48px 0 14px; }
+.policy ul { padding-left: 1.2em; }
+.policy li + li, .policy ul + p, .policy p + ul { margin-top: 12px; }
