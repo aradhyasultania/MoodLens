@@ -1500,6 +1500,1799 @@
           }
         }
       ]
+    },
+    {
+      "id": "nervous",
+      "name": "Nervous",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "Uneasy and keyed up about something coming up soon.",
+      "neighbours": [
+        {
+          "id": "anxious",
+          "difference": "Anxious can hang around with no date attached; nervous is about one thing, and usually fades once it starts."
+        },
+        {
+          "id": "on-edge",
+          "difference": "On edge is jumpy at everything; nervous is about what's next."
+        }
+      ],
+      "body": "Butterflies, sweaty palms, a shaky voice, needing the bathroom again.",
+      "situations": [
+        {
+          "topic": "work",
+          "text": "You're in the hallway, next up for an interview."
+        },
+        {
+          "topic": "friends",
+          "text": "You're about to text someone you like for the first time."
+        }
+      ],
+      "funFact": "Nerves show less than you think. In a study of speeches, speakers thought they looked more nervous than the audience said they did.",
+      "funFactSource": {
+        "title": "Savitsky & Gilovich 2003, The illusion of transparency and speech anxiety",
+        "url": "https://doi.org/10.1016/S0022-1031(03)00056-8"
+      },
+      "actions": [
+        {
+          "text": "Say \"I'm excited\" out loud before you start.",
+          "why": "People who did this before singing, speaking or doing math felt more excited and did better.",
+          "source": {
+            "title": "Brooks 2014, Get excited",
+            "url": "https://doi.org/10.1037/a0035325"
+          }
+        },
+        {
+          "text": "Make one if-then plan: \"If my mind goes blank, then I'll look at my notes.\"",
+          "why": "Plans like this helped people follow through, across 94 tests.",
+          "source": {
+            "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
+            "url": "https://doi.org/10.1016/S0065-2601(06)38002-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "worried",
+      "name": "Worried",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "Your mind keeps returning to something that could go wrong.",
+      "neighbours": [
+        {
+          "id": "anxious",
+          "difference": "Anxious is on alert through the whole body; worried is mostly in your thoughts."
+        },
+        {
+          "id": "dread",
+          "difference": "Dread feels sure the bad thing is coming; worried keeps asking \"what if?\""
+        }
+      ],
+      "body": "A tight forehead, trouble falling asleep, going over the same question again.",
+      "situations": [
+        {
+          "topic": "family",
+          "text": "Your mom's test results come back this week and you keep checking your phone."
+        },
+        {
+          "topic": "money",
+          "text": "You keep redoing the math on whether your aid will cover spring."
+        }
+      ],
+      "funFact": "Most worries don't come true. In a small study of people with an anxiety disorder, about 9 in 10 of the worries they wrote down never happened.",
+      "funFactSource": {
+        "title": "LaFreniere & Newman 2020, Exposing worry's deceit",
+        "url": "https://doi.org/10.1016/j.beth.2019.07.003"
+      },
+      "actions": [
+        {
+          "text": "Write the worry down as a prediction. Later, check if it came true.",
+          "why": "In a small study of people with an anxiety disorder, noticing which worries didn't come true was linked with worrying less.",
+          "source": {
+            "title": "LaFreniere & Newman 2020, Exposing worry's deceit",
+            "url": "https://doi.org/10.1016/j.beth.2019.07.003"
+          }
+        },
+        {
+          "text": "Pick a 30-minute \"worry time\" later today. When a worry pops up, park it until then.",
+          "why": "People who worried a lot had less daily worry after four weeks of limiting when and where they worried.",
+          "source": {
+            "title": "Borkovec et al. 1983, Stimulus control applications to the treatment of worry",
+            "url": "https://doi.org/10.1016/0005-7967(83)90206-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "insecure",
+      "name": "Insecure",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "Doubting whether you're good enough, or whether you belong here.",
+      "neighbours": [
+        {
+          "id": "embarrassed",
+          "difference": "Embarrassed follows one moment that people saw; insecure is a doubt you carry around."
+        },
+        {
+          "id": "discouraged",
+          "difference": "Discouraged is losing hope about a goal; insecure is losing faith in yourself."
+        }
+      ],
+      "body": "Shrinking in your seat, comparing yourself, rehearsing before you speak.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "Everyone in your seminar sounds smarter than you feel."
+        },
+        {
+          "topic": "friends",
+          "text": "You reread your message three times, sure it sounded weird."
+        }
+      ],
+      "funFact": "Other people are struggling more than it looks. In studies, students guessed that their peers had fewer bad feelings than they really did.",
+      "funFactSource": {
+        "title": "Jordan et al. 2011, Misery has more company than people think",
+        "url": "https://doi.org/10.1177/0146167210390822"
+      },
+      "actions": [
+        {
+          "text": "Take 10 minutes to write about something you value, like family, faith or music, and why.",
+          "why": "Writing about what matters to you can help you cope and do well when you feel judged.",
+          "source": {
+            "title": "Cohen & Sherman 2014, The psychology of change: self-affirmation",
+            "url": "https://doi.org/10.1146/annurev-psych-010213-115137"
+          }
+        },
+        {
+          "text": "Talk to yourself the way you'd talk to a friend who messed up.",
+          "why": "After a failed test, students who did this spent more time studying for the next one.",
+          "source": {
+            "title": "Breines & Chen 2012, Self-compassion increases self-improvement motivation",
+            "url": "https://doi.org/10.1177/0146167212445599"
+          }
+        }
+      ]
+    },
+    {
+      "id": "restless",
+      "name": "Restless",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "Full of energy with nowhere to put it, so you can't settle.",
+      "neighbours": [
+        {
+          "id": "on-edge",
+          "difference": "On edge is braced for something bad; restless just can't stay put."
+        },
+        {
+          "id": "bored",
+          "difference": "Bored wants something more interesting; restless can't settle even on things you like."
+        }
+      ],
+      "body": "Bouncing legs, pacing, picking up your phone and putting it down.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "You've sat down to study four times and got up again each time."
+        },
+        {
+          "topic": "home",
+          "text": "It's Sunday night and you keep walking to the fridge without being hungry."
+        }
+      ],
+      "funFact": "Sitting with only your thoughts is hard for a lot of people. In one study, many chose to give themselves a small electric shock instead.",
+      "funFactSource": {
+        "title": "Wilson et al. 2014, Just think: the challenges of the disengaged mind",
+        "url": "https://doi.org/10.1126/science.1250830"
+      },
+      "actions": [
+        {
+          "text": "Walk, stretch or dance for 10 minutes before you sit down again.",
+          "why": "Physical activity lowers anxiety and stress.",
+          "source": {
+            "title": "Singh et al. 2023, Physical activity for depression, anxiety and distress",
+            "url": "https://doi.org/10.1136/bjsports-2022-106195"
+          }
+        },
+        {
+          "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
+          "source": {
+            "title": "Balban et al. 2023, Brief structured respiration practices",
+            "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scared",
+      "name": "Scared",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "Feeling that you're in danger, or that something bad is about to happen.",
+      "neighbours": [
+        {
+          "id": "anxious",
+          "difference": "Anxious is about what might happen someday; scared is about something that feels close."
+        },
+        {
+          "id": "dread",
+          "difference": "Dread is a slow wait for something bad; scared is sharp and right now."
+        }
+      ],
+      "body": "Pounding heart, fast breathing, wide eyes, an urge to run, hide or freeze.",
+      "situations": [
+        {
+          "topic": "home",
+          "text": "A storm siren goes off while you're alone in your apartment."
+        },
+        {
+          "topic": "campus",
+          "text": "Someone has been walking behind you since the library."
+        }
+      ],
+      "funFact": "Naming a feeling can turn it down. In brain scans, putting a feeling into words quieted a part of the brain that reacts to threat.",
+      "funFactSource": {
+        "title": "Lieberman et al. 2007, Putting feelings into words",
+        "url": "https://doi.org/10.1111/j.1467-9280.2007.01916.x"
+      },
+      "actions": [
+        {
+          "text": "Get somewhere safe first. If you're in danger, call 911. Then ask someone you trust to stay with you.",
+          "why": "Being with someone helps. In a small study of 16 women, holding a hand calmed the brain's response to a threat.",
+          "source": {
+            "title": "Coan et al. 2006, Lending a hand",
+            "url": "https://doi.org/10.1111/j.1467-9280.2006.01832.x"
+          }
+        },
+        {
+          "text": "Once you're safe, say it in plain words: \"I'm scared of ___.\"",
+          "why": "People with a fear of spiders who said their fear out loud had a calmer body response a week later.",
+          "source": {
+            "title": "Kircanski et al. 2012, Feelings into words",
+            "url": "https://doi.org/10.1177/0956797612443830"
+          }
+        }
+      ]
+    },
+    {
+      "id": "grieving",
+      "name": "Grieving",
+      "category": "low",
+      "level": "precise",
+      "definition": "The pain of losing someone or something that mattered to you. It often comes in waves.",
+      "neighbours": [
+        {
+          "id": "sad",
+          "difference": "Sad can pass in a day; grieving follows a loss and takes its own time."
+        },
+        {
+          "id": "lonely",
+          "difference": "Lonely wants more closeness with people; grieving misses someone who can't be replaced."
+        },
+        {
+          "id": "homesick",
+          "difference": "Homesick misses what you can go back to; grieving misses what's gone."
+        }
+      ],
+      "body": "A heavy chest, tears that come out of nowhere, trouble eating or sleeping, or feeling nothing for a while.",
+      "situations": [
+        {
+          "topic": "family",
+          "text": "Your grandmother died this fall, and you still go to call her."
+        },
+        {
+          "topic": "friends",
+          "text": "A song comes on that you and your friend used to love, and you have to leave the room."
+        }
+      ],
+      "funFact": "Grief isn't only sadness. It can show up as anger, guilt, relief, numbness or tiredness, and it's different for everyone.",
+      "funFactSource": {
+        "title": "SAMHSA, Coping with bereavement and grief",
+        "url": "https://www.samhsa.gov/communities/coping-bereavement-grief"
+      },
+      "actions": [
+        {
+          "text": "Tell one person who cares about you how today has been. A counselor or a grief support group can help too.",
+          "why": "Support from friends, family, grief groups and counselors is what the US mental health agency SAMHSA lists for coping with loss.",
+          "source": {
+            "title": "SAMHSA, Coping with bereavement and grief",
+            "url": "https://www.samhsa.gov/communities/coping-bereavement-grief"
+          }
+        },
+        {
+          "text": "Let yourself take breaks from it. It's okay to laugh, rest or do homework for a while.",
+          "why": "Grief researchers describe healthy grieving as moving back and forth between facing the loss and resting from it.",
+          "source": {
+            "title": "Stroebe & Schut 1999, The dual process model of coping with bereavement",
+            "url": "https://doi.org/10.1080/074811899201046"
+          }
+        }
+      ]
+    },
+    {
+      "id": "impatient",
+      "name": "Impatient",
+      "category": "angry",
+      "level": "precise",
+      "definition": "Wanting something to happen sooner than it's happening.",
+      "neighbours": [
+        {
+          "id": "irritated",
+          "difference": "Irritated can be about anything that bugs you; impatient is about time."
+        },
+        {
+          "id": "frustrated",
+          "difference": "Frustrated means something is in the way; impatient means it's coming, just too slowly."
+        }
+      ],
+      "body": "Tapping, sighing, checking the time, a tight jaw.",
+      "situations": [
+        {
+          "topic": "grades",
+          "text": "Grades were due Monday, and you've refreshed the page all day."
+        },
+        {
+          "topic": "campus",
+          "text": "The bus is 20 minutes late and the app still says two minutes."
+        }
+      ],
+      "funFact": "Some waits really are worse. People feel most impatient when a lot is riding on it, the wait is unpleasant, and someone is to blame.",
+      "funFactSource": {
+        "title": "UC Riverside on Sweeny, When time is the enemy",
+        "url": "https://webarchive.ucr.edu/news.ucr.edu/articles/2024/12/19/stripping-virtue-patience.html"
+      },
+      "actions": [
+        {
+          "text": "Do something absorbing while you wait, like a game or a workout that challenges you a little.",
+          "why": "Students waiting for news about themselves felt better when a game fully held their attention.",
+          "source": {
+            "title": "UC Riverside on Rankin, Walsh & Sweeny, A better distraction",
+            "url": "https://news.ucr.edu/articles/2018/10/26/tetris-it-could-be-salve-worried-mind"
+          }
+        },
+        {
+          "text": "While you wait, think of one thing you're grateful for, in detail.",
+          "why": "In a study about money, people who felt grateful were more willing to wait for a bigger reward.",
+          "source": {
+            "title": "DeSteno et al. 2014, Gratitude: a tool for reducing economic impatience",
+            "url": "https://doi.org/10.1177/0956797614529979"
+          }
+        }
+      ]
+    },
+    {
+      "id": "powerless",
+      "name": "Powerless",
+      "category": "angry",
+      "level": "precise",
+      "definition": "Feeling like nothing you do will change what's happening.",
+      "neighbours": [
+        {
+          "id": "stuck",
+          "difference": "Stuck can't find the next step; powerless feels like no step would help."
+        },
+        {
+          "id": "frustrated",
+          "difference": "Frustrated still pushes at the problem; powerless has stopped expecting it to move."
+        }
+      ],
+      "body": "Slumped shoulders, a sinking feeling, going quiet.",
+      "situations": [
+        {
+          "topic": "family",
+          "text": "Your parents are fighting back home and you can't fix it from campus."
+        },
+        {
+          "topic": "money",
+          "text": "Your aid was cut, and every office sends you to another one."
+        }
+      ],
+      "funFact": "Wanting a say in things is human. Researchers think the need for control is built into our biology.",
+      "funFactSource": {
+        "title": "Leotti, Iyengar & Ochsner 2010, Born to choose",
+        "url": "https://doi.org/10.1016/j.tics.2010.08.001"
+      },
+      "actions": [
+        {
+          "text": "Pick one small thing that's yours to decide today, like what you eat or when you'll call home.",
+          "why": "Researchers find that feeling some control over your life matters a lot for wellbeing.",
+          "source": {
+            "title": "Leotti, Iyengar & Ochsner 2010, Born to choose",
+            "url": "https://doi.org/10.1016/j.tics.2010.08.001"
+          }
+        },
+        {
+          "text": "Tell someone you trust what's going on. If feeling hopeless lasts two weeks or more, talk to a counselor or doctor.",
+          "why": "The National Institute of Mental Health says to get professional help when feeling hopeless is severe and lasts that long. If you think about hurting yourself, call or text 988 right away.",
+          "source": {
+            "title": "National Institute of Mental Health, Do I need help?",
+            "url": "https://www.nimh.nih.gov/health/publications/my-mental-health-do-i-need-help"
+          }
+        }
+      ]
+    },
+    {
+      "id": "swamped",
+      "name": "Swamped",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "Having more tasks than time.",
+      "neighbours": [
+        {
+          "id": "overwhelmed",
+          "difference": "Overwhelmed is too much to face; swamped is busy but still moving."
+        },
+        {
+          "id": "behind",
+          "difference": "Behind is about being late; swamped is about how much there is."
+        }
+      ],
+      "body": "Rushing, skipping meals, tight shoulders, a to-do list that keeps growing.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "Two papers, a lab report and a shift, all before Friday."
+        },
+        {
+          "topic": "clubs",
+          "text": "You said yes to the club event, and now it's the same week as midterms."
+        }
+      ],
+      "funFact": "Almost everyone guesses too low. In one study, students thought their thesis would take 34 days. On average it took 56.",
+      "funFactSource": {
+        "title": "Buehler, Griffin & Ross 1994, Exploring the planning fallacy",
+        "url": "https://doi.org/10.1037/0022-3514.67.3.366"
+      },
+      "actions": [
+        {
+          "text": "Write down every task, then give each one a day and a first step.",
+          "why": "Unfinished tasks kept popping into people's minds until they made a specific plan for them.",
+          "source": {
+            "title": "Masicampo & Baumeister 2011, Consider it done!",
+            "url": "https://doi.org/10.1037/a0024192"
+          }
+        },
+        {
+          "text": "Take a few minutes off between tasks, away from the work.",
+          "why": "Across many studies, short breaks gave people a little more energy and less fatigue.",
+          "source": {
+            "title": "Albulescu et al. 2022, Give me a break!",
+            "url": "https://doi.org/10.1371/journal.pone.0272460"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scattered",
+      "name": "Scattered",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "Your attention is split so many ways that nothing gets finished.",
+      "neighbours": [
+        {
+          "id": "overwhelmed",
+          "difference": "Overwhelmed is too much to face; scattered is too much at once."
+        },
+        {
+          "id": "restless",
+          "difference": "Restless is in your body; scattered is in your attention."
+        }
+      ],
+      "body": "Jumping between tabs, losing your train of thought, rereading the same line.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "You have six tabs open, a group chat buzzing, and half an email written."
+        },
+        {
+          "topic": "home",
+          "text": "You go to start laundry, end up cleaning a drawer, and forget the laundry."
+        }
+      ],
+      "funFact": "When you switch tasks, part of your attention stays on the last one. Researchers call it attention residue.",
+      "funFactSource": {
+        "title": "Leroy 2009, Why is it so hard to do my work?",
+        "url": "https://doi.org/10.1016/j.obhdp.2009.04.002"
+      },
+      "actions": [
+        {
+          "text": "Turn off phone alerts and put your phone out of reach for the next hour.",
+          "why": "Students were less distracted in a week with alerts off and phones away than in a week with alerts on.",
+          "source": {
+            "title": "Kushlev et al. 2016, Silence your phones",
+            "url": "https://doi.org/10.1145/2858036.2858359"
+          }
+        },
+        {
+          "text": "Before you switch tasks, write down where you stopped and what comes next.",
+          "why": "A specific plan for unfinished work kept it from popping back into people's minds.",
+          "source": {
+            "title": "Masicampo & Baumeister 2011, Consider it done!",
+            "url": "https://doi.org/10.1037/a0024192"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stuck",
+      "name": "Stuck",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "Not knowing what to do next, so you stay where you are.",
+      "neighbours": [
+        {
+          "id": "paralyzed",
+          "difference": "Paralyzed is frozen by how much there is; stuck is missing the next step."
+        },
+        {
+          "id": "frustrated",
+          "difference": "Frustrated knows the way but is blocked; stuck can't see the way."
+        }
+      ],
+      "body": "Staring at the page, starting and deleting, a foggy head.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "The essay is open, and you've rewritten the first line for an hour."
+        },
+        {
+          "topic": "future",
+          "text": "You have to pick a major by Friday, and none of them feels right."
+        }
+      ],
+      "funFact": "In one test, 81% of people had more creative ideas while walking than while sitting.",
+      "funFactSource": {
+        "title": "Oppezzo & Schwartz 2014, Give your ideas some legs",
+        "url": "https://doi.org/10.1037/a0036577"
+      },
+      "actions": [
+        {
+          "text": "Put it down for a bit and do something easy, like dishes.",
+          "why": "Setting a problem aside helps people solve it, especially with a light task in between.",
+          "source": {
+            "title": "Sio & Ormerod 2009, Does incubation enhance problem solving?",
+            "url": "https://doi.org/10.1037/a0014212"
+          }
+        },
+        {
+          "text": "Go for a short walk and let the problem come with you.",
+          "why": "Walking helped people come up with more ideas than sitting did.",
+          "source": {
+            "title": "Oppezzo & Schwartz 2014, Give your ideas some legs",
+            "url": "https://doi.org/10.1037/a0036577"
+          }
+        }
+      ]
+    },
+    {
+      "id": "behind",
+      "name": "Behind",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "Feeling like everything has moved ahead and you can't catch up.",
+      "neighbours": [
+        {
+          "id": "swamped",
+          "difference": "Swamped is a lot to do; behind is a lot you wanted to have done already."
+        },
+        {
+          "id": "pressured",
+          "difference": "Pressured is a push from outside; behind is the gap between you and your plan."
+        }
+      ],
+      "body": "A sinking feeling when you open your email, avoiding the syllabus, working late without getting far.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "You missed a week with the flu, and every class kept going."
+        },
+        {
+          "topic": "future",
+          "text": "Your friends all have internships, and you haven't applied to one yet."
+        }
+      ],
+      "funFact": "Missing your own deadline is normal. In one study, only about 3 in 10 students finished their thesis by the date they'd predicted.",
+      "funFactSource": {
+        "title": "Buehler, Griffin & Ross 1994, Exploring the planning fallacy",
+        "url": "https://doi.org/10.1037/0022-3514.67.3.366"
+      },
+      "actions": [
+        {
+          "text": "Forgive yourself for the time you lost. Say it out loud if that helps.",
+          "why": "First-year students who forgave themselves for putting off studying put it off less before the next exam.",
+          "source": {
+            "title": "Wohl et al. 2010, I forgive myself, now I can study",
+            "url": "https://doi.org/10.1016/j.paid.2010.01.029"
+          }
+        },
+        {
+          "text": "Choose one thing to catch up on first, and decide when and where you'll do it.",
+          "why": "Deciding when and where helps people do what they planned, across 94 tests.",
+          "source": {
+            "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
+            "url": "https://doi.org/10.1016/S0065-2601(06)38002-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "paralyzed",
+      "name": "Paralyzed",
+      "category": "stressed",
+      "level": "precise",
+      "definition": "There's so much in front of you that you can't make yourself do any of it.",
+      "neighbours": [
+        {
+          "id": "stuck",
+          "difference": "Stuck doesn't know the next step; paralyzed may know it and still can't move."
+        },
+        {
+          "id": "overwhelmed",
+          "difference": "Overwhelmed is the flood of it all; paralyzed is when the flood stops you."
+        }
+      ],
+      "body": "Lying still while your mind races, heavy limbs, scrolling without taking it in.",
+      "situations": [
+        {
+          "topic": "exam",
+          "text": "Everything is due tomorrow, and you're lying on your bed scrolling."
+        },
+        {
+          "topic": "future",
+          "text": "The application has ten parts, so you keep closing the tab."
+        }
+      ],
+      "funFact": "Freezing isn't laziness. When something feels like a threat, the body can hit the brakes while it gets ready to act.",
+      "funFactSource": {
+        "title": "Roelofs 2017, Freeze for action",
+        "url": "https://doi.org/10.1098/rstb.2016.0206"
+      },
+      "actions": [
+        {
+          "text": "Pick a step so small it feels silly, and tie it to a moment: \"When I sit up, I'll open the file.\"",
+          "why": "Plans with a clear \"when\" helped people get started, across 94 tests.",
+          "source": {
+            "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
+            "url": "https://doi.org/10.1016/S0065-2601(06)38002-1"
+          }
+        },
+        {
+          "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
+          "source": {
+            "title": "Balban et al. 2023, Brief structured respiration practices",
+            "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
+          }
+        }
+      ]
+    },
+    {
+      "id": "relaxed",
+      "name": "Relaxed",
+      "category": "good",
+      "level": "precise",
+      "definition": "Your body is loose, and your mind isn't working on anything.",
+      "neighbours": [
+        {
+          "id": "calm",
+          "difference": "Calm can happen in the middle of a busy day; relaxed means you've let go of the effort."
+        },
+        {
+          "id": "peaceful",
+          "difference": "Peaceful is quiet and deep; relaxed can be loud and silly too."
+        }
+      ],
+      "body": "Loose shoulders, slow breathing, heavy, comfortable limbs.",
+      "situations": [
+        {
+          "topic": "campus",
+          "text": "You're stretched out on the quad with nowhere to be."
+        },
+        {
+          "topic": "home",
+          "text": "You're on the couch with a show you've already seen twice."
+        }
+      ],
+      "funFact": "Two hours a week in nature is linked with feeling well. It didn't matter if people did it all at once or in small visits.",
+      "funFactSource": {
+        "title": "White et al. 2019, Spending at least 120 minutes a week in nature",
+        "url": "https://doi.org/10.1038/s41598-019-44097-3"
+      },
+      "actions": [
+        {
+          "text": "Keep a little of this time just for you, because you want it.",
+          "why": "Time alone that people chose left them more relaxed and less stressed.",
+          "source": {
+            "title": "Nguyen, Ryan & Deci 2018, Solitude as an approach to affective self-regulation",
+            "url": "https://doi.org/10.1177/0146167217733073"
+          }
+        },
+        {
+          "text": "Put your phone down and notice one thing that feels good right now.",
+          "why": "Staying present in good moments was linked with feeling more positive.",
+          "source": {
+            "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
+            "url": "https://doi.org/10.1016/j.paid.2010.03.048"
+          }
+        }
+      ]
+    },
+    {
+      "id": "settled",
+      "name": "Settled",
+      "category": "good",
+      "level": "precise",
+      "definition": "Things around you are in place, and you feel at home with them.",
+      "neighbours": [
+        {
+          "id": "content",
+          "difference": "Content is happy with how things are; settled means things have stopped shifting."
+        },
+        {
+          "id": "grounded",
+          "difference": "Grounded is steadiness inside you; settled is steadiness in your life."
+        }
+      ],
+      "body": "Easy breathing, sleeping well, not scanning for what's next.",
+      "situations": [
+        {
+          "topic": "home",
+          "text": "Your room is set up, and you finally know your way around campus."
+        },
+        {
+          "topic": "classes",
+          "text": "A month in, you have your seat, your study spot and your Tuesday lunch."
+        }
+      ],
+      "funFact": "New habits take a while. In one study they took anywhere from 18 to 254 days, and missing one day didn't matter.",
+      "funFactSource": {
+        "title": "Lally et al. 2010, How are habits formed",
+        "url": "https://doi.org/10.1002/ejsp.674"
+      },
+      "actions": [
+        {
+          "text": "Keep one small routine going, like the same coffee spot each morning.",
+          "why": "Following routines was linked with feeling that life has more meaning.",
+          "source": {
+            "title": "Heintzelman & King 2019, Routines and meaning in life",
+            "url": "https://doi.org/10.1177/0146167218795133"
+          }
+        },
+        {
+          "text": "Tell someone back home what's going well.",
+          "why": "People who tell others about good things tend to be more satisfied with life.",
+          "source": {
+            "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
+            "url": "https://doi.org/10.1016/j.paid.2010.03.048"
+          }
+        }
+      ]
+    },
+    {
+      "id": "grounded",
+      "name": "Grounded",
+      "category": "good",
+      "level": "precise",
+      "definition": "Steady and present, even if things around you are busy.",
+      "neighbours": [
+        {
+          "id": "calm",
+          "difference": "Calm is when things feel quiet; grounded can hold steady when they aren't."
+        },
+        {
+          "id": "settled",
+          "difference": "Settled is about your life being in place; grounded is about you being steady."
+        }
+      ],
+      "body": "Feet firmly on the floor, even breathing, a clear head.",
+      "situations": [
+        {
+          "topic": "exam",
+          "text": "Exam week is busy, but you've slept, eaten, and know your plan."
+        },
+        {
+          "topic": "friends",
+          "text": "A friend is upset, and you can listen without getting swept up in it."
+        }
+      ],
+      "funFact": "Minds wander almost as often as they don't, and people are usually less happy when it happens.",
+      "funFactSource": {
+        "title": "Killingsworth & Gilbert 2010, A wandering mind is an unhappy mind",
+        "url": "https://doi.org/10.1126/science.1192439"
+      },
+      "actions": [
+        {
+          "text": "Spend two minutes noticing your feet, your breath and the sounds around you.",
+          "why": "Practicing this kind of attention, called mindfulness, has helped people in many well-run studies.",
+          "source": {
+            "title": "Creswell 2017, Mindfulness interventions",
+            "url": "https://doi.org/10.1146/annurev-psych-042716-051139"
+          }
+        },
+        {
+          "text": "Protect what keeps you steady, starting with your sleep tonight.",
+          "why": "Sleep experts recommend 7 to 9 hours a night for young adults.",
+          "source": {
+            "title": "Hirshkowitz et al. 2015, Sleep time duration recommendations",
+            "url": "https://doi.org/10.1016/j.sleh.2014.12.010"
+          }
+        }
+      ]
+    },
+    {
+      "id": "relieved",
+      "name": "Relieved",
+      "category": "good",
+      "level": "precise",
+      "definition": "Something you were bracing for is over, or didn't happen.",
+      "neighbours": [
+        {
+          "id": "relaxed",
+          "difference": "Relaxed doesn't need a reason; relieved comes right after a worry lifts."
+        },
+        {
+          "id": "calm",
+          "difference": "Calm is steady; relieved is the drop after tension."
+        }
+      ],
+      "body": "A long breath out, shoulders dropping, maybe laughing or tearing up.",
+      "situations": [
+        {
+          "topic": "exam",
+          "text": "The exam you were dreading got moved to next week."
+        },
+        {
+          "topic": "health",
+          "text": "The clinic calls, and it's nothing serious."
+        }
+      ],
+      "funFact": "There are two kinds of relief: the kind when something bad just misses you, and the kind when something hard is finally done.",
+      "funFactSource": {
+        "title": "Sweeny & Vohs 2012, On near misses and completed tasks: the nature of relief",
+        "url": "https://doi.org/10.1177/0956797611434590"
+      },
+      "actions": [
+        {
+          "text": "Tell someone the good news.",
+          "why": "Sharing good news lifted people's mood beyond the news itself.",
+          "source": {
+            "title": "Gable et al. 2004, What do you do when things go right?",
+            "url": "https://doi.org/10.1037/0022-3514.87.2.228"
+          }
+        },
+        {
+          "text": "Take a real break before you start on the next thing.",
+          "why": "People who switch off from work in their free time tend to sleep better and feel less exhausted.",
+          "source": {
+            "title": "Wendsche & Lohmann-Haislah 2017, A meta-analysis on detachment from work",
+            "url": "https://doi.org/10.3389/fpsyg.2016.02072"
+          }
+        }
+      ]
+    },
+    {
+      "id": "peaceful",
+      "name": "Peaceful",
+      "category": "good",
+      "level": "precise",
+      "definition": "Quiet inside, with no need for anything to be different.",
+      "neighbours": [
+        {
+          "id": "calm",
+          "difference": "Calm is steady, with nothing pulling at you; peaceful goes deeper, like everything can stay as it is."
+        },
+        {
+          "id": "content",
+          "difference": "Content is pleased with life; peaceful is quiet with it."
+        }
+      ],
+      "body": "Soft breathing, a still body, unhurried thoughts.",
+      "situations": [
+        {
+          "topic": "home",
+          "text": "You're up before everyone else, and snow is falling outside."
+        },
+        {
+          "topic": "campus",
+          "text": "You're sitting by the river after class, and you don't reach for your phone."
+        }
+      ],
+      "funFact": "Being alone turns strong feelings down. When people chose their time alone, it left them relaxed.",
+      "funFactSource": {
+        "title": "Nguyen, Ryan & Deci 2018, Solitude as an approach to affective self-regulation",
+        "url": "https://doi.org/10.1177/0146167217733073"
+      },
+      "actions": [
+        {
+          "text": "Take a slow walk somewhere with trees, with nowhere to get to.",
+          "why": "After a 90-minute walk in nature, people dwelled less on negative thoughts.",
+          "source": {
+            "title": "Bratman et al. 2015, Nature experience reduces rumination",
+            "url": "https://doi.org/10.1073/pnas.1510459112"
+          }
+        },
+        {
+          "text": "Stay in this moment a little longer before you pick up your phone.",
+          "why": "Staying present in good moments was linked with feeling more positive.",
+          "source": {
+            "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
+            "url": "https://doi.org/10.1016/j.paid.2010.03.048"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hopeful",
+      "name": "Hopeful",
+      "category": "good",
+      "level": "precise",
+      "definition": "Believing things can get better, even though it isn't certain yet.",
+      "neighbours": [
+        {
+          "id": "excited",
+          "difference": "Excited is about something you know is coming; hopeful isn't sure yet."
+        },
+        {
+          "id": "good",
+          "difference": "Good is about how things are now; hopeful is about what's ahead."
+        }
+      ],
+      "body": "A lighter chest, more energy, thinking in plans.",
+      "situations": [
+        {
+          "topic": "grades",
+          "text": "The new tutor helped, and the next test looks doable."
+        },
+        {
+          "topic": "friends",
+          "text": "You had one good talk with someone in your hall, and it might turn into a friendship."
+        }
+      ],
+      "funFact": "Hope can grow. After one 90-minute session on hope, college students reported more progress on a goal a month later.",
+      "funFactSource": {
+        "title": "Feldman & Dreher 2012, Can hope be changed in 90 minutes?",
+        "url": "https://doi.org/10.1007/s10902-011-9292-4"
+      },
+      "actions": [
+        {
+          "text": "Write for 20 minutes about your life going as well as it could.",
+          "why": "People who did this four days in a row felt better.",
+          "source": {
+            "title": "King 2001, The health benefits of writing about life goals",
+            "url": "https://doi.org/10.1177/0146167201277003"
+          }
+        },
+        {
+          "text": "Turn the hope into one step: what you'll do, when and where.",
+          "why": "Deciding when and where helps people do what they planned, across 94 tests.",
+          "source": {
+            "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
+            "url": "https://doi.org/10.1016/S0065-2601(06)38002-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "connected",
+      "name": "Connected",
+      "category": "good",
+      "level": "precise",
+      "definition": "Feeling close to people, and that you matter to them.",
+      "neighbours": [
+        {
+          "id": "grateful",
+          "difference": "Grateful is thankful for something you were given; connected is the closeness itself."
+        },
+        {
+          "id": "content",
+          "difference": "Content can happen alone; connected is about you and other people."
+        }
+      ],
+      "body": "Warmth in your chest, easy laughter, losing track of time.",
+      "situations": [
+        {
+          "topic": "friends",
+          "text": "You and your friends talked in the kitchen until 2 a.m."
+        },
+        {
+          "topic": "family",
+          "text": "Your sister calls about nothing, and you talk for an hour."
+        }
+      ],
+      "funFact": "Doing something side by side makes it feel stronger. In a study, chocolate tasted better when someone else was tasting it too.",
+      "funFactSource": {
+        "title": "Boothby, Clark & Bargh 2014, Shared experiences are amplified",
+        "url": "https://doi.org/10.1177/0956797614551162"
+      },
+      "actions": [
+        {
+          "text": "Send someone from today a short \"that was fun\" message.",
+          "why": "People underestimate how much others appreciate hearing from them.",
+          "source": {
+            "title": "Liu et al. 2022, The surprise of reaching out",
+            "url": "https://doi.org/10.1037/pspi0000402"
+          }
+        },
+        {
+          "text": "Tomorrow, say hello to one more classmate you half know.",
+          "why": "Students felt happier, and more like they belonged, on days they talked with more classmates.",
+          "source": {
+            "title": "Sandstrom & Dunn 2014, Social interactions and well-being",
+            "url": "https://doi.org/10.1177/0146167214529799"
+          }
+        }
+      ]
+    },
+    {
+      "id": "playful",
+      "name": "Playful",
+      "category": "good",
+      "level": "precise",
+      "definition": "Light, silly and up for fun.",
+      "neighbours": [
+        {
+          "id": "excited",
+          "difference": "Excited looks forward to something; playful enjoys what's here."
+        },
+        {
+          "id": "happy",
+          "difference": "Happy can be quiet; playful wants to do something with it."
+        }
+      ],
+      "body": "Grinning, quick jokes, loose energy, not caring how you look.",
+      "situations": [
+        {
+          "topic": "friends",
+          "text": "A study break turns into a hallway sock-sliding contest."
+        },
+        {
+          "topic": "roommate",
+          "text": "You and your roommate only speak in movie quotes all evening."
+        }
+      ],
+      "funFact": "Laughing with other people raises how much pain you can take, probably because it releases endorphins.",
+      "funFactSource": {
+        "title": "Dunbar et al. 2011, Social laughter is correlated with an elevated pain threshold",
+        "url": "https://doi.org/10.1098/rspb.2011.1373"
+      },
+      "actions": [
+        {
+          "text": "Tonight, write down three playful moments from today.",
+          "why": "People who did a small playfulness exercise like this for a week felt better for a while after.",
+          "source": {
+            "title": "Proyer et al. 2020, Can playfulness be stimulated?",
+            "url": "https://doi.org/10.1111/aphw.12220"
+          }
+        },
+        {
+          "text": "Ask someone to join in.",
+          "why": "Experiences feel stronger when people share them.",
+          "source": {
+            "title": "Boothby, Clark & Bargh 2014, Shared experiences are amplified",
+            "url": "https://doi.org/10.1177/0956797614551162"
+          }
+        }
+      ]
+    },
+    {
+      "id": "numb",
+      "name": "Numb",
+      "category": "low",
+      "level": "precise",
+      "definition": "Your feelings seem switched off, even when something should move you.",
+      "neighbours": [
+        {
+          "id": "disconnected",
+          "difference": "Disconnected feels far away from people or yourself; numb doesn't feel much of anything."
+        },
+        {
+          "id": "flat",
+          "difference": "Flat is a dull day; numb is feeling nothing when you'd expect to."
+        }
+      ],
+      "body": "Feeling blank or heavy, going through the motions.",
+      "situations": [
+        {
+          "topic": "family",
+          "text": "Big news comes in, and you notice you don't feel much of anything."
+        },
+        {
+          "topic": "friends",
+          "text": "Everyone is crying at the goodbye party, and you can't find the feeling."
+        }
+      ],
+      "funFact": "Hiding a feeling doesn't switch off the body. Women who hid their reactions to films in a study still had a stronger body response.",
+      "funFactSource": {
+        "title": "Gross & Levenson 1997, Hiding feelings",
+        "url": "https://doi.org/10.1037/0021-843X.106.1.95"
+      },
+      "actions": [
+        {
+          "text": "Do one small thing you used to enjoy, even if you don't feel like it yet.",
+          "why": "Doing more of what matters to you, bit by bit, is a treatment for depression that works.",
+          "source": {
+            "title": "Ekers et al. 2014, Behavioural activation for depression",
+            "url": "https://doi.org/10.1371/journal.pone.0100100"
+          }
+        },
+        {
+          "text": "Tell someone you trust. If you've lost interest in things for two weeks or more, talk to a counselor or doctor.",
+          "why": "The National Institute of Mental Health says to get professional help when losing interest is severe and lasts that long. If you think about hurting yourself, call or text 988 right away.",
+          "source": {
+            "title": "National Institute of Mental Health, Do I need help?",
+            "url": "https://www.nimh.nih.gov/health/publications/my-mental-health-do-i-need-help"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bored",
+      "name": "Bored",
+      "category": "low",
+      "level": "precise",
+      "definition": "You want something to hold your attention, and nothing does.",
+      "neighbours": [
+        {
+          "id": "restless",
+          "difference": "Restless is a body that can't settle; bored is a mind with nothing to hold on to."
+        },
+        {
+          "id": "indifferent",
+          "difference": "Indifferent doesn't mind; bored does."
+        }
+      ],
+      "body": "Yawning, checking the clock, minutes that feel long, reaching for your phone.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "It's the third hour of a lecture you already understand."
+        },
+        {
+          "topic": "home",
+          "text": "It's a rainy Saturday, and you've opened every app twice."
+        }
+      ],
+      "funFact": "Boredom isn't laziness. Psychologists describe it as wanting to be engaged and not being able to.",
+      "funFactSource": {
+        "title": "Eastwood et al. 2012, The unengaged mind",
+        "url": "https://doi.org/10.1177/1745691612456044"
+      },
+      "actions": [
+        {
+          "text": "Stay with one video or one task instead of skipping around.",
+          "why": "Switching between videos made people more bored, not less.",
+          "source": {
+            "title": "Tam & Inzlicht 2024, Fast-forward to boredom",
+            "url": "https://doi.org/10.1037/xge0001639"
+          }
+        },
+        {
+          "text": "Make it a little harder: set a timer, or explain the last point from memory.",
+          "why": "Being absorbed takes a bit of challenge. When something is too easy, people get bored.",
+          "source": {
+            "title": "UC Riverside on Rankin, Walsh & Sweeny, A better distraction",
+            "url": "https://news.ucr.edu/articles/2018/10/26/tetris-it-could-be-salve-worried-mind"
+          }
+        }
+      ]
+    },
+    {
+      "id": "indifferent",
+      "name": "Indifferent",
+      "category": "low",
+      "level": "precise",
+      "definition": "You don't care much either way.",
+      "neighbours": [
+        {
+          "id": "bored",
+          "difference": "Bored wants something more; indifferent doesn't need it."
+        },
+        {
+          "id": "numb",
+          "difference": "Numb can't feel things that matter; indifferent just doesn't mind about this one."
+        }
+      ],
+      "body": "A shrug, an even mood, no pull in either direction.",
+      "situations": [
+        {
+          "topic": "friends",
+          "text": "Your friends are debating where to eat, and any place is fine."
+        },
+        {
+          "topic": "clubs",
+          "text": "The club votes on a new logo, and you'd be happy with any of them."
+        }
+      ],
+      "funFact": "People don't always notice what they picked. In one study, many were handed the photo they hadn't chosen and still explained why they liked it.",
+      "funFactSource": {
+        "title": "Johansson et al. 2005, Failure to detect mismatches between intention and outcome",
+        "url": "https://doi.org/10.1126/science.1111709"
+      },
+      "actions": [
+        {
+          "text": "If you have to choose, flip a coin and notice which side you hope for.",
+          "why": "A coin flip made people's feelings about their options stronger.",
+          "source": {
+            "title": "Jaffé et al. 2019, Heads or tails?",
+            "url": "https://doi.org/10.1371/journal.pone.0220736"
+          }
+        },
+        {
+          "text": "If you've stopped caring about things you used to love, and it lasts two weeks or more, talk to a counselor or doctor.",
+          "why": "The National Institute of Mental Health says to get professional help when losing interest is severe and lasts that long.",
+          "source": {
+            "title": "National Institute of Mental Health, Do I need help?",
+            "url": "https://www.nimh.nih.gov/health/publications/my-mental-health-do-i-need-help"
+          }
+        }
+      ]
+    },
+    {
+      "id": "disconnected",
+      "name": "Disconnected",
+      "category": "low",
+      "level": "precise",
+      "definition": "Feeling far away from other people, or from yourself.",
+      "neighbours": [
+        {
+          "id": "lonely",
+          "difference": "Lonely aches for closeness; disconnected feels distant even with people right there."
+        },
+        {
+          "id": "numb",
+          "difference": "Numb is about not feeling much; disconnected is about distance."
+        }
+      ],
+      "body": "Zoning out, short answers, feeling like you're watching from outside.",
+      "situations": [
+        {
+          "topic": "friends",
+          "text": "You're at dinner with friends, but it's like watching from far away."
+        },
+        {
+          "topic": "home",
+          "text": "You're home for break, and it feels like visiting someone else's life."
+        }
+      ],
+      "funFact": "People probably like you more than you think. After a first conversation, most people guessed too low.",
+      "funFactSource": {
+        "title": "Boothby et al. 2018, The liking gap in conversations",
+        "url": "https://doi.org/10.1177/0956797618783714"
+      },
+      "actions": [
+        {
+          "text": "Send a short message to someone you've lost touch with.",
+          "why": "People underestimate how much others appreciate hearing from them.",
+          "source": {
+            "title": "Liu et al. 2022, The surprise of reaching out",
+            "url": "https://doi.org/10.1037/pspi0000402"
+          }
+        },
+        {
+          "text": "If you often feel cut off from yourself or the world around you, tell a doctor or counselor.",
+          "why": "It can be how the mind copes with too much stress, and getting help is an important part of feeling better.",
+          "source": {
+            "title": "NHS, Dissociative disorders",
+            "url": "https://www.nhs.uk/conditions/dissociative-disorders/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unsure",
+      "name": "Unsure",
+      "category": "low",
+      "level": "precise",
+      "definition": "You can tell something is there, but not what it is yet.",
+      "neighbours": [
+        {
+          "id": "numb",
+          "difference": "Numb doesn't feel much; unsure feels something without a name."
+        },
+        {
+          "id": "flat",
+          "difference": "Flat is quiet and plain; unsure is mixed or hard to read."
+        }
+      ],
+      "body": "Mixed signals, like a tight chest and a restless mind that don't add up yet.",
+      "situations": [
+        {
+          "topic": "friends",
+          "text": "Someone asks how you are, and you honestly don't know."
+        },
+        {
+          "topic": "future",
+          "text": "You got into the program, and you can't tell if you're happy about it."
+        }
+      ],
+      "funFact": "Feelings have a shape in the body. People in Europe and East Asia drew very similar body maps for the same emotions.",
+      "funFactSource": {
+        "title": "Nummenmaa et al. 2014, Bodily maps of emotions",
+        "url": "https://doi.org/10.1073/pnas.1321664111"
+      },
+      "actions": [
+        {
+          "text": "Notice where you feel it: chest, stomach, throat or hands.",
+          "why": "Different emotions come with different body sensations, so your body can be a clue.",
+          "source": {
+            "title": "Nummenmaa et al. 2014, Bodily maps of emotions",
+            "url": "https://doi.org/10.1073/pnas.1321664111"
+          }
+        },
+        {
+          "text": "Try two or three words and keep the one that fits best. It's fine if none do yet.",
+          "why": "People who can tell their feelings apart tend to cope better with hard moments.",
+          "source": {
+            "title": "Kashdan et al. 2015, Unpacking emotion differentiation",
+            "url": "https://doi.org/10.1177/0963721414550708"
+          }
+        }
+      ]
+    },
+    {
+      "id": "okay",
+      "name": "Okay",
+      "category": "good",
+      "level": "precise",
+      "definition": "Things are fine: nothing great, nothing wrong.",
+      "neighbours": [
+        {
+          "id": "content",
+          "difference": "Content is quietly happy with things; okay is simply fine."
+        },
+        {
+          "id": "good",
+          "difference": "Good has a lift to it; okay is level."
+        }
+      ],
+      "body": "Even energy, and nothing in your body asking for attention.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "It's a regular Tuesday: class, lunch, laundry."
+        },
+        {
+          "topic": "home",
+          "text": "Your mom asks how your week was. \"Fine,\" you say, and you mean it."
+        }
+      ],
+      "funFact": "When researchers ask people how they feel about their lives, most say at least a little better than neutral.",
+      "funFactSource": {
+        "title": "Diener & Diener 1996, Most people are happy",
+        "url": "https://doi.org/10.1111/j.1467-9280.1996.tb00354.x"
+      },
+      "actions": [
+        {
+          "text": "Name one small thing that went right today.",
+          "why": "People who regularly listed things they were grateful for felt more positive.",
+          "source": {
+            "title": "Emmons & McCullough 2003, Counting blessings versus burdens",
+            "url": "https://doi.org/10.1037/0022-3514.84.2.377"
+          }
+        },
+        {
+          "text": "Say hello to one more classmate than usual.",
+          "why": "Students felt happier on days they talked with more classmates.",
+          "source": {
+            "title": "Sandstrom & Dunn 2014, Social interactions and well-being",
+            "url": "https://doi.org/10.1177/0146167214529799"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sleepy",
+      "name": "Sleepy",
+      "category": "low",
+      "level": "precise",
+      "definition": "Your body wants sleep right now.",
+      "neighbours": [
+        {
+          "id": "tired",
+          "difference": "Tired can be your body or your mind; sleepy means you could fall asleep."
+        },
+        {
+          "id": "sluggish",
+          "difference": "Sluggish is slow even after sleep; sleepy still needs it."
+        }
+      ],
+      "body": "Heavy eyelids, yawning, nodding off, rereading the same line.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "You were up until 3 and your eyes keep closing in class."
+        },
+        {
+          "topic": "home",
+          "text": "You sit down on your bed \"for a second\" at 7 p.m."
+        }
+      ],
+      "funFact": "You can be more tired than you feel. After two weeks of six hours a night, people did much worse on tests, and mostly didn't notice.",
+      "funFactSource": {
+        "title": "Van Dongen et al. 2003, The cumulative cost of additional wakefulness",
+        "url": "https://doi.org/10.1093/sleep/26.2.117"
+      },
+      "actions": [
+        {
+          "text": "Take a 10-minute nap this afternoon, with an alarm on.",
+          "why": "In one study, a 10-minute nap helped right away, for up to two and a half hours. After 30 minutes, people woke up groggy.",
+          "source": {
+            "title": "Brooks & Lack 2006, A brief afternoon nap following nocturnal sleep restriction",
+            "url": "https://doi.org/10.1093/sleep/29.6.831"
+          }
+        },
+        {
+          "text": "Skip caffeine in the six hours before bed.",
+          "why": "A big dose of caffeine still disturbed people's sleep six hours later.",
+          "source": {
+            "title": "Drake et al. 2013, Caffeine effects on sleep",
+            "url": "https://doi.org/10.5664/jcsm.3170"
+          }
+        }
+      ]
+    },
+    {
+      "id": "burnt-out",
+      "name": "Burnt out",
+      "category": "low",
+      "level": "precise",
+      "definition": "Worn down by too much for too long, until things you cared about feel pointless.",
+      "neighbours": [
+        {
+          "id": "drained",
+          "difference": "Drained can lift after a good rest; burnt out has been building for weeks or months."
+        },
+        {
+          "id": "worn-out",
+          "difference": "Worn out is tired from effort; burnt out has stopped caring too."
+        }
+      ],
+      "body": "Tired even after sleep, dreading small tasks, feeling distant from your work.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "You used to love your major, and now opening the laptop feels impossible."
+        },
+        {
+          "topic": "work",
+          "text": "You've worked every weekend since August, and you snap at the first customer."
+        }
+      ],
+      "funFact": "The World Health Organization describes burn-out in three parts: exhaustion, feeling distant from your job, and feeling less effective. It uses the word only for work.",
+      "funFactSource": {
+        "title": "World Health Organization, Burn-out an occupational phenomenon",
+        "url": "https://www.who.int/standards/classifications/frequently-asked-questions/burn-out-an-occupational-phenomenon"
+      },
+      "actions": [
+        {
+          "text": "Tell someone who can lighten the load, like an adviser. If it's been two weeks or more, talk to a counselor or doctor too.",
+          "why": "The National Institute of Mental Health says to get professional help when low energy or trouble finishing things is severe and lasts that long.",
+          "source": {
+            "title": "National Institute of Mental Health, Do I need help?",
+            "url": "https://www.nimh.nih.gov/health/publications/my-mental-health-do-i-need-help"
+          }
+        },
+        {
+          "text": "Block off one evening this week with no coursework, and put the laptop away.",
+          "why": "People who switch off from work in their free time tend to sleep better and feel less exhausted.",
+          "source": {
+            "title": "Wendsche & Lohmann-Haislah 2017, A meta-analysis on detachment from work",
+            "url": "https://doi.org/10.3389/fpsyg.2016.02072"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unmotivated",
+      "name": "Unmotivated",
+      "category": "low",
+      "level": "precise",
+      "definition": "You know what to do, but the wish to do it isn't there.",
+      "neighbours": [
+        {
+          "id": "discouraged",
+          "difference": "Discouraged tried and lost hope; unmotivated can't get started."
+        },
+        {
+          "id": "sluggish",
+          "difference": "Sluggish is your body moving slowly; unmotivated is your drive."
+        }
+      ],
+      "body": "Putting it off, sighing at the screen, finding other things to tidy.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "The assignment is easy, and you still can't make yourself open it."
+        },
+        {
+          "topic": "health",
+          "text": "Your gym bag is packed by the door, and it's been there since Monday."
+        }
+      ],
+      "funFact": "Giving advice can help more than getting it. Students who gave study tips to younger kids then spent more time on their own homework.",
+      "funFactSource": {
+        "title": "Eskreis-Winkler, Fishbach & Duckworth 2018, Dear Abby: should I give advice or receive it?",
+        "url": "https://doi.org/10.1177/0956797618795472"
+      },
+      "actions": [
+        {
+          "text": "Pair it with something you love, like a playlist you only play while you work.",
+          "why": "People went to the gym more often at first when that was where their favorite audiobooks were.",
+          "source": {
+            "title": "Milkman, Minson & Volpp 2014, Holding the Hunger Games hostage at the gym",
+            "url": "https://doi.org/10.1287/mnsc.2013.1784"
+          }
+        },
+        {
+          "text": "Start before you feel like it, and do just five minutes.",
+          "why": "Getting active first can lift your mood. That idea is behind a treatment for depression that works.",
+          "source": {
+            "title": "Ekers et al. 2014, Behavioural activation for depression",
+            "url": "https://doi.org/10.1371/journal.pone.0100100"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sluggish",
+      "name": "Sluggish",
+      "category": "low",
+      "level": "precise",
+      "definition": "Slow and heavy, as if your body hasn't started up yet.",
+      "neighbours": [
+        {
+          "id": "sleepy",
+          "difference": "Sleepy needs sleep; sluggish can happen even after plenty of it."
+        },
+        {
+          "id": "worn-out",
+          "difference": "Worn out comes after a lot of effort; sluggish can come after very little."
+        }
+      ],
+      "body": "Heavy limbs, a foggy head, everything taking longer.",
+      "situations": [
+        {
+          "topic": "home",
+          "text": "You slept ten hours and still feel like you're moving through mud."
+        },
+        {
+          "topic": "classes",
+          "text": "It's your 8 a.m., and you've read the same slide three times."
+        }
+      ],
+      "funFact": "The fog after waking has a name: sleep inertia. It tends to be worse when you're short on sleep.",
+      "funFactSource": {
+        "title": "Hilditch & McHill 2019, Sleep inertia: current insights",
+        "url": "https://doi.org/10.2147/NSS.S188911"
+      },
+      "actions": [
+        {
+          "text": "Walk up and down the stairs for 10 minutes.",
+          "why": "In a small study, this gave tired college women more energy than the caffeine in about one can of soda.",
+          "source": {
+            "title": "Randolph & O'Connor 2017, Stair walking is more energizing than low dose caffeine",
+            "url": "https://doi.org/10.1016/j.physbeh.2017.03.013"
+          }
+        },
+        {
+          "text": "Start with something easy while the fog clears.",
+          "why": "Grogginess after waking fades the longer you're up.",
+          "source": {
+            "title": "Hilditch & McHill 2019, Sleep inertia: current insights",
+            "url": "https://doi.org/10.2147/NSS.S188911"
+          }
+        }
+      ]
+    },
+    {
+      "id": "worn-out",
+      "name": "Worn out",
+      "category": "low",
+      "level": "precise",
+      "definition": "Used up after a long stretch of effort.",
+      "neighbours": [
+        {
+          "id": "drained",
+          "difference": "Drained can come from people or feelings; worn out comes from effort."
+        },
+        {
+          "id": "burnt-out",
+          "difference": "Burnt out has stopped caring too; worn out just needs rest."
+        }
+      ],
+      "body": "Sore or heavy muscles, slow thinking, wanting to lie down.",
+      "situations": [
+        {
+          "topic": "exam",
+          "text": "Finals just ended, and all you can do is lie on the couch."
+        },
+        {
+          "topic": "work",
+          "text": "You closed at the café last night and opened again this morning."
+        }
+      ],
+      "funFact": "Rest is in your head too. People who stop thinking about work in their free time tend to be less tired.",
+      "funFactSource": {
+        "title": "Wendsche & Lohmann-Haislah 2017, A meta-analysis on detachment from work",
+        "url": "https://doi.org/10.3389/fpsyg.2016.02072"
+      },
+      "actions": [
+        {
+          "text": "Give yourself 7 to 9 hours in bed tonight.",
+          "why": "That's how much sleep experts recommend for young adults.",
+          "source": {
+            "title": "Hirshkowitz et al. 2015, Sleep time duration recommendations",
+            "url": "https://doi.org/10.1016/j.sleh.2014.12.010"
+          }
+        },
+        {
+          "text": "On your next long day, stop for a few minutes between tasks.",
+          "why": "Across many studies, short breaks gave people a little more energy and less fatigue.",
+          "source": {
+            "title": "Albulescu et al. 2022, Give me a break!",
+            "url": "https://doi.org/10.1371/journal.pone.0272460"
+          }
+        }
+      ]
+    },
+    {
+      "id": "happy",
+      "name": "Happy",
+      "category": "good",
+      "level": "broad",
+      "definition": "Something good is lifting you, and you feel light.",
+      "neighbours": [
+        {
+          "id": "excited",
+          "difference": "Excited looks ahead to something; happy is about right now."
+        },
+        {
+          "id": "content",
+          "difference": "Content is quiet and steady; happy has more lift."
+        }
+      ],
+      "body": "Smiling without trying, light steps, wanting to tell someone.",
+      "situations": [
+        {
+          "topic": "friends",
+          "text": "Your friends surprised you on your birthday."
+        },
+        {
+          "topic": "classes",
+          "text": "You got the grade back, and it's better than you hoped."
+        }
+      ],
+      "funFact": "Feeling good may do more than feel good. One leading theory says it widens what you notice and, over time, builds friendships and skills.",
+      "funFactSource": {
+        "title": "Fredrickson 2001, The broaden-and-build theory of positive emotions",
+        "url": "https://doi.org/10.1037/0003-066X.56.3.218"
+      },
+      "actions": [
+        {
+          "text": "Tell someone what happened.",
+          "why": "Sharing good news lifted people's mood beyond the news itself.",
+          "source": {
+            "title": "Gable et al. 2004, What do you do when things go right?",
+            "url": "https://doi.org/10.1037/0022-3514.87.2.228"
+          }
+        },
+        {
+          "text": "Pass some of it on: buy a friend a coffee.",
+          "why": "Spending on others boosted happiness more than spending on yourself.",
+          "source": {
+            "title": "Dunn, Aknin & Norton 2008, Spending money on others promotes happiness",
+            "url": "https://doi.org/10.1126/science.1150952"
+          }
+        }
+      ]
+    },
+    {
+      "id": "flat",
+      "name": "Flat",
+      "category": "low",
+      "level": "broad",
+      "definition": "Not up, not down, and not much in between.",
+      "neighbours": [
+        {
+          "id": "numb",
+          "difference": "Numb is feeling nothing when you'd expect to; flat is just a dull stretch."
+        },
+        {
+          "id": "down",
+          "difference": "Down feels heavy; flat feels like not much of anything."
+        },
+        {
+          "id": "okay",
+          "difference": "Okay is fine as it is; flat feels like something's missing."
+        }
+      ],
+      "body": "Low energy, an even voice, no real pull toward plans.",
+      "situations": [
+        {
+          "topic": "home",
+          "text": "The day went by, and none of it stood out."
+        },
+        {
+          "topic": "friends",
+          "text": "Your friends are making weekend plans, and you say \"sure\" without looking up."
+        }
+      ],
+      "funFact": "New places may help. When researchers followed people by phone, they felt better on days they went to more varied places.",
+      "funFactSource": {
+        "title": "Heller et al. 2020, Real-world experiential diversity and positive affect",
+        "url": "https://doi.org/10.1038/s41593-020-0636-4"
+      },
+      "actions": [
+        {
+          "text": "Plan one thing you usually enjoy for tomorrow, and put a time on it.",
+          "why": "Doing more of what matters to you, bit by bit, is a treatment for depression that works.",
+          "source": {
+            "title": "Ekers et al. 2014, Behavioural activation for depression",
+            "url": "https://doi.org/10.1371/journal.pone.0100100"
+          }
+        },
+        {
+          "text": "Take a 10 to 20 minute walk, or any movement you like.",
+          "why": "Physical activity reliably lowers depression, anxiety and stress.",
+          "source": {
+            "title": "Singh et al. 2023, Physical activity for depression, anxiety and distress",
+            "url": "https://doi.org/10.1136/bjsports-2022-106195"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tired",
+      "name": "Tired",
+      "category": "low",
+      "level": "broad",
+      "definition": "Low on energy, in your body, your mind, or both.",
+      "neighbours": [
+        {
+          "id": "drained",
+          "difference": "Drained means something used you up; tired may just need rest."
+        },
+        {
+          "id": "sleepy",
+          "difference": "Sleepy means you could fall asleep; tired can be there even when you can't."
+        }
+      ],
+      "body": "Heavy arms and legs, slow thinking, a short temper.",
+      "situations": [
+        {
+          "topic": "classes",
+          "text": "It's 4 p.m. and you'd give anything for a nap."
+        },
+        {
+          "topic": "friends",
+          "text": "You love your friends, and tonight you hope they cancel."
+        }
+      ],
+      "funFact": "Ten minutes on the stairs can beat a little caffeine. In a small study, it left tired college women with more energy.",
+      "funFactSource": {
+        "title": "Randolph & O'Connor 2017, Stair walking is more energizing than low dose caffeine",
+        "url": "https://doi.org/10.1016/j.physbeh.2017.03.013"
+      },
+      "actions": [
+        {
+          "text": "Pick a bedtime tonight that gives you 7 to 9 hours.",
+          "why": "That's how much sleep experts recommend for young adults.",
+          "source": {
+            "title": "Hirshkowitz et al. 2015, Sleep time duration recommendations",
+            "url": "https://doi.org/10.1016/j.sleh.2014.12.010"
+          }
+        },
+        {
+          "text": "Step away from the screen for a few minutes.",
+          "why": "Across many studies, short breaks gave people a little more energy and less fatigue.",
+          "source": {
+            "title": "Albulescu et al. 2022, Give me a break!",
+            "url": "https://doi.org/10.1371/journal.pone.0272460"
+          }
+        }
+      ]
     }
   ]
 }

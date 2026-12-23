@@ -80,9 +80,10 @@
     }
 
     // ---- The word card ----
+    const sourceHTML = (source) => `<a class="small" href="${escapeHTML(source.url)}" target="_blank" rel="noopener">${escapeHTML(source.title)}</a>`;
     const actionHTML = (action) => `
         <p class="act-title">${escapeHTML(action.text)}</p>
-        <p>${escapeHTML(action.why)} <a class="small" href="${escapeHTML(action.source.url)}" target="_blank" rel="noopener">${escapeHTML(action.source.title)}</a></p>`;
+        <p>${escapeHTML(action.why)} ${sourceHTML(action.source)}</p>`;
     const nearHTML = (items) => `<div class="near">${items.map(({ word, text, attr }) => `
         <button type="button" ${attr}="${word}" class="mood-${colourOf(word)}"><i>${shapeSVG(WORDS[word].shape)}</i><span><b>${word}</b>${text}</span></button>`).join('')}</div>`;
 
@@ -90,7 +91,7 @@
     let cardPanel = null;
 
     function openCard(word, from) {
-        const { card: c, shape, hint, example, close } = WORDS[word];
+        const { card: c, shape } = WORDS[word];
         const opening = !card.open;
         if (opening) card.showModal();
         card.scrollTop = 0;
@@ -103,15 +104,13 @@
         const body = document.getElementById('wordCardBody');
         body.innerHTML = `
             <h2 class="display" id="wordCardTitle">${capital(word)}</h2>
-            <p class="card-lead">${escapeHTML(c ? c.definition : `${capital(hint)}.`)}</p>
-            <div class="section"><h3 class="section-title">For example</h3>${(c ? c.situations : [example]).map(s => `<p>${escapeHTML(s)}</p>`).join('')}</div>
-            <div class="section"><h3 class="section-title">${c ? 'How it’s different' : 'Close words'}</h3>
-                ${nearHTML(c ? c.near.map(n => ({ word: n.word, text: escapeHTML(n.difference), attr: 'data-card' }))
-                    : close.map(w => ({ word: w, text: `${capital(escapeHTML(WORDS[w].hint))}.`, attr: 'data-card' })))}</div>
-            ${c ? `
+            <p class="card-lead">${escapeHTML(c.definition)}</p>
+            <div class="section"><h3 class="section-title">For example</h3>${c.situations.map(s => `<p>${escapeHTML(s)}</p>`).join('')}</div>
+            <div class="section"><h3 class="section-title">How it’s different</h3>
+                ${nearHTML(c.near.map(n => ({ word: n.word, text: escapeHTML(n.difference), attr: 'data-card' })))}</div>
             <div class="section"><h3 class="section-title">In your body</h3><p>${escapeHTML(c.body)}</p></div>
             <div class="section"><h3 class="section-title">What can help</h3>${c.actions.map(a => `<div class="act">${actionHTML(a)}</div>`).join('')}</div>
-            <div class="section"><h3 class="section-title">Fun fact</h3><p>${escapeHTML(c.fact)}</p></div>` : ''}
+            <div class="section"><h3 class="section-title">Good to know</h3><p>${escapeHTML(c.fact)} ${c.factSource ? sourceHTML(c.factSource) : ''}</p></div>
             <div class="section"><a class="btn primary" href="/name?word=${encodeURIComponent(word)}">I feel this now</a></div>`;
         refocus(body);
         body.focus({ preventScroll: true });

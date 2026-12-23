@@ -37,21 +37,17 @@ def ask(client, word="stressed", note="I miss my sister and our kitchen"):
     return client.post("/api/suggest-words", json={"word": word, "note": note})
 
 
-def test_every_library_word_has_a_complete_card():
-    cards = {w: e for w, e in WORDS.items() if "card" in e}
-    assert len(cards) == len(LIBRARY["emotions"]) == 30
-    for entry in cards.values():
-        assert all(n["word"] in cards for n in entry["card"]["near"])
-        assert all(a["source"]["url"].startswith("https://") for a in entry["card"]["actions"])
-    for entry in WORDS.values():
+def test_every_word_has_a_complete_card():
+    assert len(WORDS) == len(LIBRARY["emotions"]) == 65
+    for word, entry in WORDS.items():
         assert entry["mood"] in MOOD_SHAPES
         assert entry["hint"] and entry["example"] and len(entry["shape"]) == 4
-
-
-def test_every_word_opens_with_close_words():
-    for word, entry in WORDS.items():
-        close = [n["word"] for n in entry["card"]["near"]] if "card" in entry else entry["close"]
-        assert close and word not in close and set(close) <= set(WORDS)
+        card = entry["card"]
+        near = [n["word"] for n in card["near"]]
+        assert near and word not in near and set(near) <= set(WORDS)
+        assert card["definition"] and card["body"] and card["fact"] and len(card["situations"]) == 2
+        assert len(card["actions"]) == 2
+        assert all(a["source"]["url"].startswith("https://") for a in card["actions"])
 
 
 def test_home_page_counts_the_words_on_the_words_page(client):
@@ -62,8 +58,7 @@ def test_library_agrees_with_the_word_ladder():
     for mood, items in EMOTION_WORDS.items():
         assert all(mood_for_word(item["word"]) == mood for item in items)
         for item in items:
-            card = WORDS[item["word"]].get("card")
-            assert not card or item["example"] in card["situations"]
+            assert item["example"] in WORDS[item["word"]]["card"]["situations"]
 
 
 @pytest.mark.parametrize("path", ["/name", "/words", "/lesson", "/wellbeing", "/account"])

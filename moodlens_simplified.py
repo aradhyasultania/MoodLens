@@ -33,7 +33,7 @@ from src.core.question_prompts import QuestionPrompts
 from src.core.recommendation_engine import RecommendationEngine
 from src.core.safety import CRISIS_RESOURCES, EMERGENCY_FIRST, crisis_level
 from src.core import word_suggestions
-from src.core.word_library import WORD_SCRIPT, WORD_SCRIPT_VERSION, WORDS, next_step
+from src.core.word_library import WORD_SCRIPT, WORD_SCRIPT_VERSION, WORDS
 from src.text_model import sounds_like_crisis
 
 logging.basicConfig(
@@ -383,7 +383,7 @@ def get_emotion_words():
         "moods": [
             {
                 "mood": mood, "label": MOOD_LABELS[mood], **_actions_for(mood),
-                "words": [{**w, "step": next_step(w["word"])} for w in words],
+                "words": [{**w, "step": WORDS[w["word"]]["card"]["actions"][0]} for w in words],
             }
             for mood, words in EMOTION_WORDS.items()
         ]

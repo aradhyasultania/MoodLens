@@ -248,7 +248,7 @@
         step(`
             <div id="resultHelp">${level === 'none' ? '' : crisisHTML(level)}</div>
             <h1 class="prompt">You’re feeling ${escapeHTML(word)}.</h1>
-            <p class="lead">${escapeHTML(card ? card.definition : own ? 'Your own word, kept just as you said it.' : `${capital(known(word).hint)}.`)}</p>
+            <p class="lead">${escapeHTML(own ? 'Your own word, kept just as you said it.' : card.definition)}</p>
             ${own ? '' : `<p class="example">For example: ${escapeHTML(known(word).example)}</p>`}
             <p class="locked-note">Locked in and saved to your patterns.</p>
             <div class="buttons"><button type="button" class="btn" id="change">Change word</button>
