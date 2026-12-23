@@ -69,6 +69,19 @@
     // `question` is fit, action or later: see ask.js.
     const countAnswer = (question, value) => countStep(`${question}_${{ 1: 'yes', 0.5: 'little', 0: 'no' }[value]}`);
 
+    // Ask once, before any writing, if AI may read it. Nothing is sent without a yes,
+    // and closing the question counts as a no.
+    function askAi(answered) {
+        const sheet = document.getElementById('aiAsk');
+        if (!sheet || Store.settings().ai !== undefined) return;
+        sheet.returnValue = '';
+        sheet.addEventListener('close', () => {
+            Store.saveSettings({ ai: sheet.returnValue === 'yes' });
+            if (answered) answered();
+        }, { once: true });
+        sheet.showModal();
+    }
+
     // Vercel Web Analytics: page views, without cookies. Only the page's path is sent.
     function countVisit() {
         if (!window.MOODLENS_COUNTING || !isCounted()) return;
@@ -79,7 +92,7 @@
         document.head.append(script);
     }
 
-    window.MoodLensSettings = { showCampus, sendCounts, isCounted, setCounted, countStep, countCheckIn, countAnswer };
+    window.MoodLensSettings = { showCampus, sendCounts, isCounted, setCounted, countStep, countCheckIn, countAnswer, askAi };
     window.addEventListener('moodlens:account', showCampus);
     showCampus();
     sendCounts();

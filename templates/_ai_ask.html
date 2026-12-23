@@ -1,0 +1,17 @@
+{% if ai_available %}
+<dialog class="sheet" id="aiAsk" aria-labelledby="aiAskTitle">
+    <form method="dialog">
+        <div class="sheet-head">
+            <h2 class="section-title" id="aiAskTitle">Can AI read what you write?</h2>
+            <button class="sheet-close" value="no">Close</button>
+        </div>
+        <p>It suggests closer words, and shows support lines if your writing sounds like a crisis.</p>
+        <p>If you say yes, what you write and the feeling it’s about are sent through MoodLens to Cloudflare’s AI. MoodLens doesn’t keep them, and Cloudflare says it doesn’t either. <a href="/privacy" target="_blank">Privacy</a></p>
+        <p>MoodLens works without it, and you can change your mind any time.</p>
+        <div class="sign-in-choices">
+            <button class="btn" value="yes">Yes, use AI</button>
+            <button class="btn" value="no">No thanks</button>
+        </div>
+    </form>
+</dialog>
+{% endif %}

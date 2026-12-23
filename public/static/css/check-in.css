@@ -180,9 +180,11 @@
 
 /* ---- Sign-in question: two equal choices ---- */
 #signInSheet p { margin-top: 14px; }
-.sign-in-choices { display: grid; gap: 12px; margin-top: 26px; }
 
 /* ---- Flow: question on the left, the lens on the right ---- */
+/* Takes Back's place, since the first question has nowhere to go back to. */
+#sentNote { flex: 1; }
+#sentNote:not([hidden]) + .btn { display: none; }
 .lens, .flow { display: none; }
 body:not([data-step="welcomeStep"]) .lens { display: flex; }
 body:not([data-step="welcomeStep"]) .flow { display: block; }
@@ -342,6 +344,7 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
     body[data-step="faceStep"] .lens-shape { width: 16svh; }
     .choice { min-height: 64px; font-size: 1.3rem; }
     /* Continue stays in reach when the answers run past the screen. */
+    #sentNote { font-size: .8rem; line-height: 1.35; }
     #initialQuestionsStep .actions { position: sticky; bottom: 0; margin-top: 16px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--ground); }
     .progress { margin-bottom: 24px; }
 }
