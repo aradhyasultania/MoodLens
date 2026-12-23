@@ -154,7 +154,11 @@
 
 /* ---- Sample month ---- */
 .month { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px clamp(40px, 7vw, 120px); align-items: center; }
-.month-word { font-size: clamp(2.6rem, 5.6vw, 5.6rem); font-weight: 700; letter-spacing: -0.055em; line-height: 1.1; }
+.month-word { font-size: clamp(2.6rem, 5.6vw, 5.6rem); font-weight: 700; letter-spacing: -0.055em; line-height: 1.1; min-height: 1.1em; }
+/* The hint waits a moment, so it doesn't flash between two shapes. */
+.month-word:empty::before { content: "Point at a shape to see its word."; display: block; font-size: 1.125rem; font-weight: 500; letter-spacing: 0; line-height: 1.4; color: var(--muted); animation: hint-in 0.3s 0.15s both; }
+@media (hover: none) { .month-word:empty::before { content: "Tap a shape to see its word."; } }
+@keyframes hint-in { from { opacity: 0; } }
 .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(8px, 1.3vw, 20px); }
 .month-grid > div { aspect-ratio: 1; color: var(--mood); transition: transform 0.6s cubic-bezier(.3, 1.5, .5, 1) calc(var(--i) * 28ms); }
 .month-grid.waiting > div { transform: scale(0); }
