@@ -6,7 +6,7 @@
         panel, crisisHTML, watchForCrisis, actionHTML, nearHTML } = window.MoodLensWords;
     const Store = window.MoodLensStore;
     const TOPICS = ['Classes', 'An exam', 'Roommate', 'Friends', 'Relationship', 'Home', 'Money', 'A rejection', 'Something else'];
-    const HELPED = [['Yes', 1], ['A little', 0.5], ['Not really', 0]];
+    const Ask = window.MoodLensAsk;
     const LOOSE = 6; // how soft the shape is before there is a word
 
     const sayPanel = $('#say');
@@ -18,6 +18,7 @@
     // This check-in so far. `own` is set for a word MoodLens doesn't know.
     let feeling = {};
     let saved = null;
+    let asked = {}; // what this check-in has already counted
     let changing = null; // the saved check-in whose word is being changed
     let breathing = 0;
 
@@ -86,6 +87,7 @@
         stopBreathing();
         feeling = {};
         saved = null;
+        asked = {};
         changing = null;
         sayAgain();
     }
@@ -252,17 +254,15 @@
             <p class="lead">${escapeHTML(own ? 'Your own word, kept just as you said it.' : card.definition)}</p>
             ${own ? '' : `<p class="example">For example: ${escapeHTML(known(word).example)}</p>`}
             <p class="locked-note">Locked in and saved to your patterns.</p>
+            <div class="ask" id="fit"></div>
             <div class="buttons"><button type="button" class="btn" id="change">Change word</button>
                 ${card ? `<button type="button" class="btn quiet" data-card="${word}">What makes it different</button>` : ''}</div>
             <div class="section">
                 <h2 class="section-title">One thing to try</h2>
                 <div class="act"><div id="action"></div>
+                    <div class="ask" id="tried"></div>
                     <div class="buttons"><button type="button" class="btn primary" id="breathe">Breathe with the shape</button>
                     ${actions.length > 1 ? '<button type="button" class="btn quiet" id="another">Show another</button>' : ''}</div></div>
-            </div>
-            <div class="section">
-                <h2 class="section-title" id="helpedTitle">Did naming it help?</h2>
-                <div class="chips" id="helped" role="group" aria-labelledby="helpedTitle">${HELPED.map(([label, value]) => `<button type="button" class="chip" data-value="${value}" aria-pressed="${saved.naming_helped === value}">${label}</button>`).join('')}</div>
             </div>
             ${document.body.dataset.ai && level === 'none' ? `
             <div class="section">
@@ -278,8 +278,14 @@
         const showAction = () => {
             stopBreathing();
             $('#action').innerHTML = actionHTML(actions[shownAction]);
+            const name = Ask.actionName(actions[shownAction].text);
+            Ask.askTried($('#tried'), (saved.actions_feedback || {})[name], (value) => {
+                Ask.rateAction(saved, name, value);
+                Store.updateCheckIn(saved.timestamp, r => { r.actions_feedback = saved.actions_feedback; });
+            });
             $('#breathe').hidden = !/slow breathing/.test(actions[shownAction].text);
         };
+        Ask.askFit($('#fit'), asked);
         showAction();
         if (actions.length > 1) {
             $('#another').addEventListener('click', () => {
@@ -289,14 +295,6 @@
             });
         }
         $('#breathe').addEventListener('click', () => breathing ? stopBreathing() : breathe());
-        $('#helped').addEventListener('click', (event) => {
-            const chip = event.target.closest('.chip');
-            if (!chip) return;
-            $$('#helped .chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
-            if (saved.naming_helped === undefined) window.MoodLensSettings.countHelped(Number(chip.dataset.value));
-            saved.naming_helped = Number(chip.dataset.value);
-            Store.updateCheckIn(saved.timestamp, r => { r.naming_helped = saved.naming_helped; });
-        });
         $('#again').addEventListener('click', start);
         $('#change').addEventListener('click', () => {
             stopBreathing();
@@ -391,10 +389,10 @@
 
     start();
     document.fonts.ready.then(fit);
-    const asked = new URLSearchParams(location.search).get('word');
-    if (asked && known(asked)) {
+    const given = new URLSearchParams(location.search).get('word');
+    if (given && known(given)) {
         history.replaceState(null, '', '/name');
-        feeling = { word: asked, mood: WORDS[asked].mood };
+        feeling = { word: given, mood: WORDS[given].mood };
         about();
     }
 })();

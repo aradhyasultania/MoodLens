@@ -449,3 +449,9 @@ main { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---- A question about whether something helped ---- */
+.ask { margin: 24px 0; }
+.ask-title { margin-bottom: 12px; font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+.ask .small { margin-top: 10px; }
+.ask .small:empty { display: none; }

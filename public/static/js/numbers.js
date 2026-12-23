@@ -10,12 +10,17 @@
         const sum = {};
         rows.forEach(({ step, total }) => { sum[step] = (sum[step] || 0) + total; });
         const n = (step) => sum[step] || 0;
-        const helped = n('helped_yes') + n('helped_little');
+        const answers = (question) => {
+            const good = n(`${question}_yes`) + n(`${question}_little`);
+            return { good, all: good + n(`${question}_no`) };
+        };
         return {
             people: n('first_check_in'), returned: n('returned'), cameBack: n('came_back'),
             started: n('started'), finished: n('finished'), named: n('named'),
             checkIns: n('finished') + n('named'), words: n('locked_in') + n('named'),
-            helped, answers: helped + n('helped_no')
+            fit: answers('fit'), action: answers('action'), later: answers('later'),
+            // Asked right after locking in, before December 23, 2026.
+            earlier: answers('helped')
         };
     }
 
@@ -25,9 +30,12 @@
             ['Check-ins finished', t.checkIns, `${t.finished} guided, ${t.named} by naming a feeling`],
             ['Completion rate', percent(t.finished, t.started), `${t.finished} of ${t.started} guided check-ins started`],
             ['Words locked in', t.words, 'Feelings people settled on a word for'],
-            ['Said naming it helped', percent(t.helped, t.answers), `${t.helped} of ${t.answers} answered yes or a little`],
+            ['Said the word fit', percent(t.fit.good, t.fit.all), `${t.fit.good} of ${t.fit.all} answered yes or mostly, right after locking in`],
+            ['Said an action helped', percent(t.action.good, t.action.all), `${t.action.good} of ${t.action.all} answered yes or a little, after trying one`],
+            ['Said naming it helped', percent(t.later.good, t.later.all), `${t.later.good} of ${t.later.all} answered yes or a little, on a later visit`],
             ['Came back', t.returned, 'Checked in again an hour or more after their last one'],
-            ['Came back a week later', t.cameBack, 'Checked in again 7 or more days after their first']
+            ['Came back a week later', t.cameBack, 'Checked in again 7 or more days after their first'],
+            ['Earlier question: naming it helped', percent(t.earlier.good, t.earlier.all), `${t.earlier.good} of ${t.earlier.all}, asked right after locking in. Replaced by the three above.`]
         ];
     }
 
@@ -36,7 +44,9 @@
         if (t.people < ENOUGH) return `Too early to quote. This fills in once ${ENOUGH} people have checked in; so far it’s ${t.people}.`;
         const parts = [`${t.people} people completed ${t.checkIns} emotional check-ins`];
         if (t.started >= ENOUGH) parts.push(`${percent(t.finished, t.started)} of guided check-ins were finished`);
-        if (t.answers >= ENOUGH) parts.push(`${percent(t.helped, t.answers)} of ${t.answers} answers said naming the feeling helped at least a little`);
+        if (t.fit.all >= ENOUGH) parts.push(`${percent(t.fit.good, t.fit.all)} of ${t.fit.all} answers said the word fit how they felt`);
+        if (t.action.all >= ENOUGH) parts.push(`${percent(t.action.good, t.action.all)} of ${t.action.all} answers said a suggested action helped at least a little`);
+        if (t.later.all >= ENOUGH) parts.push(`${percent(t.later.good, t.later.all)} of ${t.later.all} answers on a later visit said naming the feeling had helped at least a little`);
         return `Built and launched MoodLens: ${parts.join('; ')}.`;
     }
 
@@ -47,6 +57,7 @@
 
     const $ = (id) => document.getElementById(id);
     const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+    const share = ({ good, all }) => `${good} of ${all}`;
     let data = null;
 
     function show(days) {
@@ -60,11 +71,11 @@
         }));
 
         const head = document.createElement('tr');
-        head.append(...['Day', 'New people', 'Started', 'Finished', 'Named', 'Words', 'Helped', 'Came back', 'A week later'].map(t => make('th', t)));
+        head.append(...['Day', 'New people', 'Started', 'Finished', 'Named', 'Words', 'Word fit', 'Action helped', 'Naming helped', 'Came back', 'A week later', 'Earlier question'].map(t => make('th', t)));
         $('days').replaceChildren(head, ...[...new Set(rows.map(r => r.day))].map(day => {
             const t = addUp(rows.filter(r => r.day === day));
             const row = document.createElement('tr');
-            row.append(...[day, t.people, t.started, t.finished, t.named, t.words, `${t.helped} of ${t.answers}`, t.returned, t.cameBack].map(v => make('td', v)));
+            row.append(...[day, t.people, t.started, t.finished, t.named, t.words, share(t.fit), share(t.action), share(t.later), t.returned, t.cameBack, share(t.earlier)].map(v => make('td', v)));
             return row;
         }));
         document.querySelectorAll('#ranges .chip').forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.days) === days)));

@@ -99,7 +99,7 @@ class PatternTracker:
         if not isinstance(feedback, dict):
             feedback = {}
         feedback = {
-            str(name)[:60]: float(score)
+            str(name)[:200]: float(score)  # a word card's action goes by its full text
             for name, score in list(feedback.items())[:20]
             if score in (0, 0.5, 1) and not isinstance(score, bool)
         }

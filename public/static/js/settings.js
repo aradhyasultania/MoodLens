@@ -66,8 +66,8 @@
         Store.milestones(Store.history()).forEach(countStep);
     }
 
-    // Each check-in counts only the first answer to "Did naming it help?"
-    const countHelped = (value) => countStep({ 1: 'helped_yes', 0.5: 'helped_little', 0: 'helped_no' }[value]);
+    // `question` is fit, action or later: see ask.js.
+    const countAnswer = (question, value) => countStep(`${question}_${{ 1: 'yes', 0.5: 'little', 0: 'no' }[value]}`);
 
     // Vercel Web Analytics: page views, without cookies. Only the page's path is sent.
     function countVisit() {
@@ -79,7 +79,7 @@
         document.head.append(script);
     }
 
-    window.MoodLensSettings = { showCampus, sendCounts, isCounted, setCounted, countStep, countCheckIn, countHelped };
+    window.MoodLensSettings = { showCampus, sendCounts, isCounted, setCounted, countStep, countCheckIn, countAnswer };
     window.addEventListener('moodlens:account', showCampus);
     showCampus();
     sendCounts();
