@@ -66,7 +66,7 @@ create table if not exists public.daily_totals (
 );
 
 -- Stops one person or script from inflating the totals. Each network may add to a
--- step 50 times a day. It's remembered as a scrambled code made with a random key;
+-- step 500 times a day. It's remembered as a scrambled code made with a random key;
 -- the codes and the key are erased at the first count of the next day.
 create table if not exists public.count_keys (
   day date primary key,
@@ -111,7 +111,7 @@ begin
   select encode(sha256(convert_to(k.key || step_name || address, 'UTF8')), 'hex') into visitor_code
     from public.count_keys k where k.day = today;
   insert into public.count_limits as l (day, code) values (today, visitor_code)
-    on conflict (day, code) do update set times = l.times + 1 where l.times < 50;
+    on conflict (day, code) do update set times = l.times + 1 where l.times < 500;
   if not found then return; end if;
   insert into public.daily_totals as t (day, step, total) values (today, step_name, 1)
     on conflict (day, step) do update set total = t.total + 1;
