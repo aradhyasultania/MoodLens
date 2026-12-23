@@ -33,6 +33,8 @@
     let current = 0;
     let stage = 0;
     let frame = 0;
+    let timer = 0;
+    let playing = !still;
 
     const heroShape = Shape.live($('heroShape'), FEELINGS[0].shape, { follow: hero, soft: 5.7 });
 
@@ -67,8 +69,13 @@
         $('ringScale').style.setProperty('--turn', `${(-v * 2.4).toFixed(1)}px`);
     }
 
-    function rack() {
+    function hold() {
         cancelAnimationFrame(frame);
+        clearTimeout(timer);
+    }
+
+    function rack() {
+        hold();
         if (still) {
             ring.value = 100;
             render();
@@ -81,6 +88,7 @@
             ring.value = (p - Math.sin(p * Math.PI * 6) / (Math.PI * 6)) * 100;
             render();
             if (p < 1) frame = requestAnimationFrame(tick);
+            else if (playing) timer = setTimeout(next, 2400);
         };
         frame = requestAnimationFrame(tick);
     }
@@ -92,11 +100,23 @@
     }
 
     ring.addEventListener('input', () => {
-        // The student has taken over.
-        cancelAnimationFrame(frame);
+        // The student has taken over; the tour picks up once they let go.
+        hold();
         render();
     });
+    ring.addEventListener('change', () => {
+        hold();
+        if (playing) timer = setTimeout(next, 4000);
+    });
     $('nextFeeling').addEventListener('click', next);
+    $('pauseHero').addEventListener('click', () => {
+        playing = !playing;
+        $('pauseHero').textContent = playing ? 'Pause' : 'Play';
+        heroShape.pause(!playing);
+        if (playing) next();
+        else hold();
+    });
+    $('pauseHero').hidden = still;
 
     // ---- Four steps: each shape is a little sharper than the last ----
     document.querySelectorAll('.how li').forEach(li => {
