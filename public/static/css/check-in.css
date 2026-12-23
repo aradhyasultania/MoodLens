@@ -79,6 +79,7 @@
 .ring-labels { display: flex; justify-content: space-between; margin-top: 12px; font-weight: 600; }
 
 .welcome-back { position: relative; margin-top: clamp(20px, 4vh, 40px); font-weight: 600; font-size: 1.2rem; }
+#later { position: relative; }
 .hero-foot {
     position: relative;
     display: flex;

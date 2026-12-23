@@ -220,7 +220,7 @@
         const helpful = sa.helpful_actions || [];
         $('helps').innerHTML = helpful.length
             ? `<ul class="notes">${helpful.map(a => `<li>${escapeHTML(a.action)} <span class="small">${helpedText(a.helped)}, tried ${a.tried} time${a.tried === 1 ? '' : 's'}</span></li>`).join('')}</ul>`
-            : '<p class="small">Open an action after a check-in and say whether it helped. Your best ones will show up here.</p>';
+            : '<p class="small">Try an action after a check-in and say whether it helped. Your best ones will show up here.</p>';
         const matches = matchLine('Your face', sa.face_match) + matchLine('Your voice', sa.voice_match);
         $('matches').innerHTML = matches
             ? `<ul class="notes">${matches}</ul><p class="small">A mismatch isn’t a mistake. It’s a cue to notice feelings you might not be putting into words.</p>`

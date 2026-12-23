@@ -13,8 +13,11 @@
         const account = window.MoodLensStore.account();
         const name = account && account.name;
         $('welcomeBack').hidden = !last && !name;
+        window.MoodLensAsk.askLater($('later'));
+        // The question already names the last word.
+        const named = last && last.chosen_word && $('later').hidden;
         $('welcomeBack').textContent = `Welcome back${name ? `, ${name}` : ''}.`
-            + (last && last.chosen_word ? ` Last time, you felt ${last.chosen_word}.` : '');
+            + (named ? ` Last time, you felt ${last.chosen_word}.` : '');
     }
     window.addEventListener('moodlens:account', welcomeBack);
     welcomeBack();

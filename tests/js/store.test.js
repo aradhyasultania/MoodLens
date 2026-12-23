@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { create, mergeHistory, wordCounts, usualWord, milestone, helpfulActions, HISTORY_KEY, VOICE_KEY } = require('../../public/static/js/store.js');
+const { create, mergeHistory, wordCounts, usualWord, milestones, helpfulActions, HISTORY_KEY, VOICE_KEY } = require('../../public/static/js/store.js');
 
 function memory() {
     const map = new Map();
@@ -168,14 +168,20 @@ test('pausing an account keeps its copy for later', () => {
     assert.strictEqual(store.history()[0].note, 'mine');
 });
 
-test('a milestone is the first check-in, or the first one a week later', () => {
-    assert.strictEqual(milestone([rec('2026-12-01T10:00:00')]), 'first_check_in');
-    const twoDays = [rec('2026-12-01T10:00:00'), rec('2026-12-03T10:00:00')];
-    assert.strictEqual(milestone(twoDays), null);
-    const weekLater = [...twoDays, rec('2026-12-08T10:00:00')];
-    assert.strictEqual(milestone(weekLater), 'came_back');
-    assert.strictEqual(milestone([...weekLater, rec('2026-12-20T10:00:00')]), null);
-    assert.strictEqual(milestone([]), null);
+test('milestones are the first check-in, the first return, and the first one a week later', () => {
+    const at = (...times) => milestones(times.map(t => rec(t)));
+    assert.deepStrictEqual(at(), []);
+    assert.deepStrictEqual(at('2026-12-01T10:00:00'), ['first_check_in']);
+    // The same sitting isn't a return, and neither is a chain of them.
+    assert.deepStrictEqual(at('2026-12-01T10:00:00', '2026-12-01T10:40:00'), []);
+    assert.deepStrictEqual(at('2026-12-01T10:00:00', '2026-12-01T10:40:00', '2026-12-01T11:20:00'), []);
+    assert.deepStrictEqual(at('2026-12-01T10:00:00', '2026-12-01T11:00:00'), ['returned']);
+    // Each counts once.
+    assert.deepStrictEqual(at('2026-12-01T10:00:00', '2026-12-01T15:00:00', '2026-12-03T10:00:00'), []);
+    assert.deepStrictEqual(at('2026-12-01T10:00:00', '2026-12-03T10:00:00', '2026-12-08T10:00:00'), ['came_back']);
+    assert.deepStrictEqual(at('2026-12-01T10:00:00', '2026-12-08T10:00:00', '2026-12-20T10:00:00'), []);
+    // Someone whose first return is after a week counts in both.
+    assert.deepStrictEqual(at('2026-12-01T10:00:00', '2026-12-08T10:00:00'), ['returned', 'came_back']);
 });
 
 test('topics wait in this browser until their owner agrees to save them', () => {

@@ -79,13 +79,19 @@
             .reduce((best, word) => best && points[best] >= points[word] ? best : word, null);
     }
 
-    // What a check-in just added to `history` means for the site totals: the first one
-    // here, or the first one a week or more after that. Null for all the others.
-    function milestone(history) {
-        if (history.length === 1) return 'first_check_in';
-        const weekLater = (r) => new Date(r.timestamp) - new Date(history[0].timestamp) >= 7 * 24 * 60 * 60 * 1000;
-        const later = history.filter(weekLater);
-        return later.length === 1 && later[0] === history[history.length - 1] ? 'came_back' : null;
+    // What a check-in just added to `history` means for the site totals: someone's
+    // first one, their first return, or their first one a week or more after the first.
+    // An hour since the last check-in makes a return; sooner is the same sitting.
+    function milestones(history) {
+        if (!history.length) return [];
+        if (history.length === 1) return ['first_check_in'];
+        const HOUR = 60 * 60 * 1000;
+        const since = (r, earlier) => new Date(r.timestamp) - new Date(earlier.timestamp);
+        const newest = history.length - 1;
+        const reached = [];
+        if (history.findIndex((r, i) => i > 0 && since(r, history[i - 1]) >= HOUR) === newest) reached.push('returned');
+        if (history.findIndex(r => since(r, history[0]) >= 7 * 24 * HOUR) === newest) reached.push('came_back');
+        return reached;
     }
 
     // Actions the student said helped at least a little, on average.
@@ -218,7 +224,7 @@
         return store;
     }
 
-    const api = { create, mergeHistory, wordCounts, usualWord, milestone, helpfulActions, HISTORY_KEY, VOICE_KEY, WELLBEING_KEY, LESSONS_KEY, SETTINGS_KEY };
+    const api = { create, mergeHistory, wordCounts, usualWord, milestones, helpfulActions, HISTORY_KEY, VOICE_KEY, WELLBEING_KEY, LESSONS_KEY, SETTINGS_KEY };
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
     } else {
