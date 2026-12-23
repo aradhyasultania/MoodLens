@@ -12,7 +12,7 @@
         const n = (step) => sum[step] || 0;
         const helped = n('helped_yes') + n('helped_little');
         return {
-            people: n('first_check_in'), cameBack: n('came_back'),
+            people: n('first_check_in'), returned: n('returned'), cameBack: n('came_back'),
             started: n('started'), finished: n('finished'), named: n('named'),
             checkIns: n('finished') + n('named'), words: n('locked_in') + n('named'),
             helped, answers: helped + n('helped_no')
@@ -26,6 +26,7 @@
             ['Completion rate', percent(t.finished, t.started), `${t.finished} of ${t.started} guided check-ins started`],
             ['Words locked in', t.words, 'Feelings people settled on a word for'],
             ['Said naming it helped', percent(t.helped, t.answers), `${t.helped} of ${t.answers} answered yes or a little`],
+            ['Came back', t.returned, 'Checked in again an hour or more after their last one'],
             ['Came back a week later', t.cameBack, 'Checked in again 7 or more days after their first']
         ];
     }
@@ -59,11 +60,11 @@
         }));
 
         const head = document.createElement('tr');
-        head.append(...['Day', 'New people', 'Started', 'Finished', 'Named', 'Words', 'Helped', 'Came back'].map(t => make('th', t)));
+        head.append(...['Day', 'New people', 'Started', 'Finished', 'Named', 'Words', 'Helped', 'Came back', 'A week later'].map(t => make('th', t)));
         $('days').replaceChildren(head, ...[...new Set(rows.map(r => r.day))].map(day => {
             const t = addUp(rows.filter(r => r.day === day));
             const row = document.createElement('tr');
-            row.append(...[day, t.people, t.started, t.finished, t.named, t.words, `${t.helped} of ${t.answers}`, t.cameBack].map(v => make('td', v)));
+            row.append(...[day, t.people, t.started, t.finished, t.named, t.words, `${t.helped} of ${t.answers}`, t.returned, t.cameBack].map(v => make('td', v)));
             return row;
         }));
         document.querySelectorAll('#ranges .chip').forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.days) === days)));

@@ -98,7 +98,7 @@ declare
   visitor_code text;
 begin
   if step_name is null or step_name not in ('started', 'finished', 'locked_in', 'named', 'first_check_in',
-                                  'came_back', 'helped_yes', 'helped_little', 'helped_no') then
+                                  'returned', 'came_back', 'helped_yes', 'helped_little', 'helped_no') then
     return;
   end if;
   delete from public.count_limits l where l.day < today;

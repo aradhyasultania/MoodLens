@@ -63,8 +63,7 @@
     // A check-in was just saved: count it, and whether it's someone's first or a return.
     function countCheckIn(step) {
         countStep(step);
-        const reached = Store.milestone(Store.history());
-        if (reached) countStep(reached);
+        Store.milestones(Store.history()).forEach(countStep);
     }
 
     // Each check-in counts only the first answer to "Did naming it help?"
