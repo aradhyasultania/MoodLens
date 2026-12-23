@@ -1,81 +1,84 @@
-// The feeling shape: the four check-in answers drawn as one outline.
+// The feeling shape: the four check-in answers drawn as a flower whose petals
+// ripple out from its centre, one ring after another, like a slow breath.
 //
-//   energy_level  -> how big it is and how many points it has
-//   thoughts      -> racing = restless and uneven, flowing = even, stuck = boxed in
-//   physical      -> tense = straight, cut edges, neutral = soft, relaxed = round
-//   feeling_like  -> crying = sinks, screaming = bursts out to one side,
-//                    laughing = scalloped, nothing = hollow
+//   energy_level  -> how big it is, how many petals and how many ripples
+//   thoughts      -> racing = ripples crowd the edge, flowing = evenly spaced,
+//                    stuck = boxed in
+//   physical      -> tense = petals held closed, relaxed = petals open
+//   feeling_like  -> crying = settles low, screaming = a big full centre,
+//                    laughing = deeper petals, nothing = hollow
 //
-// The points stay short on purpose: long ones all round make a starburst that
-// reads as a logo, not a feeling.
+// Every shape is balanced left to right, rounded and slow, even for the hardest
+// feelings: it should comfort, not alarm. Keep it that way, and never draw long
+// points all round, which read as a logo.
 //
 // The same answers always draw the same shape, so a day on the Patterns page
 // looks like the shape the student saw during that check-in.
 
 (function (root) {
-    const STEPS = 180;
-    const POINTS = { high: 7, moderate: 6, low: 4 };
-    const SIZE = { high: 40, moderate: 36, low: 31 };
-    const PACE = { high: 1.5, moderate: 0.8, low: 0.35 };
-    const DEPTH = { tense: 0.12, neutral: 0.11, relaxed: 0.08 };
+    const STEPS = 144;
+    const LAYERS = 4;
+    const TURN = Math.PI * 2;
+    const PETALS = { high: 8, moderate: 6, low: 5 };
+    const RIPPLES = { high: 3, moderate: 3, low: 2 };
+    const SIZE = { high: 46, moderate: 42, low: 38 };
+    const BREATH = { high: 6.5, moderate: 7.5, low: 9 }; // seconds
+    const DEPTH = { tense: 0.11, neutral: 0.15, relaxed: 0.19 };
+    const CENTRE = { tense: 0.6, neutral: 0.54, relaxed: 0.5 };
 
-    // A rounded square's radius at angle t, for "stuck" thoughts.
-    function box(t) {
-        const n = 5;
-        return Math.pow(Math.pow(Math.abs(Math.cos(t)), n) + Math.pow(Math.abs(Math.sin(t)), n), -1 / n);
+    // A rounded square's radius at angle u, for "stuck" thoughts.
+    function box(u) {
+        const n = 3.4;
+        return 0.93 * Math.pow(Math.pow(Math.abs(Math.cos(u)), n) + Math.pow(Math.abs(Math.sin(u)), n), -1 / n);
     }
 
-    function wave(phase, kind) {
-        if (kind === 'sharp') return 1 - 2 * Math.abs(((phase / Math.PI) % 2 + 2) % 2 - 1);
-        if (kind === 'scallop') return 2 * Math.abs(Math.sin(phase / 2)) - 1;
-        return Math.sin(phase);
-    }
-
-    // Points of the outline in a 100 x 100 box. Unanswered questions stay neutral.
-    // `time` (seconds) sets it moving: quick when energy is high, restless when
-    // thoughts race, nearly still when they are stuck. `lean` pulls one side
-    // toward the cursor: { angle, pull }.
-    function outline(answers, time, lean) {
+    // The rings of the shape in a 100 x 100 box, centre first, each with its
+    // points, how solid it is and, when hollow, its line width. Unanswered
+    // questions stay neutral. There are always LAYERS rings (unused ones are
+    // invisible) so one shape can glide into another.
+    // `time` (seconds) sets it breathing. `lean` moves the centre toward the
+    // cursor: { x, y }.
+    function rings(answers, time, lean) {
         const a = answers || {};
-        const s = time || 0;
-        const pace = PACE[a.energy_level] || 0.6;
-        const turn = a.thoughts === 'stuck' || a.feeling_like === 'crying' ? Math.sin(s * pace) * 0.35 : s * pace;
-        const points = POINTS[a.energy_level] || 6;
-        const size = SIZE[a.energy_level] || 35;
-        let depth = DEPTH[a.physical] || (a.energy_level ? 0.1 : 0.03);
-        depth *= 1 + 0.2 * Math.sin(s * pace * 1.7);
-        const kind = a.feeling_like === 'laughing' ? 'scallop' : a.physical === 'tense' ? 'sharp' : 'round';
+        const petals = PETALS[a.energy_level] || 6;
+        const ripples = RIPPLES[a.energy_level] || 2;
+        const outer = SIZE[a.energy_level] || 38;
+        const laughing = a.feeling_like === 'laughing';
+        const heavy = a.feeling_like === 'crying' ? 1 : 0;
+        const hollow = isHollow(a);
+        const centre = (CENTRE[a.physical] || 0.54) + (a.feeling_like === 'screaming' ? 0.05 : 0);
+        const depth = (DEPTH[a.physical] || (a.energy_level ? 0.13 : 0.04)) * (laughing ? 1.1 : 1);
+        const pace = TURN / (BREATH[a.energy_level] || 8);
 
-        const result = [];
-        for (let i = 0; i < STEPS; i++) {
-            const t = (i / STEPS) * Math.PI * 2;
-            let r = 1 + depth * wave(t * points - Math.PI / 2 - turn, kind);
-            if (a.thoughts === 'racing') r += 0.07 * Math.sin(t * 3 + 1 + s * 1.9) + 0.05 * Math.sin(t * 5 + 2.4 - s * 2.6);
-            if (a.feeling_like === 'screaming') r += 0.55 * Math.pow(Math.max(0, Math.cos(t + 0.8)), 4) - 0.08;
-            if (a.thoughts === 'stuck') r *= 0.9 * box(t);
-            if (lean) r += lean.pull * Math.pow(Math.max(0, Math.cos(t - lean.angle)), 3);
-            let x = Math.cos(t) * r * size;
-            let y = Math.sin(t) * r * size;
-            if (a.feeling_like === 'crying') {
+        return Array.from({ length: LAYERS }, (_, i) => {
+            const out = Math.pow(Math.min(1, i / ripples), a.thoughts === 'racing' ? 0.75 : 1); // 0 at the centre, 1 at the edge
+            const breath = time === undefined ? 0 : Math.sin(time * pace - i * 0.8);
+            const size = outer * (centre + (1 - centre) * out) * (1 + 0.032 * breath);
+            const deep = depth * (0.55 + 0.45 * out) * (1 + 0.2 * breath);
+            const x0 = 50 + (lean ? lean.x * (1 - out) : 0);
+            const y0 = 50 + heavy * ((outer - size) * 0.6 + 1) + (lean ? lean.y * (1 - out) : 0);
+
+            const points = [];
+            for (let step = 0; step < STEPS; step++) {
+                const u = (step / STEPS) * TURN; // from the top, clockwise
+                const petal = Math.sqrt(Math.pow(Math.cos(petals * u / 2), 2) + 0.1);
+                let r = 1 - deep + deep * petal * 1.25;
+                if (a.thoughts === 'stuck') r *= 0.5 + 0.5 * box(u);
+                let x = Math.sin(u) * r;
+                const y = -Math.cos(u) * r;
                 // Weight drops to the bottom.
-                const low = (y / size + 1) / 2;
-                x *= 0.72 + 0.42 * low;
-                y = y * 0.92 + 4;
+                if (heavy) x *= 0.79 + 0.15 * (y + 1);
+                points.push([x0 + x * size, y0 + y * size]);
             }
-            result.push([x, y]);
-        }
-        // Long points can overshoot the box; scale the whole shape back in.
-        const reach = Math.max(...result.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y))));
-        const fit = Math.min(1, 46 / reach);
-        return result.map(([x, y]) => [50 + x * fit, 50 + y * fit]);
+
+            let alpha = i > ripples ? 0 : i ? 0.22 + 0.38 * (1 - out) : 1;
+            if (hollow) alpha = i === ripples ? 1 : i === ripples - 1 ? 0.45 : 0;
+            return { points, alpha, line: i === ripples ? 5 : 3 };
+        });
     }
 
     function toPath(points) {
-        return 'M' + points.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join('L') + 'Z';
-    }
-
-    function shapePath(answers) {
-        return toPath(outline(answers));
+        return 'M' + points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L') + 'Z';
     }
 
     function isHollow(answers) {
@@ -84,13 +87,16 @@
 
     // Markup for one shape. Colour comes from CSS (currentColor).
     function shapeSVG(answers) {
-        return `<svg class="shape${isHollow(answers) ? ' hollow' : ''}" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="${shapePath(answers)}"/></svg>`;
+        const hollow = isHollow(answers);
+        const paths = rings(answers).filter(ring => ring.alpha).reverse().map(({ points, alpha, line }) =>
+            `<path d="${toPath(points)}" opacity="${alpha.toFixed(2)}"${hollow ? ` stroke-width="${line}"` : ''}/>`);
+        return `<svg class="shape${hollow ? ' hollow' : ''}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${paths.join('')}</svg>`;
     }
 
     const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Put a living shape in `holder`. It glides to new answers, leans toward
-    // the cursor, swells when pulsed and softens on request. Off screen, or with
+    // Put a living shape in `holder`. It glides to new answers, its centre
+    // drifts toward the cursor, it swells when pulsed and softens on request. Off screen, or with
     // reduced motion on, it holds still.
     //
     // It draws on a canvas instead of using a CSS blur: blurring a large shape
@@ -106,12 +112,12 @@
         holder.replaceChildren(canvas);
         const ctx = canvas.getContext('2d');
         let target = answers;
-        let points = outline(answers);
+        let layers = rings(answers);
         let soft = opts.soft || 0;
         let softTo = soft;
         let softPace = 8;
-        let lean = { angle: 0, pull: 0 };
-        let pull = 0;
+        const lean = { x: 0, y: 0 };
+        let leanTo = { x: 0, y: 0 };
         let swell = 0;
         let speed = 0;
         let last = 0;
@@ -141,18 +147,23 @@
             ctx.shadowColor = colour;
             ctx.shadowBlur = blurred ? soft * unit * 2 : 0;
             ctx.shadowOffsetX = aside;
-            ctx.beginPath();
-            points.forEach(([x, y]) => ctx.lineTo(at(x) - aside, at(y)));
-            ctx.closePath();
-            if (isHollow(target)) {
-                ctx.lineWidth = 8 * scale;
-                ctx.lineJoin = 'round';
-                ctx.strokeStyle = colour;
-                ctx.stroke();
-            } else {
-                ctx.fillStyle = colour;
-                ctx.fill();
+            ctx.fillStyle = ctx.strokeStyle = colour;
+            ctx.lineJoin = 'round';
+            for (let i = layers.length - 1; i >= 0; i--) {
+                const { points, alpha, line } = layers[i];
+                if (alpha < 0.01) continue;
+                ctx.globalAlpha = alpha;
+                ctx.beginPath();
+                points.forEach(([x, y]) => ctx.lineTo(at(x) - aside, at(y)));
+                ctx.closePath();
+                if (isHollow(target)) {
+                    ctx.lineWidth = line * scale;
+                    ctx.stroke();
+                } else {
+                    ctx.fill();
+                }
             }
+            ctx.globalAlpha = 1;
         }
 
         function tick(now) {
@@ -160,12 +171,17 @@
             last = now;
             clock += dt;
             const ease = 1 - Math.exp(-dt * 8);
-            lean.pull += (pull - lean.pull) * ease;
-            speed += (-swell * 120 - speed * 9) * dt;
+            lean.x += (leanTo.x - lean.x) * ease;
+            lean.y += (leanTo.y - lean.y) * ease;
+            speed += (-swell * 60 - speed * 12) * dt;
             swell += speed * dt;
             soft += (softTo - soft) * (1 - Math.exp(-dt * softPace));
-            const to = outline(target, clock, lean);
-            points = points.map(([x, y], i) => [x + (to[i][0] - x) * ease, y + (to[i][1] - y) * ease]);
+            const to = rings(target, clock, lean);
+            layers = layers.map(({ points, alpha }, i) => ({
+                points: points.map(([x, y], n) => [x + (to[i].points[n][0] - x) * ease, y + (to[i].points[n][1] - y) * ease]),
+                alpha: alpha + (to[i].alpha - alpha) * ease,
+                line: to[i].line
+            }));
             draw();
             frame = visible && !paused ? requestAnimationFrame(tick) : 0;
         }
@@ -177,7 +193,7 @@
         }
         function settle() {
             if (!still() && !paused) return;
-            points = outline(target);
+            layers = rings(target);
             soft = softTo;
             draw();
         }
@@ -195,10 +211,10 @@
                 const box = holder.getBoundingClientRect();
                 const dx = event.clientX - (box.left + box.width / 2);
                 const dy = event.clientY - (box.top + box.height / 2);
-                lean.angle = Math.atan2(dy, dx);
-                pull = 0.34 * Math.min(1, Math.hypot(dx, dy) / (box.width * 0.6));
+                const reach = 5 / Math.max(box.width * 0.6, Math.hypot(dx, dy));
+                leanTo = { x: dx * reach, y: dy * reach };
             });
-            opts.follow.addEventListener('pointerleave', () => { pull = 0; });
+            opts.follow.addEventListener('pointerleave', () => { leanTo = { x: 0, y: 0 }; });
         }
 
         return {
@@ -247,7 +263,7 @@
         });
     }
 
-    const api = { shapePath, shapeSVG, live, bloom };
+    const api = { shapeSVG, live, bloom };
     root.MoodLensShape = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

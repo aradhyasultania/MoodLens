@@ -378,11 +378,11 @@ dialog.sheet::backdrop { background: rgba(23, 19, 31, 0.55); }
 }
 
 .shape { display: block; width: 100%; height: auto; overflow: visible; }
-.shape path { fill: currentColor; stroke: currentColor; stroke-width: 0; stroke-linejoin: round; }
+.shape path { fill: currentColor; stroke-linejoin: round; }
 /* Drawn larger than its box so soft edges have room (see live() in feeling-shape.js). */
 .shape-live { display: block; width: 150%; margin: -25%; aspect-ratio: 1; pointer-events: none; }
 main { overflow-x: clip; }
-.shape.hollow path { fill: transparent; stroke-width: 8; }
+.shape.hollow path { fill: none; stroke: currentColor; }
 
 /* The one motion idea: things come into focus. */
 @keyframes focus-in {
