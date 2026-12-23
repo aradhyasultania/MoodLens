@@ -169,15 +169,18 @@
     grid.innerHTML = MONTH.map((word, i) => word
         ? `<div class="mood-${DAYS[word][0]}" data-word="${word}" style="--i: ${i}">${Shape.shapeSVG(DAYS[word][1])}</div>`
         : `<div class="none" style="--i: ${i}"></div>`).join('');
-    grid.addEventListener('pointerover', (event) => {
-        const day = event.target.closest('[data-word]');
-        if (!day) return;
+    // The word shows only while a shape is pointed at. A tapped one stays until the next tap.
+    function showDay(day) {
         const word = $('monthWord');
-        word.textContent = day.dataset.word;
+        word.textContent = day ? day.dataset.word : '';
         word.classList.remove('refocus');
+        if (!day) return;
         void word.offsetWidth;
         word.classList.add('refocus');
-    });
+    }
+    grid.addEventListener('pointerover', (event) => showDay(event.target.closest('[data-word]')));
+    grid.addEventListener('pointerleave', (event) => { if (event.pointerType !== 'touch') showDay(null); });
+    document.addEventListener('pointerdown', (event) => { if (!grid.contains(event.target)) showDay(null); });
 
     // ---- Closing crowd: five feelings that turn toward the cursor ----
     const crowd = [FEELINGS[0], FEELINGS[1], FEELINGS[2], FEELINGS[3]].map(f => f.shape).concat(MOOD_SHAPES.neutral);
