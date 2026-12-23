@@ -18,7 +18,7 @@
             <div class="hero mood-grey" id="hero">
                 <h1 class="visually-hidden" id="welcomeMessage">MoodLens: find the exact word for how you feel</h1>
                 <div class="hero-shape" id="heroShape" aria-hidden="true"></div>
-                <p class="hero-line" aria-hidden="true">I’m <span id="heroWord">fine</span>.</p>
+                <p class="hero-line" aria-hidden="true">I’m <span id="heroWord">fine</span><span>.</span></p>
                 <div class="ring">
                     <label class="visually-hidden" for="focusRing">Focus ring: turn it to go from a vague word to an exact one</label>
                     <div class="ring-scale" id="ringScale" aria-hidden="true"></div>
@@ -1316,7 +1316,10 @@
                 <p class="lead">${escapeHTML(hint[0].toUpperCase() + hint.slice(1))}.</p>
                 <div class="next-step mood-${MOOD_COLOUR[mood] || 'grey'}">
                     <h2>Something you can do ${['happy', 'calm'].includes(mood) ? 'next' : 'to help'}</h2>
-                    <p class="next-action">${escapeHTML(step.text)}</p>
+                    <div class="next-action">
+                        <h3>${escapeHTML(step.title)}</h3>
+                        <ol>${step.steps.map(s => `<li>${escapeHTML(s)}</li>`).join('')}</ol>
+                    </div>
                     <h3>Why it might help</h3>
                     <p>${escapeHTML(step.why)}</p>
                     <p class="next-source">Source: <a href="${escapeHTML(step.source.url)}" target="_blank" rel="noopener">${escapeHTML(step.source.title)}</a></p>
