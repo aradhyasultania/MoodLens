@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+    <title>MoodLens · Numbers</title>
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+</head>
+<body>
+    {% include "_topbar.html" %}
+
+    <main class="pt numbers">
+        <h1 class="display">Numbers</h1>
+        <p class="lead" id="status" role="status">Loading…</p>
+
+        <div id="numbers" hidden>
+            <div class="chips" id="ranges" role="group" aria-label="Time range">
+                <button type="button" class="chip" data-days="0" aria-pressed="true">All time</button>
+                <button type="button" class="chip" data-days="30" aria-pressed="false">Last 30 days</button>
+                <button type="button" class="chip" data-days="7" aria-pressed="false">Last 7 days</button>
+            </div>
+            <dl class="figures" id="figures"></dl>
+
+            <h2 class="section-title">For your resume</h2>
+            <p id="resume"></p>
+
+            <h2 class="section-title">Visitors</h2>
+            <p>Vercel counts these separately. <a href="https://vercel.com/d?to=%2F%5Bteam%5D%2F%5Bproject%5D%2Fanalytics&amp;title=Open+Web+Analytics" target="_blank" rel="noopener">Open Web Analytics</a> and choose mood-lens. The free plan shows only the last month, so write the number down each month. Someone who visits on two days counts as two visitors.</p>
+
+            <h2 class="section-title">What these can and can’t tell you</h2>
+            <ul class="notes">
+                <li>“People” means browsers. Someone who uses a phone and a laptop counts twice.</li>
+                <li>One network adds at most 50 to each number a day, so a busy campus network may be undercounted.</li>
+                <li>This browser isn’t counted, so your own testing here stays out. Open this page once on every browser you test with.</li>
+            </ul>
+
+            <h2 class="section-title">Day by day</h2>
+            <div class="table-scroll"><table id="days"></table></div>
+        </div>
+    </main>
+    {% include "_footer.html" %}
+    <script src="{{ url_for('static', filename='js/numbers.js') }}"></script>
+</body>
+</html>

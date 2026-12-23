@@ -8,7 +8,7 @@
     const config = window.MOODLENS_ACCOUNTS; // null until accounts are switched on
     const SESSION_KEY = 'moodlens_session';
     const SAVE_DELAY = 400;
-    const POLICY_DATE = '2026-12-22'; // the privacy page students agreed to
+    const POLICY_DATE = '2026-12-23'; // the privacy page students agreed to
     let clientPromise = null;
     let waitingToAgree = null;
     let syncing = null;
@@ -177,6 +177,8 @@
             await ask((await client()).auth.updateUser({ data: { call_me: name } }));
             Store.setAccount({ ...Store.account(), name });
         },
+        // The site totals, or null unless this account owns the site.
+        siteNumbers: async () => ask((await client()).rpc('site_numbers')),
         async deleteAccount() {
             await ask((await client()).rpc('delete_my_account'));
             await endSession();

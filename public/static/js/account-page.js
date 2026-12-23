@@ -55,6 +55,7 @@
         const settings = Store.settings();
         if ($('ai')) $('ai').setAttribute('aria-checked', String(settings.ai === true));
         if ($('counts')) $('counts').setAttribute('aria-checked', String(Boolean(settings.counts_id)));
+        if ($('uncounted')) $('uncounted').setAttribute('aria-checked', String(!window.MoodLensSettings.isCounted()));
         if (document.activeElement !== $('campus')) $('campus').value = settings.campus || '';
         const scores = Store.wellbeing().length;
         $('dataCount').textContent = `${checkIns(Store.history().length)}${scores ? ` and ${scores} wellbeing check${scores === 1 ? '' : 's'}` : ''}, with your notes and settings, in one file.`;
@@ -69,6 +70,10 @@
         Store.saveSettings({ counts_id: on ? crypto.randomUUID() : null, counts_sent: null });
         renderSettings();
         window.MoodLensSettings.sendCounts();
+    });
+    if ($('uncounted')) $('uncounted').addEventListener('click', () => {
+        window.MoodLensSettings.setCounted(!window.MoodLensSettings.isCounted());
+        renderSettings();
     });
     $('campusForm').addEventListener('submit', (event) => {
         event.preventDefault();

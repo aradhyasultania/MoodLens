@@ -42,3 +42,13 @@ In Vercel, open the project's **Settings > Environment Variables** and add these
 - The free plan has no automatic backups.
 - To save a new field of a check-in to accounts, add it to `SAVED_FIELDS` in `public/static/js/store.js`. For anything else kept in the browser, add its key to `ITEM_KEYS`, or to `BROWSER_KEYS` if it must stay in the browser.
 - If you set up the database before the "Share anonymous counts" option existed, run `supabase/moodlens.sql` again to add its table.
+
+## Seeing the numbers
+
+`/numbers` shows daily site totals (check-ins started and finished, words locked in, and so on) to the site's owner. To set it up:
+
+1. Run `supabase/moodlens.sql` again to add the tables.
+2. Sign in to MoodLens once, then make yourself the owner in the SQL editor: `insert into public.site_owners select id from auth.users where email = 'you@example.com';`
+3. In Vercel, turn on **Analytics** for the project to count visitors too.
+
+Only the addresses in `COUNTED_HOSTS` in `moodlens_simplified.py` are counted. A new address has to be added there.

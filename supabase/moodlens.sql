@@ -54,3 +54,77 @@ revoke all on public.usage_counts from anon, authenticated;
 grant insert (anon_id, check_ins, words) on public.usage_counts to anon;
 drop policy if exists "anyone can add counts" on public.usage_counts;
 create policy "anyone can add counts" on public.usage_counts for insert to anon with check (true);
+
+-- Site totals: how many times each step happened each day, for everyone. No
+-- words, moods, writing, accounts or ids. The site can only add to them, through
+-- count_step; only people in site_owners can read them, through site_numbers.
+create table if not exists public.daily_totals (
+  day date not null,
+  step text not null,
+  total integer not null default 0,
+  primary key (day, step)
+);
+
+-- Stops one person or script from inflating the totals. Each network may add to a
+-- step 50 times a day. It's remembered as a scrambled code made with a random key;
+-- the codes and the key are erased at the first count of the next day.
+create table if not exists public.count_keys (
+  day date primary key,
+  key text not null default gen_random_uuid()::text
+);
+create table if not exists public.count_limits (
+  day date not null,
+  code text not null,
+  times integer not null default 1,
+  primary key (day, code)
+);
+
+create table if not exists public.site_owners (
+  user_id uuid primary key references auth.users (id) on delete cascade
+);
+
+alter table public.daily_totals enable row level security;
+alter table public.count_keys enable row level security;
+alter table public.count_limits enable row level security;
+alter table public.site_owners enable row level security;
+revoke all on public.daily_totals, public.count_keys, public.count_limits, public.site_owners from anon, authenticated;
+
+create or replace function public.count_step(step_name text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  today date := (now() at time zone 'America/New_York')::date;
+  -- Set by Supabase's own network, so a visitor can't make it up.
+  address text := coalesce(current_setting('request.headers', true)::json ->> 'cf-connecting-ip', 'unknown');
+  visitor_code text;
+begin
+  if step_name is null or step_name not in ('started', 'finished', 'locked_in', 'named', 'first_check_in',
+                                  'came_back', 'helped_yes', 'helped_little', 'helped_no') then
+    return;
+  end if;
+  delete from public.count_limits l where l.day < today;
+  delete from public.count_keys k where k.day < today;
+  insert into public.count_keys (day) values (today) on conflict do nothing;
+  -- The step is part of the code, so one network's steps can't be joined up.
+  select encode(sha256(convert_to(k.key || step_name || address, 'UTF8')), 'hex') into visitor_code
+    from public.count_keys k where k.day = today;
+  insert into public.count_limits as l (day, code) values (today, visitor_code)
+    on conflict (day, code) do update set times = l.times + 1 where l.times < 50;
+  if not found then return; end if;
+  insert into public.daily_totals as t (day, step, total) values (today, step_name, 1)
+    on conflict (day, step) do update set total = t.total + 1;
+end;
+$$;
+revoke execute on function public.count_step(text) from public;
+grant execute on function public.count_step(text) to anon, authenticated;
+
+-- Everything the private /numbers page shows, or null for anyone but an owner.
+create or replace function public.site_numbers() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'accounts', (select count(*) from auth.users u where not exists (select 1 from public.site_owners o where o.user_id = u.id)),
+    'days', coalesce((select jsonb_agg(jsonb_build_object('day', t.day, 'step', t.step, 'total', t.total) order by t.day desc)
+                      from public.daily_totals t), '[]'::jsonb))
+  where exists (select 1 from public.site_owners o where o.user_id = (select auth.uid()));
+$$;
+revoke execute on function public.site_numbers() from public, anon;
+grant execute on function public.site_numbers() to authenticated;
