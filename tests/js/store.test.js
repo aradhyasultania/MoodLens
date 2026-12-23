@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { create, mergeHistory, wordCounts, helpfulActions, HISTORY_KEY, VOICE_KEY } = require('../../public/static/js/store.js');
+const { create, mergeHistory, wordCounts, milestone, helpfulActions, HISTORY_KEY, VOICE_KEY } = require('../../public/static/js/store.js');
 
 function memory() {
     const map = new Map();
@@ -148,4 +148,14 @@ test('pausing an account keeps its copy for later', () => {
     assert.deepStrictEqual(store.history(), []);
     store.setAccount(MAYA);
     assert.strictEqual(store.history()[0].note, 'mine');
+});
+
+test('a milestone is the first check-in, or the first one a week later', () => {
+    assert.strictEqual(milestone([rec('2026-12-01T10:00:00')]), 'first_check_in');
+    const twoDays = [rec('2026-12-01T10:00:00'), rec('2026-12-03T10:00:00')];
+    assert.strictEqual(milestone(twoDays), null);
+    const weekLater = [...twoDays, rec('2026-12-08T10:00:00')];
+    assert.strictEqual(milestone(weekLater), 'came_back');
+    assert.strictEqual(milestone([...weekLater, rec('2026-12-20T10:00:00')]), null);
+    assert.strictEqual(milestone([]), null);
 });

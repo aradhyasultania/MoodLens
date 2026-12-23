@@ -50,6 +50,9 @@ MAX_WORD_CHARS = 24
 MAX_NOTE_CHARS = 500
 MAX_DAYS = 365
 
+# Visits and check-ins are only counted here, not on previews or a developer's computer.
+COUNTED_HOSTS = {"trymoodlens.vercel.app", "mood-lens-lovat.vercel.app"}
+
 # Static files live in public/static so Vercel's CDN serves them at /static/...
 # (Vercel serves public/ directly); Flask serves the same files locally.
 app = Flask(__name__, static_folder="public/static", static_url_path="/static")
@@ -169,6 +172,7 @@ def inject_shared():
     return {
         "crisis_resources": EMERGENCY_FIRST,
         "accounts": _accounts_config(),
+        "counting": request.host in COUNTED_HOSTS,
         "ai_available": word_suggestions.settings() is not None,
         "word_script_version": WORD_SCRIPT_VERSION,
     }
@@ -458,6 +462,12 @@ def history():
 def account():
     """Sign in, sign out, and manage saved data"""
     return render_template("account.html")
+
+
+@app.route("/numbers")
+def numbers():
+    """Site totals. The page is empty until the site's owner signs in."""
+    return render_template("numbers.html")
 
 
 @app.route("/privacy")

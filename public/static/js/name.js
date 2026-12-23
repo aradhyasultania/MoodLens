@@ -235,6 +235,7 @@
             });
         } else {
             Store.addCheckIn(saved);
+            window.MoodLensSettings.countCheckIn('named');
         }
         changing = null;
     }
@@ -292,6 +293,7 @@
             const chip = event.target.closest('.chip');
             if (!chip) return;
             $$('#helped .chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+            if (saved.naming_helped === undefined) window.MoodLensSettings.countHelped(Number(chip.dataset.value));
             saved.naming_helped = Number(chip.dataset.value);
             Store.updateCheckIn(saved.timestamp, r => { r.naming_helped = saved.naming_helped; });
         });

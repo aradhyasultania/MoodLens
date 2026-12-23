@@ -289,6 +289,7 @@
             showStep('initialQuestionsStep');
             showInitialQuestion(0);
             updateProgress();
+            MoodLensSettings.countStep('started');
         }
 
         function showStep(stepId) {
@@ -900,6 +901,7 @@
             } catch (error) {
                 console.error('Could not save check-in locally:', error);
             }
+            MoodLensSettings.countCheckIn('finished');
         }
 
         function escapeHTML(value) {
@@ -1032,7 +1034,7 @@
             
             document.getElementById('resultsStep').innerHTML = resultsHTML;
             lastResult = result;
-            pickedWord = lockedWord = null;
+            pickedWord = lockedWord = namingHelped = null;
             renderActions(result);
             setLensMood(result.emotion);
             document.getElementById('lensWord').textContent = '';
@@ -1151,6 +1153,7 @@
                 document.getElementById('lockHint').textContent = 'That didn’t save. Your browser may be blocking storage for this site.';
                 return;
             }
+            if (!lockedWord) MoodLensSettings.countStep('locked_in');
             lockedWord = pickedWord;
             const box = document.getElementById('lockedWord');
             box.innerHTML = `
@@ -1164,6 +1167,13 @@
                     <p>${escapeHTML(step.text)}</p>
                     <p class="section-note">${escapeHTML(step.why)} <a href="${escapeHTML(step.source.url)}" target="_blank" rel="noopener">${escapeHTML(step.source.title)}</a></p>
                 </div>
+                <div class="next-step">
+                    <h2 class="section-title" id="helpedTitle">Did naming it help?</h2>
+                    <div class="chips" id="helped" role="group" aria-labelledby="helpedTitle">
+                        ${[['Yes', 1], ['A little', 0.5], ['Not really', 0]].map(([label, value]) =>
+                            `<button type="button" class="chip" aria-pressed="${namingHelped === value}" data-value="${value}" onclick="rateNaming(${value})">${label}</button>`).join('')}
+                    </div>
+                </div>
                 <button class="btn" onclick="changeWord()">Change word</button>`;
             document.getElementById('pickWord').hidden = true;
             document.getElementById('lockBar').hidden = true;
@@ -1172,6 +1182,17 @@
             refocus('lockedWord');
             box.focus({ preventScroll: true });
             window.scrollTo(0, 0);
+        }
+
+        let namingHelped = null;
+
+        function rateNaming(value) {
+            if (namingHelped === null) MoodLensSettings.countHelped(value);
+            namingHelped = value;
+            updateStoredCheckIn(record => { record.naming_helped = value; });
+            document.querySelectorAll('#helped .chip').forEach(chip => {
+                chip.setAttribute('aria-pressed', String(Number(chip.dataset.value) === value));
+            });
         }
 
         function changeWord() {

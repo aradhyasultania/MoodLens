@@ -1,5 +1,6 @@
 // Settings that reach every page: the campus counseling number in "Get help
-// now", and the anonymous counts for students who chose to share them.
+// now", the anonymous counts for students who chose to share them, and the site
+// totals (how many check-ins were started, finished and so on).
 
 (function () {
     const Store = window.MoodLensStore;
@@ -34,8 +35,54 @@
         }
     }
 
-    window.MoodLensSettings = { showCampus, sendCounts };
+    // Kept apart from the other settings so it outlasts signing in or out and
+    // "Delete everything": someone who asked not to be counted stays uncounted.
+    const UNCOUNTED_KEY = 'moodlens_uncounted';
+    const isCounted = () => localStorage.getItem(UNCOUNTED_KEY) === null;
+    function setCounted(on) {
+        if (on) localStorage.removeItem(UNCOUNTED_KEY);
+        else localStorage.setItem(UNCOUNTED_KEY, '1');
+    }
+
+    // Add one to a site total. Only the step's name is sent: see count_step in supabase/moodlens.sql.
+    async function countStep(step) {
+        const config = window.MOODLENS_ACCOUNTS;
+        if (!window.MOODLENS_COUNTING || !config || !isCounted()) return;
+        try {
+            await fetch(`${config.url}/rest/v1/rpc/count_step`, {
+                method: 'POST',
+                headers: { apikey: config.key, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ step_name: step }),
+                keepalive: true
+            });
+        } catch (error) {
+            console.error('Could not count a step:', error);
+        }
+    }
+
+    // A check-in was just saved: count it, and whether it's someone's first or a return.
+    function countCheckIn(step) {
+        countStep(step);
+        const reached = Store.milestone(Store.history());
+        if (reached) countStep(reached);
+    }
+
+    // Each check-in counts only the first answer to "Did naming it help?"
+    const countHelped = (value) => countStep({ 1: 'helped_yes', 0.5: 'helped_little', 0: 'helped_no' }[value]);
+
+    // Vercel Web Analytics: page views, without cookies. Only the page's path is sent.
+    function countVisit() {
+        if (!window.MOODLENS_COUNTING || !isCounted()) return;
+        window.va = (...args) => (window.vaq = window.vaq || []).push(args);
+        window.va('beforeSend', (event) => ({ ...event, url: event.url.split(/[?#]/)[0] }));
+        const script = document.createElement('script');
+        script.src = '/_vercel/insights/script.js';
+        document.head.append(script);
+    }
+
+    window.MoodLensSettings = { showCampus, sendCounts, isCounted, setCounted, countStep, countCheckIn, countHelped };
     window.addEventListener('moodlens:account', showCampus);
     showCampus();
     sendCounts();
+    countVisit();
 })();

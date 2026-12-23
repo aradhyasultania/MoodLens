@@ -234,3 +234,14 @@ button.week-word:hover { transform: translateX(6px); }
 .policy .section-title { margin: 48px 0 14px; }
 .policy ul { padding-left: 1.2em; }
 .policy li + li, .policy ul + p, .policy p + ul { margin-top: 12px; }
+
+/* ---- Numbers (the owner's page) ---- */
+.numbers .section-title { margin: 48px 0 8px; }
+.numbers p, .numbers .notes { max-width: 42em; }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin: 32px 0 0; }
+.figures dt { font-weight: 600; }
+.figures dd { margin: 0; font-size: 3rem; font-weight: 700; line-height: 1.1; }
+.figures p { margin: 4px 0 0; }
+.table-scroll { overflow-x: auto; }
+.numbers table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.numbers th, .numbers td { padding: 8px 20px 8px 0; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }

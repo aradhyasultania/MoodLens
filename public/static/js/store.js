@@ -62,6 +62,15 @@
         return counts;
     }
 
+    // What a check-in just added to `history` means for the site totals: the first one
+    // here, or the first one a week or more after that. Null for all the others.
+    function milestone(history) {
+        if (history.length === 1) return 'first_check_in';
+        const weekLater = (r) => new Date(r.timestamp) - new Date(history[0].timestamp) >= 7 * 24 * 60 * 60 * 1000;
+        const later = history.filter(weekLater);
+        return later.length === 1 && later[0] === history[history.length - 1] ? 'came_back' : null;
+    }
+
     // Actions the student said helped at least a little, on average.
     function helpfulActions(history) {
         const scores = {};
@@ -186,7 +195,7 @@
         return store;
     }
 
-    const api = { create, mergeHistory, wordCounts, helpfulActions, HISTORY_KEY, VOICE_KEY, WELLBEING_KEY, LESSONS_KEY, SETTINGS_KEY };
+    const api = { create, mergeHistory, wordCounts, milestone, helpfulActions, HISTORY_KEY, VOICE_KEY, WELLBEING_KEY, LESSONS_KEY, SETTINGS_KEY };
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
     } else {
