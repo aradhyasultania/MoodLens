@@ -433,6 +433,7 @@ main { overflow-x: clip; }
    springs back. Chosen answers and words fill the same way. */
 @property --ink-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --tint-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+:root { --ink-r: 0px; --tint-r: 0px; } /* for browsers without @property */
 
 .btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .switch, .sheet-close, .link, .week-word {
     -webkit-tap-highlight-color: transparent;
@@ -440,34 +441,48 @@ main { overflow-x: clip; }
 }
 :is(.btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .sheet-close, .link, .week-word):active:not(:disabled) { scale: 0.96; }
 
+/* Crisis help stays plain everywhere, so nothing can hide its words. */
+.help-link:active { color: #fff; background: var(--ink); }
+@media (hover: hover) { .help-link:hover { color: #fff; background: var(--ink); } }
+
+/* The spreading fill draws the letters as part of the background. Safari on a
+   phone, Firefox and older Chrome lose the words when it does, so touch.js adds
+   .inks only where it's known to work. Everyone else gets ordinary text. */
+html:not(.inks) :is(.btn:not(.quiet):active:not(:disabled), .choice[aria-checked="true"], .chip[aria-pressed="true"], .word-chip[aria-pressed="true"]) { color: var(--on-fill, #fff); background: var(--fill, var(--ink)) !important; }
+html:not(.inks) .word-chip[aria-pressed="true"] > :not(.closest) { color: var(--on-fill, #fff); }
+@media (hover: hover) {
+    html:not(.inks) .btn:not(.quiet):hover:not(:disabled) { color: var(--on-fill, #fff); background: var(--fill, var(--ink)) !important; }
+    html:not(.inks) :is(.choice, .chip, .word-chip, .option-card, .mood-grid button, .near button):hover:not([aria-checked="true"], [aria-pressed="true"]) { background: var(--tint, #E3E4EB) !important; }
+}
+
 /* Everything is painted by the button itself, from the front: the letters, the
    ink, the light tint. The letters change colour exactly where the ink's edge
    crosses them, so they can always be read. */
-.btn:not(.quiet, :disabled), .help-link, .choice, .chip, .word-chip, .word-chip > :not(.closest), .option-card, .mood-grid button, .near button {
+.inks :is(.btn:not(.quiet, :disabled), .choice, .chip, .word-chip, .word-chip > :not(.closest), .option-card, .mood-grid button, .near button) {
     --at: var(--x, 50%) var(--y, 50%);
     --letters: radial-gradient(circle at var(--at), var(--on-fill, #fff) calc(var(--ink-r) - 1px), currentColor var(--ink-r));
     --ink-fill: radial-gradient(circle at var(--at), var(--fill, var(--ink)) calc(var(--ink-r) - 1px), transparent var(--ink-r));
     --tint-fill: radial-gradient(circle at var(--tx, 50%) var(--ty, 50%), var(--tint, #E3E4EB) calc(var(--tint-r) - 1px), transparent var(--tint-r));
     background-origin: border-box !important;
 }
-.btn:not(.quiet, :disabled), .help-link, .choice, .chip {
+.inks :is(.btn:not(.quiet, :disabled), .choice, .chip) {
     background-image: var(--letters), var(--ink-fill), var(--tint-fill) !important;
     background-clip: text, border-box, border-box !important;
     -webkit-text-fill-color: transparent;
 }
-.word-chip, .option-card, .mood-grid button, .near button { background-image: var(--ink-fill), var(--tint-fill) !important; }
-.word-chip > :not(.closest) { background-image: var(--letters); background-clip: text; -webkit-text-fill-color: transparent; }
+.inks :is(.word-chip, .option-card, .mood-grid button, .near button) { background-image: var(--ink-fill), var(--tint-fill) !important; }
+.inks .word-chip > :not(.closest) { background-image: var(--letters); background-clip: text; -webkit-text-fill-color: transparent; }
 @media (forced-colors: active) {
-    .btn, .help-link, .choice, .chip, .word-chip > * { -webkit-text-fill-color: currentColor !important; }
+    .inks :is(.btn, .choice, .chip, .word-chip > *) { -webkit-text-fill-color: currentColor !important; }
 }
 
-.btn:active, .help-link:active, .choice[aria-checked="true"], .chip[aria-pressed="true"], .word-chip[aria-pressed="true"] { --ink-r: var(--reach, 600px); }
+.btn:active, .choice[aria-checked="true"], .chip[aria-pressed="true"], .word-chip[aria-pressed="true"] { --ink-r: var(--reach, 600px); }
 /* The ink starts under the finger on the way down, so a press registers at once. */
 :is(.choice, .chip, .word-chip):active:not([aria-checked="true"], [aria-pressed="true"]) { --ink-r: 22px; }
 .choice:active, .chip:active, .word-chip:active, .option-card:active, .mood-grid button:active, .near button:active { --tint-r: var(--reach, 600px); }
 
 @media (hover: hover) {
-    .btn:hover, .help-link:hover { --ink-r: var(--reach, 600px); }
+    .btn:hover { --ink-r: var(--reach, 600px); }
     .choice:hover, .chip:hover, .word-chip:hover, .option-card:hover, .mood-grid button:hover, .near button:hover { --tint-r: var(--reach, 600px); }
     .btn:not(.quiet):hover:not(:disabled) { transform: translateY(-2px); }
     .btn.quiet:hover:not(:disabled), .link:hover, .sheet-close:hover { text-underline-offset: 7px; }

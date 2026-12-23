@@ -2,6 +2,10 @@
 // "How things respond" in moodlens.css).
 
 (function () {
+    // Only Chrome, Edge and their relatives have userAgentData. Other browsers can say
+    // they support this and still paint the words away.
+    if (navigator.userAgentData && CSS.supports('background-clip', 'text')) document.documentElement.classList.add('inks');
+
     const LAYERS = [['--ink-r', '--x', '--y'], ['--tint-r', '--tx', '--ty']];
 
     function mark(event) {
