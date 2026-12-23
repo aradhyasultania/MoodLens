@@ -2,7 +2,7 @@
 // moving shape, the word card, and small helpers.
 
 (function () {
-    const { words: WORDS, moods: MOODS, categories: CATEGORIES, fallbackAction: FALLBACK } = window.MOODLENS_WORDS;
+    const { words: WORDS, moods: MOODS, fallbackAction: FALLBACK } = window.MOODLENS_WORDS;
     const Shape = window.MoodLensShape;
     const Store = window.MoodLensStore;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -90,7 +90,7 @@
     let cardPanel = null;
 
     function openCard(word, from) {
-        const { card: c, shape } = WORDS[word];
+        const { card: c, shape, hint, example, close } = WORDS[word];
         const opening = !card.open;
         if (opening) card.showModal();
         card.scrollTop = 0;
@@ -103,13 +103,15 @@
         const body = document.getElementById('wordCardBody');
         body.innerHTML = `
             <h2 class="display" id="wordCardTitle">${capital(word)}</h2>
-            <p class="card-lead">${escapeHTML(c.definition)}</p>
-            <div class="section"><h3 class="section-title">For example</h3>${c.situations.map(s => `<p>${escapeHTML(s)}</p>`).join('')}</div>
-            <div class="section"><h3 class="section-title">How it’s different</h3>
-                ${nearHTML(c.near.map(n => ({ word: n.word, text: escapeHTML(n.difference), attr: 'data-card' })))}</div>
+            <p class="card-lead">${escapeHTML(c ? c.definition : `${capital(hint)}.`)}</p>
+            <div class="section"><h3 class="section-title">For example</h3>${(c ? c.situations : [example]).map(s => `<p>${escapeHTML(s)}</p>`).join('')}</div>
+            <div class="section"><h3 class="section-title">${c ? 'How it’s different' : 'Close words'}</h3>
+                ${nearHTML(c ? c.near.map(n => ({ word: n.word, text: escapeHTML(n.difference), attr: 'data-card' }))
+                    : close.map(w => ({ word: w, text: `${capital(escapeHTML(WORDS[w].hint))}.`, attr: 'data-card' })))}</div>
+            ${c ? `
             <div class="section"><h3 class="section-title">In your body</h3><p>${escapeHTML(c.body)}</p></div>
             <div class="section"><h3 class="section-title">What can help</h3>${c.actions.map(a => `<div class="act">${actionHTML(a)}</div>`).join('')}</div>
-            <div class="section"><h3 class="section-title">Fun fact</h3><p>${escapeHTML(c.fact)}</p></div>
+            <div class="section"><h3 class="section-title">Fun fact</h3><p>${escapeHTML(c.fact)}</p></div>` : ''}
             <div class="section"><a class="btn primary" href="/name?word=${encodeURIComponent(word)}">I feel this now</a></div>`;
         refocus(body);
         body.focus({ preventScroll: true });
@@ -127,7 +129,7 @@
 
     const { crisisHTML, watchForCrisis } = window.MoodLensCrisisHelp;
     window.MoodLensWords = {
-        WORDS, MOODS, CATEGORIES, FALLBACK, BLANK, still, $, $$, escapeHTML, capital, answers, answersFor, shapeSVG,
+        WORDS, MOODS, FALLBACK, BLANK, still, $, $$, escapeHTML, capital, answers, answersFor, shapeSVG,
         mood, colourOf, refocus, toast, panel, crisisHTML, watchForCrisis, actionHTML, nearHTML
     };
 })();
