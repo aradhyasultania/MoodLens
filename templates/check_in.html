@@ -354,6 +354,11 @@
             window.MoodLensShape.bloom(document.getElementById('lens'), mood ? MOOD_COLOUR[mood] || 'grey' : 'none');
         }
 
+        // Going back slides in from the left.
+        function slideFrom(back) {
+            document.querySelector('.flow').style.setProperty('--from', back ? '-28px' : '28px');
+        }
+
         // Replay the focus-in motion when content changes inside the same step.
         function refocus(id) {
             const el = document.getElementById(id);
@@ -394,6 +399,7 @@
                 return;
             }
 
+            slideFrom(index < currentInitialQuestion);
             currentInitialQuestion = index;
             const question = initialQuestions[index];
             
@@ -402,8 +408,6 @@
             
             document.getElementById('initialOptionsGrid').replaceChildren(...listsFor(question).map(optionList));
             document.getElementById('sentNote').hidden = index > 0;
-            refocus('initialOptionsGrid');
-            
             refocus('initialQuestionTitle');
             updateInitialNavigation();
             updateProgress();
@@ -520,6 +524,7 @@
                 return;
             }
 
+            slideFrom(index < currentJournalingQuestion);
             currentJournalingQuestion = index;
             const prompt = journalingPrompts[index];
             

@@ -36,6 +36,8 @@
     --radius: 18px;
     --gutter: clamp(20px, 4vw, 56px);
     --bar: 72px;
+    --settle: cubic-bezier(.2, .8, .2, 1);
+    --spring: cubic-bezier(.3, 1.6, .5, 1);
     --ticks: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 10px);
 }
 
@@ -98,7 +100,6 @@ button { font: inherit; color: inherit; }
     font-weight: 500;
     text-decoration: none;
 }
-.tabs a:hover { text-decoration: underline; }
 .tabs a[aria-current="page"] { background: var(--ink); color: #fff; text-decoration: none; }
 
 .settings-link {
@@ -111,7 +112,6 @@ button { font: inherit; color: inherit; }
     text-decoration: none;
     border-radius: 999px;
 }
-.settings-link:hover { text-decoration: underline; }
 .settings-link[aria-current="page"] { background: var(--ink); color: #fff; text-decoration: none; }
 
 .help-link {
@@ -124,7 +124,6 @@ button { font: inherit; color: inherit; }
     border-radius: 999px;
     cursor: pointer;
 }
-.help-link:hover { background: var(--ink); color: #fff; }
 
 @media (max-width: 720px) {
     :root { --bar: 64px; }
@@ -213,15 +212,11 @@ button { font: inherit; color: inherit; }
     border-radius: 999px;
     cursor: pointer;
 }
-.btn:hover { background: var(--ink); color: #fff; }
-.btn { transition: background-color 0.18s, color 0.18s, transform 0.18s; }
-.btn:active { transform: scale(0.96); }
 .btn:disabled { opacity: 0.35; cursor: not-allowed; background: transparent; color: inherit; }
 .btn.primary, .btn.help { background: var(--ink); color: #fff; }
-.btn.primary:hover, .btn.help:hover { background: #3A3348; }
+.btn.primary, .btn.help { --fill: #4A4062; }
 .btn.primary:disabled { background: var(--ink); color: #fff; }
 .btn.quiet { border-color: transparent; padding-inline: 4px; text-decoration: underline; }
-.btn.quiet:hover { background: none; color: var(--ink); text-decoration-thickness: 2px; }
 .btn.block { width: 100%; }
 
 .actions {
@@ -250,10 +245,8 @@ button { font: inherit; color: inherit; }
     border-radius: var(--radius);
     cursor: pointer;
 }
-.choice { transition: transform 0.25s cubic-bezier(.2, .8, .2, 1), border-color 0.15s; }
-.choice:hover, .choice:focus-visible { border-color: var(--ink); }
-@media (hover: hover) { .choice:hover { transform: translateX(10px); } }
-.choice[aria-checked="true"] { background: var(--ink); color: #fff; }
+.choice:focus-visible { border-color: var(--ink); }
+.choice[aria-checked="true"] { color: #fff; }
 
 /* ---- Word chips ---- */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -266,8 +259,7 @@ button { font: inherit; color: inherit; }
     border-radius: 999px;
     cursor: pointer;
 }
-.chip:hover { border-color: var(--ink); }
-.chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.chip[aria-pressed="true"] { color: #fff; }
 
 /* ---- Switch ---- */
 .switch {
@@ -361,8 +353,8 @@ button { font: inherit; color: inherit; }
     border-bottom: 1px solid var(--line);
     cursor: pointer;
 }
-.row-title { font-weight: 600; font-size: 1.2rem; }
-.row:hover .row-title { text-decoration: underline; text-decoration-thickness: 2px; }
+.row-title { font-weight: 600; font-size: 1.2rem; transition: translate 0.35s var(--settle); }
+@media (hover: hover) { .row:hover .row-title { translate: 10px 0; } }
 .row-meta { color: var(--muted); white-space: nowrap; }
 
 /* ---- Crisis / help ---- */
@@ -437,7 +429,88 @@ main { overflow-x: clip; }
 }
 @keyframes bloom { from { transform: scale(0); } }
 
-/* Headings sharpen one word at a time as they scroll in (class set by script). */
+/* ---- How things respond ----
+   Pointing at a button blooms its colour from where the pointer came in
+   (touch.js sets --x and --y). Pressing gives a little, letting go springs
+   back. Chosen answers and words fill the same way. */
+@property --bloom { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+
+:where(.btn:not(.quiet), .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button) {
+    position: relative;
+    isolation: isolate;
+}
+.btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .switch, .sheet-close, .link, .week-word {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.35s var(--settle), scale 0.35s var(--spring), color 0.25s, border-color 0.2s, opacity 0.25s, text-underline-offset 0.25s, outline-offset 0.2s;
+}
+:is(.btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .sheet-close, .link, .week-word):active:not(:disabled) { scale: 0.96; transition-duration: 0.1s; }
+
+/* Two layers under the text: a light one for pointing, an ink one for chosen. */
+.btn:not(.quiet)::after, .help-link::after, .choice::after, .chip::after, .word-chip::after,
+.choice::before, .chip::before, .word-chip::before, .option-card::before, .mood-grid button::before, .near button::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -2px;
+    background: var(--fill, var(--ink));
+    border-radius: inherit;
+    clip-path: circle(var(--bloom) at var(--x, 50%) var(--y, 50%));
+    transition: --bloom 0.5s cubic-bezier(.4, .2, .2, 1);
+    pointer-events: none;
+}
+.choice::before, .chip::before, .word-chip::before, .option-card::before, .mood-grid button::before, .near button::before { inset: 0; background: #E3E4EB; }
+
+.btn:active:not(:disabled)::after, .help-link:active::after,
+.choice:active::before, .chip:active::before, .word-chip:active::before, .option-card:active::before, .mood-grid button:active::before, .near button:active::before,
+.choice[aria-checked="true"]::after, .chip[aria-pressed="true"]::after, .word-chip[aria-pressed="true"]::after { --bloom: 150%; }
+.btn:not(.quiet):active:not(:disabled), .help-link:active { color: var(--on-fill, #fff); }
+
+@media (hover: hover) {
+    .btn:hover:not(:disabled)::after, .help-link:hover::after,
+    .choice:hover::before, .chip:hover::before, .word-chip:hover::before, .option-card:hover::before, .mood-grid button:hover::before, .near button:hover::before { --bloom: 150%; }
+    .btn:not(.quiet):hover:not(:disabled), .help-link:hover { color: var(--on-fill, #fff); }
+    .btn:not(.quiet):hover:not(:disabled) { transform: translateY(-2px); }
+    .btn.quiet:hover:not(:disabled), .link:hover, .sheet-close:hover { text-underline-offset: 7px; }
+    .choice:hover { border-color: var(--ink); transform: translateX(10px); }
+    .chip:hover { border-color: var(--ink); }
+    .word-chip:hover { border-color: var(--ink); transform: translateY(-4px); }
+    .tabs a:not([aria-current]):hover, .settings-link:not([aria-current]):hover { background: rgba(23, 19, 31, 0.1); }
+    .switch:hover::after { scale: 1.12; }
+}
+.tabs a, .settings-link { transition: background-color 0.25s, scale 0.35s var(--spring); }
+.tabs a:active, .settings-link:active { scale: 0.95; }
+.switch { transition: background-color 0.2s, outline-offset 0.2s; }
+.switch::after { transition: transform 0.4s var(--spring), scale 0.3s var(--spring), background-color 0.2s; }
+
+/* Opening things. Support lines are always there at once: nothing that shows
+   them moves or fades in. */
+@keyframes slide-in { from { translate: var(--from, 28px) 0; opacity: 0; } }
+@keyframes rise-in { from { translate: 0 28px; opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes ready { 40% { scale: 1.05; } }
+.choice { animation: slide-in 0.45s var(--settle) backwards; }
+.choice:nth-of-type(2) { animation-delay: 0.04s; }
+.choice:nth-of-type(3) { animation-delay: 0.08s; }
+.choice:nth-of-type(4) { animation-delay: 0.12s; }
+.choice:nth-of-type(n + 5) { animation-delay: 0.16s; }
+dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s var(--settle); }
+.refocus:has(.help-panel) { animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+    :root { interpolate-size: allow-keywords; }
+    dialog.sheet[open]:not(#helpSheet)::backdrop { animation: fade-in 0.3s; }
+    details::details-content { height: 0; overflow: clip; transition: height 0.4s var(--settle), content-visibility 0.4s allow-discrete; }
+    details[open]::details-content { height: auto; }
+}
+
+/* Moving between pages: a quick cross-fade, and the menu's marker slides over. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    .tabs a[aria-current="page"] { view-transition-name: tab; }
+    ::view-transition { pointer-events: none; }
+    ::view-transition-group(*) { animation-duration: 0.28s; animation-timing-function: var(--settle); }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+}
 
 .footer {
     display: flex;

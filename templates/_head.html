@@ -12,5 +12,6 @@
     <link rel="preload" href="{{ url_for('static', filename='fonts/familjen-grotesk.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/moodlens.css') }}">
     <script>window.MOODLENS_ACCOUNTS = {{ accounts|tojson }}; window.MOODLENS_COUNTING = {{ counting|tojson }};</script>
+    <script src="{{ url_for('static', filename='js/touch.js') }}"></script>
     <script src="{{ url_for('static', filename='js/store.js') }}"></script>
     <script src="{{ url_for('static', filename='js/account.js') }}"></script>
