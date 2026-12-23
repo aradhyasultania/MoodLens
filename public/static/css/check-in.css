@@ -399,11 +399,25 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
 @media (max-width: 720px) {
     /* During a check-in the bottom bar would sit on top of the keyboard. */
     body:not([data-step="welcomeStep"]):not([data-step="resultsStep"]) .tabs { display: none; }
-    /* It rises once a word is chosen, so it doesn't cover the words before that. */
-    .lock-bar:has(.btn:disabled) { padding: 10px 16px; }
-    .lock-bar .btn:disabled { display: none; }
+    /* Choosing a word: the words get the screen, and help stays at the top. */
+    body[data-picking] { padding-bottom: 0; }
+    body[data-picking] .tabs { display: none; }
+    body[data-picking] .topbar { position: sticky; top: 0; background: var(--ground); }
+    body[data-picking] .flow { padding-top: 6px; }
+    body[data-picking] .progress { margin-bottom: 8px; }
+    body[data-picking] .progress > span { margin: 0; font-size: 1rem; }
+    body[data-picking] .progress > :not(span) { display: none; }
+    body[data-picking] .prompt { margin-bottom: 6px; }
+    body[data-picking] .section-note { margin-bottom: 14px; font-size: 1rem; line-height: 1.35; }
+    #wordLadder h4, #aiWords h4 { margin: 14px 0 8px; }
+    .word-chip { padding: 12px 16px; gap: 2px; scroll-margin: calc(var(--bar) + 8px) 0 calc(130px + env(safe-area-inset-bottom)); }
+    .word-chip strong { font-size: 1.45rem; }
+    .word-chip small { margin-top: 2px; }
+    /* The bar shows once a word is chosen, so it doesn't cover the words before that. */
+    .lock-bar { bottom: calc(10px + env(safe-area-inset-bottom)); margin-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    .lock-bar { box-shadow: 0 0 0 5px var(--ground), 0 40px 0 5px var(--ground); } /* no words peeking out underneath */
+    .lock-bar:has(.btn:disabled) { opacity: 0; pointer-events: none; animation: none; }
     .lock-bar .btn { animation: rise-in 0.35s var(--settle); }
-    .lock-bar { bottom: calc(74px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 480px) {
     .how { grid-template-columns: minmax(0, 1fr); gap: 36px; }
@@ -412,6 +426,7 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
     .demo { grid-column: 2; min-height: 48px; }
     .word-grid { grid-template-columns: 1fr; gap: 8px; }
     .word-chip { min-height: 0; }
-    .lock-bar { flex-direction: column; align-items: stretch; padding: 14px; text-align: center; }
-    .hero-actions .btn.primary { width: 100%; }
+    .lock-bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; text-align: center; }
+    .lock-bar p { font-size: 1rem; }
+    .hero-actions .btn:not(.quiet) { width: 100%; min-height: 60px; font-size: 1.2rem; }
 }
