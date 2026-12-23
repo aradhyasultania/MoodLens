@@ -8,10 +8,12 @@ from typing import Dict, List, Optional
 from src.core.mood_scoring import (
     ANSWER_POINTS,
     MOODS,
+    POINTS_PER_PHRASE,
     find_feelings,
     score_answers,
     score_feelings,
 )
+from src.text_model import read_mood
 
 # These prompts ask what would help or what the student would rather feel, so
 # "calm" in the answer isn't how they feel now. They still get the crisis check.
@@ -112,13 +114,18 @@ class UnifiedEmotionDetector:
         Returns:
             Dict with emotion, confidence, indicators, and actions
         """
-        writing = " \n ".join(
+        answers = [
             text for prompt_id, text in journaling_responses.items()
             if prompt_id not in PROMPTS_NOT_ABOUT_NOW
-        )
-        feelings = find_feelings(writing)
+        ]
+        feelings = find_feelings(" \n ".join(answers))
+        # Feelings the student named come first. The model reads the writing
+        # only when they named none, and counts as much as one named feeling.
+        read_between_lines = None if feelings else read_mood(answers)
         answer_scores = score_answers(initial_responses)
         writing_scores = score_feelings(feelings)
+        if read_between_lines:
+            writing_scores[read_between_lines] = POINTS_PER_PHRASE
         face_scores = self._score_signal(face_data)
         voice_scores = self._score_signal(voice_data)
         final_scores = {
@@ -141,7 +148,10 @@ class UnifiedEmotionDetector:
             'confidence': lead / (lead + 3),
             'also_possible': runner_up if close else None,
             'description': self.emotions[emotion]['description'],
-            'indicators': self._get_indicators(initial_responses, feelings, emotion),
+            'indicators': (
+                (['what you wrote about often goes with this feeling'] if read_between_lines == emotion else [])
+                + self._get_indicators(initial_responses, feelings, emotion)
+            )[:4],
             'answer_indicators': self._get_indicators(initial_responses, {}, emotion),
             'immediate_actions': actions['immediate'],
             'short_term_actions': actions['short_term'],

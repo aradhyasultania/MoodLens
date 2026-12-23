@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+    <title>MoodLens · Name it yourself</title>
+    <meta name="description" content="Already have a word for what you feel? Type it and see what makes it different.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/words.css') }}">
+</head>
+<body class="over-panel" data-ai="{{ '1' if ai_available }}">
+    {% set active = 'checkin' %}
+    {% include "_topbar.html" %}
+
+    <main>
+        <section class="panel say-panel mood-none" id="say">
+            <div class="panel-shape" aria-hidden="true"></div>
+            <h1 class="section-title">Already have a word? Say it.</h1>
+            <p>Not sure yet? <a class="strong-link" href="/?start">Answer four questions instead</a></p>
+            <form class="say" id="sayForm">
+                <label for="word">I’m</label>
+                <input id="word" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" placeholder="fine">
+            </form>
+            <div class="say-rule" aria-hidden="true"></div>
+            <div class="say-under">
+                <div id="sayHelp"></div>
+                <div id="suggestions" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <section class="split" id="flow" hidden>
+            <div class="split-main" id="step" tabindex="-1"></div>
+            {% set panel_id = "lens" %}{% include "_panel.html" %}{% set panel_id = "" %}
+        </section>
+    </main>
+    {% include "_footer.html" %}
+
+    {% include "_word_card.html" %}
+    <script src="{{ url_for('static', filename='js/name.js') }}"></script>
+</body>
+</html>

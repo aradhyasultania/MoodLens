@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+    <title>MoodLens · This week’s lesson</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/words.css') }}">
+</head>
+<body class="over-panel">
+    {% set active = 'patterns' %}
+    {% include "_topbar.html" %}
+
+    <main>
+        <section class="panel dial-panel mood-none" id="stage">
+            <div class="panel-shape" aria-hidden="true"></div>
+            <div>
+                <h1 class="section-title" id="lessonTitle"></h1>
+                <p class="lead">Turn the dial to feel the difference.</p>
+            </div>
+            <p class="panel-word" aria-hidden="true"></p>
+            <p class="dial-text" id="dialText" aria-live="polite"></p>
+            <div class="dial">
+                <label class="visually-hidden" for="dial" id="dialLabel"></label>
+                <div class="dial-scale" id="dialScale" aria-hidden="true"></div>
+                <input type="range" id="dial" min="0" max="100" value="0">
+                <div class="dial-ends" aria-hidden="true"><span id="endA"></span><span id="endB"></span></div>
+            </div>
+        </section>
+
+        <div class="wide">
+            <section id="look" hidden>
+                <h2 class="display">Look back at your own days</h2>
+                <p class="lead" id="lookText"></p>
+                <div class="look-days" id="lookDays"></div>
+            </section>
+            <section class="last-time">
+                <div>
+                    <h2 class="prompt" id="lastTitle"></h2>
+                    <p class="small">One line is enough. It stays in this browser.</p>
+                </div>
+                <form id="lastForm">
+                    <label class="visually-hidden" for="lastText" id="lastLabel"></label>
+                    <textarea class="textarea" id="lastText" rows="3" maxlength="500" placeholder="The night before…"></textarea>
+                    <div id="lastHelp"></div>
+                    <div class="buttons"><button class="btn primary">Save</button><button type="button" class="btn quiet" id="readMore"></button></div>
+                </form>
+            </section>
+        </div>
+    </main>
+    {% include "_footer.html" %}
+
+    {% include "_word_card.html" %}
+    <script src="{{ url_for('static', filename='js/lesson.js') }}"></script>
+</body>
+</html>

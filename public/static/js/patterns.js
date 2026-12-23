@@ -1,9 +1,6 @@
-// Patterns page: the last four weeks as shapes, read from this browser's history.
+// Patterns page: the last four weeks as shapes, read from the student's history.
 
 (function () {
-    const HISTORY_KEY = 'moodlens_check_ins';
-    // The student's usual voice, saved by voice-analyzer.js (current and older key).
-    const VOICE_KEYS = ['moodlens_voice_baseline_v2', 'moodlens_voice_baseline'];
     const DAYS_SHOWN = 28;
     const FAMILY_NAMES = { red: 'Tense, upset', yellow: 'Upbeat', blue: 'Low, drained', green: 'Calm', grey: 'Flat' };
     const INSIGHT_TITLES = {
@@ -12,6 +9,8 @@
         recent_trend: 'Recent trend'
     };
     const Shape = window.MoodLensShape;
+    const Words = window.MoodLensWords;
+    const Insights = window.MoodLensInsights;
     const $ = (id) => document.getElementById(id);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -26,9 +25,12 @@
     const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
     // The word the student chose is the truth; the first guess is only a fallback.
-    const moodOf = (c) => WORD_MOODS[c.chosen_word] || c.emotion;
+    const moodOf = (c) => (!c.own_word && WORD_MOODS[c.chosen_word]) || c.emotion;
     const familyOf = (c) => MOOD_FAMILY[moodOf(c)] || 'grey';
     const wordOf = (c) => c.chosen_word || (MOOD_LABELS[c.emotion] || c.emotion).toLowerCase();
+
+    const topicPhrase = (topic) => topic.toLowerCase().replace('roommate', 'your roommate');
+    const count = (n, thing) => `${n} ${thing}${n === 1 ? '' : 's'}`;
 
     let checkIns = [];
     let days = [];      // one entry per day, oldest first: that day's check-ins
@@ -38,12 +40,8 @@
     let pickedShape = null;
 
     function readHistory() {
-        try {
-            const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-            return Array.isArray(stored) ? stored.filter(c => c && c.date && c.emotion && c.timestamp) : [];
-        } catch (error) {
-            return [];
-        }
+        const stored = window.MoodLensStore.history();
+        return Array.isArray(stored) ? stored.filter(c => c && c.date && c.emotion && c.timestamp) : [];
     }
 
     // ---- The month ----
@@ -61,7 +59,7 @@
         const cells = days.map(({ date, list }, i) => {
             if (!list.length) return `<span class="day none" style="--i: ${i}" aria-hidden="true"></span>`;
             const label = `${date.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}: ${wordOf(list[0])}`;
-            return `<button type="button" class="day mood-${familyOf(list[0])}" style="--i: ${i}" data-i="${i}" aria-pressed="false" aria-label="${escapeHTML(label)}">${Shape.shapeSVG(list[0].user_responses)}</button>`;
+            return `<button type="button" class="day mood-${familyOf(list[0])}" style="--i: ${i}" data-i="${i}" aria-pressed="false" aria-label="${escapeHTML(label)}">${Shape.shapeSVG(Words.answersFor(list[0]))}</button>`;
         });
         $('days').innerHTML = names.concat(cells).join('');
     }
@@ -72,7 +70,7 @@
         const { date, list } = days[i];
         document.querySelectorAll('button.day').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
         Shape.bloom($('picked'), familyOf(list[0]), '50% 45%');
-        pickedShape.set(list[0].user_responses);
+        pickedShape.set(Words.answersFor(list[0]));
         pickedShape.pulse(2.2);
         $('pickedDate').textContent = date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
         const word = $('pickedWord');
@@ -80,7 +78,10 @@
         word.classList.remove('refocus');
         void word.offsetWidth;
         word.classList.add('refocus');
-        $('pickedAlso').textContent = list.length > 1 ? `Earlier that day: ${list.slice(1).map(wordOf).join(', ')}` : '';
+        $('pickedAlso').textContent = [
+            list[0].topic && `About ${topicPhrase(list[0].topic)}`,
+            list.length > 1 && `Earlier that day: ${list.slice(1).map(wordOf).join(', ')}`
+        ].filter(Boolean).join('. ');
     }
 
     function stopPlaying() {
@@ -131,6 +132,70 @@
         return list;
     }
 
+    // ---- What it was about, words by week, and whether naming helped ----
+    function renderTopics() {
+        const recent = days.flatMap(d => [...d.list].reverse()).filter(c => c.topic);
+        const topics = countBy(recent, c => c.topic);
+        $('topicsNote').textContent = topics.length
+            ? 'Choose one to find those days above.'
+            : 'When you name a feeling yourself, you can say what it was about. Those will line up here.';
+        $('topics').innerHTML = topics.map(([topic, n]) => `
+            <button type="button" class="topic" data-topic="${escapeHTML(topic)}" aria-pressed="false">
+                <b>${escapeHTML(topic)}</b>
+                <span class="topic-shapes">${recent.filter(c => c.topic === topic).map(c => `<i class="mood-${familyOf(c)}">${Shape.shapeSVG(Words.answersFor(c))}</i>`).join('')}</span>
+                <span class="visually-hidden">${count(n, 'check-in')}</span>
+            </button>`).join('');
+    }
+
+    function renderWeeks() {
+        $('weeks').innerHTML = [0, 1, 2, 3].map(w => {
+            const week = days.slice(w * 7, w * 7 + 7);
+            const words = [...new Map(week.flatMap(d => [...d.list].reverse()).filter(c => c.chosen_word).map(c => [c.chosen_word, c])).values()];
+            return `<div><div class="week-words">${words.map(c => {
+                const card = !c.own_word && (Words.WORDS[c.chosen_word] || {}).card;
+                const look = `class="week-word mood-${familyOf(c)}"`;
+                return card
+                    ? `<button type="button" ${look} data-card="${escapeHTML(c.chosen_word)}">${escapeHTML(c.chosen_word)}</button>`
+                    : `<span ${look}>${escapeHTML(c.chosen_word)}</span>`;
+            }).join('')}</div>
+            <p><b>${words.length}</b> <span class="small">${w === 3 ? 'this week' : week[0].date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span></p></div>`;
+        }).join('');
+    }
+
+    let lessonShape = null;
+    function renderPanels() {
+        const lesson = Insights.pickLesson(Words.WORDS, checkIns, Date.now());
+        const word = lesson ? lesson.focus : 'anxious';
+        $('lessonTitle').textContent = lesson ? `This week: ${lesson.focus} or ${lesson.other}?` : 'Anxious or dread?';
+        $('lessonText').textContent = lesson
+            ? 'One short lesson, picked from the words you used.'
+            : 'One short lesson on two close words. Name a feeling this week and the next one comes from your own words.';
+        $('lessonPanel').className = `pt-panel lesson-panel mood-${Words.familyOf(word)}`;
+        const answers = Words.answers(Words.WORDS[word].shape);
+        if (lessonShape) lessonShape.set(answers);
+        else lessonShape = Shape.live($('lessonShape'), answers, { follow: $('lessonPanel') });
+
+        const done = window.MoodLensStore.wellbeing();
+        const due = Insights.wellbeingDue(checkIns, done, Date.now());
+        $('wellbeingText').textContent = done.length
+            ? (due ? 'It’s time for the next one.' : 'Out of 100. Scores move around, so look at the direction.')
+            : 'Five quick questions about the last two weeks. It isn’t a diagnosis.';
+        $('scores').innerHTML = done.slice(-5).map(w => `
+            <div>${w.score}<i style="height: ${Math.max(4, w.score)}%"></i><span class="small">${w.week ? `Week ${w.week}` : 'Start'}</span></div>`).join('')
+            + (due && done.length ? '<div class="due">Due<i style="height: 50%"></i><span class="small">Now</span></div>' : '');
+        $('scores').hidden = !done.length;
+        $('wellbeingLink').textContent = done.length && !due ? 'Take it again' : 'Take the check';
+    }
+
+    function renderHelped() {
+        const answered = checkIns.filter(c => c.naming_helped !== undefined);
+        $('namingHelped').hidden = !answered.length;
+        $('helpedMix').innerHTML = [['Yes', 1], ['A little', 0.5], ['Not really', 0]].map(([label, value]) => {
+            const n = answered.filter(c => c.naming_helped === value).length;
+            return n ? `<span style="--share: ${n}" data-value="${value}">${label} ${n}</span>` : '';
+        }).join('');
+    }
+
     // ---- What the server works out from the same history ----
     function matchLine(label, match) {
         if (!match || !match.compared) return '';
@@ -158,6 +223,11 @@
             || '<li class="small">Keep checking in and ideas will show up here.</li>';
     }
 
+    // Notes and the student's own words never leave the browser.
+    function withoutWriting({ note, chosen_word: word, own_word: own, ...rest }) {
+        return own ? rest : { ...rest, chosen_word: word };
+    }
+
     async function loadPeriod(value) {
         period = value;
         document.querySelectorAll('[data-days]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.days) === value)));
@@ -171,7 +241,7 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 // The server counts back from today, so 27 days ago is the first of 28.
-                body: JSON.stringify({ check_ins: checkIns, days: value - 1, client_time: clientTime })
+                body: JSON.stringify({ check_ins: checkIns.map(withoutWriting), days: value - 1, client_time: clientTime })
             });
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || 'Could not load patterns');
@@ -189,7 +259,7 @@
     function showEmpty() {
         $('patternsContent').hidden = true;
         $('emptyState').hidden = false;
-        Shape.live($('emptyShape'), { energy_level: 'moderate', thoughts: 'flowing', physical: 'relaxed', feeling_like: 'laughing' }, { follow: $('patterns') });
+        Shape.live($('emptyShape'), { energy_level: 'moderate', thoughts: 'flowing', physical: 'relaxed', feeling_like: 'laughing' }, { follow: $('patterns'), soft: 2.6 });
     }
 
     // ---- Wiring ----
@@ -225,28 +295,74 @@
         });
     });
 
-    $('deleteHistory').addEventListener('click', () => $('deleteSheet').showModal());
-    $('confirmDelete').addEventListener('click', () => {
-        [HISTORY_KEY, ...VOICE_KEYS].forEach(key => localStorage.removeItem(key));
+    $('topics').addEventListener('click', (event) => {
+        const row = event.target.closest('.topic');
+        if (!row) return;
+        stopPlaying();
+        const on = row.getAttribute('aria-pressed') !== 'true';
+        document.querySelectorAll('.topic').forEach(t => t.setAttribute('aria-pressed', String(on && t === row)));
+        if (!on) return highlight();
+        const about = (c) => c.topic === row.dataset.topic;
+        // Topics cover all four weeks, whatever period is chosen below.
+        document.querySelectorAll('button.day').forEach(b => b.classList.toggle('dim', !days[b.dataset.i].list.some(about)));
+        pick(days.findLastIndex(d => d.list.some(about)));
+        $('days').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+    });
+
+    $('deleteHistory').addEventListener('click', () => {
+        $('deleteError').textContent = '';
+        $('deleteSheet').showModal();
+    });
+    $('confirmDelete').addEventListener('click', async () => {
+        try {
+            await window.MoodLensAccount.deleteHistory();
+        } catch (error) {
+            console.error('Could not delete history:', error);
+            $('deleteError').textContent = 'Couldn’t reach your account, so nothing was deleted. Check your connection and try again.';
+            return;
+        }
         $('deleteSheet').close();
         stopPlaying();
         showEmpty();
     });
 
-    checkIns = readHistory();
-    if (!checkIns.length) {
-        showEmpty();
-        return;
+    function show() {
+        const signedIn = Boolean(window.MoodLensStore.account());
+        if (signedIn) $('storedWhere').textContent = 'Your check-in history is saved to your account, with a copy in this browser.';
+        $('deleteWhere').textContent = signedIn ? 'your account and this browser' : 'this browser';
+        if (playing) stopPlaying();
+        checkIns = readHistory();
+        if (!checkIns.length) {
+            showEmpty();
+            return;
+        }
+        $('emptyState').hidden = true;
+        $('patternsContent').hidden = false;
+        renderDays();
+        renderTopics();
+        renderWeeks();
+        renderPanels();
+        renderHelped();
+        picked = -1;
+        const latest = days.findLastIndex(d => d.list.length);
+        $('playMonth').hidden = latest < 0;
+        if (latest >= 0) {
+            pickedShape = pickedShape || Shape.live($('pickedShape'), Words.answersFor(days[latest].list[0]), { follow: $('patterns') });
+            pick(latest);
+        } else {
+            $('pickedDate').textContent = 'No check-ins in the last four weeks.';
+        }
+        loadPeriod(period);
     }
-    $('patternsContent').hidden = false;
-    renderDays();
-    const latest = days.findLastIndex(d => d.list.length);
-    if (latest >= 0) {
-        pickedShape = Shape.live($('pickedShape'), days[latest].list[0].user_responses, { follow: $('patterns') });
-        pick(latest);
-    } else {
-        $('pickedDate').textContent = 'No check-ins in the last four weeks.';
-        $('playMonth').hidden = true;
-    }
-    loadPeriod(DAYS_SHOWN);
+
+    show();
+    if (location.hash) (document.getElementById(location.hash.slice(1)) || document.body).scrollIntoView();
+    // Signed in: the account may have check-ins from another device.
+    let shown = JSON.stringify(checkIns);
+    window.addEventListener('moodlens:account', () => {
+        const now = JSON.stringify(readHistory());
+        if (now === shown) return;
+        shown = now;
+        show();
+    });
 })();

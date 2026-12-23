@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+    <title>MoodLens · Wellbeing check</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/words.css') }}">
+</head>
+<body class="over-panel">
+    {% set active = 'patterns' %}
+    {% include "_topbar.html" %}
+
+    <main>
+        <section class="split">
+            <div class="split-main" id="step" tabindex="-1"></div>
+            {% set panel_id = "lens" %}{% include "_panel.html" %}{% set panel_id = "" %}
+        </section>
+    </main>
+    {% include "_footer.html" %}
+
+    {% include "_word_card.html" %}
+    <script src="{{ url_for('static', filename='js/wellbeing.js') }}"></script>
+</body>
+</html>

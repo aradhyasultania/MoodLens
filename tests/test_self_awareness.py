@@ -3,10 +3,11 @@
 import pytest
 
 from moodlens_simplified import app
-from src.core.emotion_words import EMOTION_WORDS, mood_for_word
+from src.core.emotion_words import EMOTION_WORDS
+from src.core.word_library import mood_for_word
 from src.core.pattern_tracker import PatternTracker
 
-SAD_FACE = {"sad": 0.8, "neutral": 0.2}
+SMILE = {"smile": 0.8}
 
 
 @pytest.fixture
@@ -79,9 +80,9 @@ def test_self_awareness_summary(client):
 def test_check_in_records_face_mood(client):
     data = client.post("/api/analyze", json={
         "initial_responses": {"feeling_like": "laughing"},
-        "face_signals": SAD_FACE,
+        "face_signals": SMILE,
     }).get_json()
-    assert data["check_in"]["face_mood"] == "sad"
+    assert data["check_in"]["face_mood"] == "happy"
     assert data["check_in"]["voice_mood"] is None
 
 

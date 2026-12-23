@@ -1,40 +1,33 @@
 """
 Face signals for MoodLens.
 
-The browser runs a facial-expression model on a few camera frames and sends
-only the averaged expression scores (never the image). This module validates
-those scores, maps them onto MoodLens's eight moods, and writes a short
-reflection that treats the face as a clue rather than a verdict.
+The browser measures a few visible things on some camera frames (a smile,
+raised or lowered eyebrows) and sends only those numbers, never the image. This
+module validates them, turns them into a small hint for the eight moods, and
+writes a short reflection. It describes what the face did, not what it means.
 """
 
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
-# Labels produced by the browser model (FER-style, 7 expressions).
-FACE_LABELS = ("angry", "disgust", "fear", "happy", "neutral", "sad", "surprise")
+# How strong each cue must be to count as visible. Set on photos of 19 people
+# posing eight expressions; see training/README.md.
+VISIBLE_AT = {"smile": 0.35, "brows_raised": 0.4, "brows_lowered": 0.15}
 
-# How each expression contributes to the app's moods.
-EXPRESSION_TO_MOOD: Dict[str, Dict[str, float]] = {
-    "angry": {"frustrated": 1.0},
-    "disgust": {"frustrated": 0.8, "overwhelmed": 0.2},
-    "fear": {"anxious": 0.8, "overwhelmed": 0.2},
-    "happy": {"happy": 1.0},
-    "neutral": {"neutral": 0.6, "calm": 0.4},
-    "sad": {"sad": 0.8, "tired": 0.2},
-    "surprise": {"anxious": 0.5, "happy": 0.5},
+CUE_WORDS = {
+    "smile": "a smile",
+    "brows_raised": "raised eyebrows",
+    "brows_lowered": "lowered eyebrows",
 }
 
-# Plain words for each expression, used in the reflection text.
-EXPRESSION_WORDS: Dict[str, str] = {
-    "angry": "tense or angry",
-    "disgust": "put off",
-    "fear": "worried or tense",
-    "happy": "happy",
-    "neutral": "neutral",
-    "sad": "sad",
-    "surprise": "surprised",
+# Raised eyebrows go with worry as often as with excitement.
+CUE_TO_MOOD: Dict[str, Dict[str, float]] = {
+    "smile": {"happy": 1.0},
+    "brows_raised": {"anxious": 0.5, "happy": 0.5},
+    "brows_lowered": {"frustrated": 0.6, "anxious": 0.4},
 }
+STILL_FACE = {"neutral": 0.6, "calm": 0.4}
 
-MIN_SHARE = 0.15  # expressions below this share aren't mentioned
+PLEASANT = ("happy", "calm")
 
 
 class InvalidFaceSignals(ValueError):
@@ -42,85 +35,77 @@ class InvalidFaceSignals(ValueError):
 
 
 def clean_face_signals(raw) -> Optional[Dict[str, float]]:
-    """Validate scores from the browser and normalize them to sum to 1."""
+    """Validate the cue strengths (0 to 1) the browser measured."""
     if raw is None:
         return None
     if not isinstance(raw, dict):
         raise InvalidFaceSignals("face_signals must be an object")
     if len(raw) > 20:
-        raise InvalidFaceSignals("Too many face expression scores")
-    scores = {}
-    for label, value in raw.items():
-        if label not in FACE_LABELS:
-            continue  # ignore labels we don't map, e.g. from a different model
+        raise InvalidFaceSignals("Too many face cues")
+    cues = {}
+    for cue, value in raw.items():
+        if cue not in VISIBLE_AT:
+            continue
         if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise InvalidFaceSignals("Face expression scores must be numbers")
+            raise InvalidFaceSignals("Face cues must be numbers")
         if not 0 <= value <= 1:
-            raise InvalidFaceSignals("Face expression scores must be between 0 and 1")
-        scores[label] = float(value)
-    total = sum(scores.values())
-    if total <= 0:
-        return None
-    return {label: score / total for label, score in scores.items()}
+            raise InvalidFaceSignals("Face cues must be between 0 and 1")
+        cues[cue] = float(value)
+    return cues or None
 
 
-def face_to_mood_scores(signals: Dict[str, float]) -> Dict[str, float]:
-    """Map expression shares onto mood scores (not normalized)."""
-    moods: Dict[str, float] = {}
-    for label, share in signals.items():
-        for mood, weight in EXPRESSION_TO_MOOD[label].items():
-            moods[mood] = moods.get(mood, 0.0) + share * weight
-    return moods
+def visible_cues(cues: Dict[str, float]) -> List[str]:
+    return [cue for cue, threshold in VISIBLE_AT.items() if cues.get(cue, 0) >= threshold]
 
 
-def to_face_data(signals: Dict[str, float]) -> Dict:
+def to_face_data(cues: Dict[str, float]) -> Dict:
     """Build the face_data dict the emotion detector reads."""
-    moods = face_to_mood_scores(signals)
-    top_mood = max(moods.items(), key=lambda item: item[1])[0]
-    return {"cluster_scores": moods, "actionable_category": top_mood}
+    moods: Dict[str, float] = {}
+    for cue in visible_cues(cues):
+        for mood, weight in CUE_TO_MOOD[cue].items():
+            moods[mood] = moods.get(mood, 0.0) + weight
+    ranked = sorted(moods.values(), reverse=True) + [0, 0]
+    return {
+        "cluster_scores": moods or STILL_FACE,
+        # Patterns compares this with the student's word, so it stays empty for
+        # a still face or raised eyebrows, which don't point to one mood.
+        "actionable_category": max(moods, key=moods.get) if ranked[0] > ranked[1] else None,
+    }
 
 
-def build_reflection(signals: Dict[str, float], detected_emotion: str,
-                     detected_name: str) -> Dict:
-    """Describe what the face showed and, if it differs, invite reflection."""
-    ranked = sorted(signals.items(), key=lambda item: item[1], reverse=True)
-    shown = [(label, share) for label, share in ranked if share >= MIN_SHARE][:3]
-    if not shown:
-        shown = ranked[:1]
-
-    top_label = shown[0][0]
-    summary = f"Your face looked mostly {EXPRESSION_WORDS[top_label]}"
-    if len(shown) > 1:
-        others = " and ".join(EXPRESSION_WORDS[label] for label, _ in shown[1:])
-        summary += f", with some signs of looking {others}"
-    summary += "."
-
-    face_moods = face_to_mood_scores(signals)
-    face_top_mood = max(face_moods.items(), key=lambda item: item[1])[0]
+def build_reflection(cues: Dict[str, float], detected_emotion: str, detected_name: str) -> Dict:
+    """Describe what the face did and, if it differs, invite reflection."""
+    shown = visible_cues(cues)
     feeling = detected_name.split("/")[0].lower()
+    if shown:
+        summary = f"The camera picked up {' and '.join(CUE_WORDS[cue] for cue in shown)}."
+    else:
+        summary = "Your face stayed fairly still."
 
     prompt = None
-    if top_label == "neutral" and detected_emotion not in ("neutral", "calm"):
+    if not shown and detected_emotion not in ("neutral", "calm", "tired"):
         prompt = (
-            f"You described feeling {feeling}, but your face stayed fairly neutral. "
+            f"You described feeling {feeling}, but your face stayed fairly still. "
             "Lots of people hold feelings in without noticing. "
             "Does it feel like you're keeping something in right now?"
         )
-    elif face_top_mood != detected_emotion and face_moods.get(detected_emotion, 0) < 0.2:
+    elif "smile" in shown and detected_emotion not in PLEASANT:
         prompt = (
-            f"You described feeling {feeling}, but your face looked more "
-            f"{EXPRESSION_WORDS[top_label]}. Sometimes our faces show what we "
-            "haven't put into words yet. Does any of that fit how you feel?"
+            f"You described feeling {feeling}, and you were smiling. "
+            "People often smile through hard moments, or just at a camera. "
+            "Is either of those true right now?"
+        )
+    elif "brows_lowered" in shown and "smile" not in shown and detected_emotion in PLEASANT:
+        prompt = (
+            f"You described feeling {feeling}, and your eyebrows were pulled down. "
+            "That can be tension, concentration or just bright light. "
+            "Is anything bothering you a little?"
         )
 
     return {
-        "expressions": [
-            {"label": label, "description": EXPRESSION_WORDS[label], "share": round(share, 3)}
-            for label, share in shown
-        ],
+        "cues": shown,
         "summary": summary,
         "reflection_prompt": prompt,
         "matches": prompt is None,
-        "note": "Facial expressions are clues, not facts about how you feel. You know yourself best.",
+        "note": "Faces are clues, not facts about how you feel. You know yourself best.",
     }
-

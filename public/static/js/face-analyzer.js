@@ -1,58 +1,66 @@
-// MoodLens on-device face expression analysis.
+// MoodLens on-device face cues.
 //
-// Runs a facial-expression model in the browser with transformers.js.
-// Camera frames never leave the device: only the averaged expression scores
-// are sent to the server.
+// Measures three things a face can visibly do (smile, raised eyebrows, lowered
+// eyebrows) with MediaPipe Face Landmarker. It doesn't guess an emotion.
+// Camera frames never leave the device: only these three numbers are sent to
+// the server.
 //
-// The model (~90 MB, 8-bit quantized) downloads the first time and is then
-// cached by the browser.
+// About 8 MB downloads the first time and is then cached by the browser.
 
-const TRANSFORMERS_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
-const MODEL_ID = 'Xenova/facial_emotions_image_detection';
-const MODEL_DTYPE = 'q8';
+// Keep this version: from 1.0.0 the library sends usage metrics to Google.
+const MEDIAPIPE_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35';
+const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 
-let classifierPromise = null;
+const CUE_SHAPES = {
+    smile: ['mouthSmileLeft', 'mouthSmileRight'],
+    brows_raised: ['browInnerUp', 'browOuterUpLeft', 'browOuterUpRight'],
+    brows_lowered: ['browDownLeft', 'browDownRight'],
+};
+
+let landmarkerPromise = null;
 
 function loadFaceModel(onProgress) {
-    if (!classifierPromise) {
-        classifierPromise = (async () => {
-            const { pipeline, env } = await import(TRANSFORMERS_URL);
-            env.allowLocalModels = false;
-            return pipeline('image-classification', MODEL_ID, {
-                dtype: MODEL_DTYPE,
-                progress_callback: (event) => {
-                    if (onProgress && event.status === 'progress' && event.total) {
-                        onProgress(event.loaded / event.total);
-                    }
-                },
+    if (!landmarkerPromise) {
+        landmarkerPromise = (async () => {
+            const { FaceLandmarker, FilesetResolver } = await import(`${MEDIAPIPE_URL}/vision_bundle.mjs`);
+            if (onProgress) onProgress(0.1);
+            const files = await FilesetResolver.forVisionTasks(`${MEDIAPIPE_URL}/wasm`);
+            const response = await fetch(MODEL_URL);
+            if (!response.ok) throw new Error(`Face model download failed (${response.status})`);
+            const model = new Uint8Array(await response.arrayBuffer());
+            if (onProgress) onProgress(0.5);
+            return FaceLandmarker.createFromOptions(files, {
+                baseOptions: { modelAssetBuffer: model, delegate: 'CPU' },
+                outputFaceBlendshapes: true,
             });
         })();
         // Allow a retry if loading fails (e.g. offline).
-        classifierPromise.catch(() => { classifierPromise = null; });
+        landmarkerPromise.catch(() => { landmarkerPromise = null; });
     }
-    return classifierPromise;
+    return landmarkerPromise;
 }
 
-// Average expression scores over several frames (data URLs or canvases).
+// Average each cue (0 to 1) over the frames (data URLs) where a face was found.
 async function analyzeFrames(frames, onProgress) {
-    if (!frames.length) {
-        throw new Error('No frames to analyze');
-    }
-    const classifier = await loadFaceModel(onProgress);
-    const totals = {};
+    const landmarker = await loadFaceModel(onProgress);
+    const readings = [];
     for (const frame of frames) {
-        const output = await classifier(frame, { top_k: null });
-        for (const { label, score } of output) {
-            const key = label.toLowerCase();
-            totals[key] = (totals[key] || 0) + score;
+        const image = new Image();
+        image.src = frame;
+        await image.decode();
+        const [face] = landmarker.detect(image).faceBlendshapes;
+        if (face) {
+            readings.push(Object.fromEntries(face.categories.map(c => [c.categoryName, c.score])));
         }
     }
-    const sum = Object.values(totals).reduce((a, b) => a + b, 0) || 1;
-    const averaged = {};
-    for (const [label, value] of Object.entries(totals)) {
-        averaged[label] = Math.round((value / sum) * 10000) / 10000;
+    if (!readings.length) {
+        throw new Error('No face found');
     }
-    return averaged;
+    const average = values => values.reduce((a, b) => a + b, 0) / values.length;
+    return Object.fromEntries(Object.entries(CUE_SHAPES).map(([cue, shapes]) => [
+        cue,
+        Math.round(average(readings.flatMap(reading => shapes.map(shape => reading[shape]))) * 1000) / 1000,
+    ]));
 }
 
 window.MoodLensFace = { loadFaceModel, analyzeFrames };

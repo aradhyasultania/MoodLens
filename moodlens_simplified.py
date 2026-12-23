@@ -4,9 +4,11 @@ MoodLens Flask app.
 Guided emotional check-in: multiple-choice questions, directed journaling,
 and face and voice signals computed in the browser.
 
-Check-in history is not stored on the server. Each check-in record is
+Check-in history is not stored by this app. Each check-in record is
 returned to the browser, which keeps it in localStorage and sends it back
-when the student opens their patterns page.
+when the student opens their patterns page. Students who sign in also have
+their records saved to Supabase, straight from the browser (see
+public/static/js/account.js and supabase/moodlens.sql).
 """
 
 import logging
@@ -14,7 +16,7 @@ import os
 import secrets
 from datetime import datetime
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, Response, jsonify, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
 
 from src.core.emotion_detector import UnifiedEmotionDetector
@@ -29,7 +31,10 @@ from src.core import voice_signals as voice
 from src.core.pattern_tracker import MAX_CHECK_INS, PatternTracker
 from src.core.question_prompts import QuestionPrompts
 from src.core.recommendation_engine import RecommendationEngine
-from src.core.safety import CRISIS_RESOURCES, detect_crisis_language
+from src.core.safety import CRISIS_RESOURCES, EMERGENCY_FIRST, crisis_level
+from src.core import word_suggestions
+from src.core.word_library import WORD_SCRIPT, WORD_SCRIPT_VERSION, WORDS
+from src.text_model import sounds_like_crisis
 
 logging.basicConfig(
     level=os.environ.get("LOG_LEVEL", "INFO"),
@@ -41,6 +46,8 @@ logger = logging.getLogger("moodlens")
 MAX_REQUEST_BYTES = 1 * 1024 * 1024  # 1 MB
 MAX_JOURNAL_ENTRIES = 20
 MAX_JOURNAL_CHARS = 5000
+MAX_WORD_CHARS = 24
+MAX_NOTE_CHARS = 500
 MAX_DAYS = 365
 
 # Static files live in public/static so Vercel's CDN serves them at /static/...
@@ -59,7 +66,7 @@ app.config.update(
     JSON_SORT_KEYS=False,
 )
 
-# Core components are pure Python and cheap to create.
+# Cheap to create; the text model loads on the first check-in that needs it.
 emotion_detector = UnifiedEmotionDetector()
 question_prompts = QuestionPrompts()
 recommendation_engine = RecommendationEngine()
@@ -139,10 +146,32 @@ def _parse_client_time(raw):
     return parsed.replace(tzinfo=None)
 
 
+def _accounts_config():
+    """Supabase settings for the browser, or None while accounts are switched off."""
+    url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+    key = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "").strip()
+    if not url or not key:
+        return None
+    # This key is sent to every visitor. A secret key here would open the whole database.
+    if not key.startswith("sb_publishable_"):
+        logger.error("SUPABASE_PUBLISHABLE_KEY must start with sb_publishable_; accounts are off")
+        return None
+    return {
+        "url": url,
+        "key": key,
+        "library": url_for("static", filename="js/vendor/supabase-2.121.0.js"),
+    }
+
+
 @app.context_processor
-def inject_crisis_resources():
-    """Every page shows the "Get help now" sheet."""
-    return {"crisis_resources": CRISIS_RESOURCES}
+def inject_shared():
+    """Every page shows the "Get help now" sheet and knows whether accounts and AI are on."""
+    return {
+        "crisis_resources": EMERGENCY_FIRST,
+        "accounts": _accounts_config(),
+        "ai_available": word_suggestions.settings() is not None,
+        "word_script_version": WORD_SCRIPT_VERSION,
+    }
 
 
 @app.route("/")
@@ -155,6 +184,62 @@ def index():
         mood_family=MOOD_FAMILY,
         word_count=sum(len(words) for words in EMOTION_WORDS.values()),
     )
+
+
+@app.route("/name")
+def name_it():
+    """Check in by typing the word yourself"""
+    return render_template("name.html")
+
+
+@app.route("/words")
+def words():
+    """The word library"""
+    return render_template("words.html")
+
+
+@app.route("/lesson")
+def lesson():
+    """This week's lesson: two close words, side by side"""
+    return render_template("lesson.html")
+
+
+@app.route("/wellbeing")
+def wellbeing():
+    """The WHO-5 wellbeing check"""
+    return render_template("wellbeing.html")
+
+
+@app.route("/word-library.js")
+def word_library_script():
+    """The words and the crisis phrases, as one script the browser can keep."""
+    # Pages ask for it with ?v=<hash>, so a changed library has a new address.
+    return Response(
+        WORD_SCRIPT, mimetype="text/javascript",
+        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+    )
+
+
+@app.route("/api/suggest-words", methods=["POST"])
+def suggest_words():
+    """Closer words for a named feeling. Students turn this on themselves."""
+    data = _json_body()
+    word, note = data.get("word"), data.get("note")
+    if not isinstance(word, str) or not 0 < len(word) <= MAX_WORD_CHARS:
+        raise BadRequest(f"word must be 1 to {MAX_WORD_CHARS} characters")
+    if not isinstance(note, str) or not 0 < len(note) <= MAX_NOTE_CHARS:
+        raise BadRequest(f"note must be 1 to {MAX_NOTE_CHARS} characters")
+    if word_suggestions.settings() is None:
+        return jsonify({"error": "Word suggestions are off."}), 503
+    visitor = request.headers.get("X-Forwarded-For", request.remote_addr or "").split(",")[0].strip()
+    if not word_suggestions.allow(visitor):
+        return jsonify({"error": "Too many tries. Wait a few minutes."}), 429
+    try:
+        return jsonify(word_suggestions.suggest(word, note))
+    except word_suggestions.AiUnavailable as error:
+        # The message says what failed, never what the student wrote.
+        logger.error("Word suggestions: %s", error)
+        return jsonify({"error": "Word suggestions aren't available right now."}), 503
 
 
 @app.route("/api/questions")
@@ -208,7 +293,10 @@ def analyze_emotion():
     except voice.InvalidVoiceSignals as error:
         raise BadRequest(str(error))
 
-    crisis = detect_crisis_language(journaling_responses.values())
+    level = crisis_level(journaling_responses.values())
+    if level == "none" and sounds_like_crisis(journaling_responses.values()):
+        level = "crisis"
+    crisis = level != "none"
 
     face_data = to_face_data(face_signals) if face_signals else None
     voice_data = voice.to_voice_data(voice_input) if voice_input else None
@@ -248,7 +336,7 @@ def analyze_emotion():
         "face_reflection": face_reflection,
         "voice_reflection": voice_reflection,
         "crisis_detected": crisis,
-        "crisis_resources": CRISIS_RESOURCES if crisis else [],
+        "crisis_resources": EMERGENCY_FIRST if level == "imminent" else CRISIS_RESOURCES if crisis else [],
         "check_in": check_in,
         "analysis_details": {
             "initial_questions_used": len(initial_responses),
@@ -305,7 +393,7 @@ def get_audio_script(script_type):
 
 @app.route("/api/patterns", methods=["POST"])
 def get_patterns():
-    """Summarize the check-ins the browser sends (stored on the student's device)."""
+    """Summarize the check-ins the browser sends."""
     data = _json_body()
     check_ins = data.get("check_ins", [])
     if not isinstance(check_ins, list):
@@ -330,10 +418,22 @@ def get_emergency_resources():
 @app.route("/history")
 def history():
     """Pattern history page"""
-    word_moods = {item["word"]: mood for mood, words in EMOTION_WORDS.items() for item in words}
+    word_moods = {word: entry["mood"] for word, entry in WORDS.items()}
     return render_template(
         "history.html", word_moods=word_moods, mood_family=MOOD_FAMILY, mood_labels=MOOD_LABELS
     )
+
+
+@app.route("/account")
+def account():
+    """Sign in, sign out, and manage saved data"""
+    return render_template("account.html")
+
+
+@app.route("/privacy")
+def privacy():
+    """Privacy policy. Google sign-in links here, so keep the address the same."""
+    return render_template("privacy.html", contact_email=os.environ.get("CONTACT_EMAIL", "").strip())
 
 
 @app.route("/results")

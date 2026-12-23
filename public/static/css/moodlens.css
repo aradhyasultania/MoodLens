@@ -21,7 +21,7 @@
 
     /* Mood fields (energy x pleasantness, as in the Mood Meter).
        Ink text passes 4.5:1 on all of them. */
-    --mood-red: #FF6A48;     /* high energy, unpleasant */
+    --mood-red: #FF5A72;     /* high energy, unpleasant */
     --mood-yellow: #FFC526;  /* high energy, pleasant */
     --mood-blue: #86ACFF;    /* low energy, unpleasant */
     --mood-green: #55CB8F;   /* low energy, pleasant */
@@ -96,8 +96,20 @@ button { font: inherit; color: inherit; }
 .tabs a:hover { text-decoration: underline; }
 .tabs a[aria-current="page"] { background: var(--ink); color: #fff; text-decoration: none; }
 
-.help-link {
+.settings-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     margin-left: auto;
+    padding: 0 14px;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 999px;
+}
+.settings-link:hover { text-decoration: underline; }
+.settings-link[aria-current="page"] { background: var(--ink); color: #fff; text-decoration: none; }
+
+.help-link {
     min-height: 44px;
     padding: 0 18px;
     font-weight: 600;
@@ -121,8 +133,9 @@ button { font: inherit; color: inherit; }
         background: var(--surface);
         border-top: 1px solid var(--line);
     }
-    .topbar { gap: 16px; }
-    .help-link { padding: 0 14px; }
+    .topbar { gap: 8px; }
+    .settings-link { padding: 0 8px; font-size: 1rem; }
+    .help-link { padding: 0 12px; font-size: 1rem; }
     .tabs a { flex: 1; justify-content: center; padding: 0 8px; font-size: 1rem; }
 }
 
@@ -227,6 +240,47 @@ button { font: inherit; color: inherit; }
 .chip:hover { border-color: var(--ink); }
 .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
 
+/* ---- Switch ---- */
+.switch {
+    position: relative;
+    flex: none;
+    width: 60px; height: 34px;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.switch::after {
+    content: "";
+    position: absolute;
+    left: 4px; top: 4px;
+    width: 22px; height: 22px;
+    background: var(--ink);
+    border-radius: 50%;
+    transition: transform 0.3s cubic-bezier(.2, .8, .2, 1), background-color 0.2s;
+}
+.switch[aria-checked="true"] { background: var(--ink); }
+.switch[aria-checked="true"]::after { background: #fff; transform: translateX(26px); }
+
+/* ---- Toast ---- */
+.toast {
+    position: fixed;
+    z-index: 30;
+    left: 50%; bottom: 28px;
+    max-width: 92vw;
+    padding: 14px 24px;
+    font-weight: 600;
+    text-align: center;
+    color: #fff;
+    background: var(--ink);
+    border-radius: 999px;
+    translate: -50% 0;
+    pointer-events: none;
+    animation: focus-in 0.4s ease-out;
+}
+@media (max-width: 720px) { .toast { bottom: 84px; } }
+
 /* ---- Text input ---- */
 .textarea {
     display: block;
@@ -325,8 +379,11 @@ dialog.sheet::backdrop { background: rgba(23, 19, 31, 0.55); }
 }
 
 .shape { display: block; width: 100%; height: auto; overflow: visible; }
-.shape path { fill: currentColor; stroke: currentColor; stroke-width: 0; stroke-linejoin: round; }
-.shape.hollow path { fill: transparent; stroke-width: 8; }
+.shape path { fill: currentColor; stroke-linejoin: round; }
+/* Drawn larger than its box so soft edges have room (see live() in feeling-shape.js). */
+.shape-live { display: block; width: 150%; margin: -25%; aspect-ratio: 1; pointer-events: none; }
+main { overflow-x: clip; }
+.shape.hollow path { fill: none; stroke: currentColor; }
 
 /* The one motion idea: things come into focus. */
 @keyframes focus-in {
@@ -336,14 +393,12 @@ dialog.sheet::backdrop { background: rgba(23, 19, 31, 0.55); }
 
 .bloom {
     position: absolute;
-    inset: 0;
+    border-radius: 50%;
     background: var(--mood);
+    will-change: transform;
     animation: bloom 0.85s cubic-bezier(.3, .7, .2, 1) both;
 }
-@keyframes bloom {
-    from { clip-path: circle(0 at var(--from)); }
-    to { clip-path: circle(150% at var(--from)); }
-}
+@keyframes bloom { from { transform: scale(0); } }
 
 /* Headings sharpen one word at a time as they scroll in (class set by script). */
 .focus-read span { transition: filter 0.6s, opacity 0.6s; }

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+    <title>MoodLens · Words</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/words.css') }}">
+</head>
+<body>
+    {% set active = 'words' %}
+    {% include "_topbar.html" %}
+
+    <main class="wide">
+        <div class="words-top">
+            <h1 class="display" id="count"></h1>
+            <p class="lead">A word comes into focus the first time you use it. The blurry ones are worth a look too: open any of them to see what makes it different.</p>
+        </div>
+        <div class="chips" id="filters" role="group" aria-label="Filter words"></div>
+        <div class="tiles" id="tiles"></div>
+    </main>
+    {% include "_footer.html" %}
+
+    {% include "_word_card.html" %}
+    <script src="{{ url_for('static', filename='js/words-page.js') }}"></script>
+</body>
+</html>
