@@ -24,12 +24,15 @@
 
         <div id="patternsContent" hidden>
             <h1 class="display">Your last four weeks</h1>
-            <div class="pt-head">
-                <p class="lead">Every check-in leaves its shape. Choose a day to see its word.</p>
-                <button type="button" class="btn" id="playMonth">Play my month</button>
-            </div>
+            <p class="lead pt-takeaway" id="takeaway"></p>
             <div class="pt-top">
-                <div class="days" id="days"></div>
+                <div>
+                    <div class="days" id="days"></div>
+                    <div class="pt-hint">
+                        <p class="small">Choose a day to see its word.</p>
+                        <button type="button" class="btn quiet" id="playMonth">Play my month</button>
+                    </div>
+                </div>
                 <div class="picked mood-none" id="picked">
                     <span id="pickedDate"></span>
                     <div class="picked-shape" id="pickedShape" aria-hidden="true"></div>
@@ -38,80 +41,76 @@
                 </div>
             </div>
 
-            <div class="pt-two pt-extra">
+            <div class="pt-period chips" role="group" aria-label="Time period">
+                <button type="button" class="chip" data-days="7" aria-pressed="false">Past week</button>
+                <button type="button" class="chip" data-days="14" aria-pressed="false">Past 2 weeks</button>
+                <button type="button" class="chip" data-days="28" aria-pressed="true">Past 4 weeks</button>
+            </div>
+            <p id="periodEmpty" aria-live="polite"></p>
+            <div class="pt-two in-period">
                 <section>
-                    <h2 class="prompt">What it was about</h2>
-                    <p class="small" id="topicsNote"></p>
-                    <div id="topics"></div>
+                    <h2 class="section-title">How you’ve felt</h2>
+                    <div class="mix" id="mix"></div>
+                    <p class="small">Choose a mood to find those days above.</p>
                 </section>
-                <section>
-                    <h2 class="prompt">Your words, week by week</h2>
-                    <p class="small">Different words you used each week.</p>
-                    <div class="weeks" id="weeks"></div>
+                <section class="from-server" hidden>
+                    <h2 class="section-title">What helps you</h2>
+                    <div id="helps"></div>
                 </section>
             </div>
+            <p class="small" id="detailsError" hidden>Some of your patterns couldn’t load. Check your connection and refresh the page.</p>
 
             <div class="pt-panels" id="wellbeing">
                 <section class="pt-panel lesson-panel mood-none" id="lessonPanel">
                     <div class="lesson-shape" id="lessonShape" aria-hidden="true"></div>
-                    <h2 class="prompt" id="lessonTitle"></h2>
+                    <h2 class="section-title" id="lessonTitle"></h2>
                     <p id="lessonText"></p>
-                    <a class="btn primary" href="/lesson" id="lessonLink">Open the lesson</a>
+                    <a class="btn" href="/lesson" id="lessonLink">Open the lesson</a>
                 </section>
                 <section class="pt-panel">
-                    <h2 class="prompt">Wellbeing check</h2>
+                    <h2 class="section-title">Wellbeing check</h2>
                     <p id="wellbeingText"></p>
                     <div class="scores" id="scores"></div>
-                    <a class="btn primary" href="/wellbeing" id="wellbeingLink">Take the check</a>
+                    <a class="btn" href="/wellbeing" id="wellbeingLink">Take the check</a>
                 </section>
             </div>
 
-            <section class="pt-helped" id="namingHelped" hidden>
-                <h2 class="prompt">Did naming it help?</h2>
-                <div class="helped-mix" id="helpedMix"></div>
-            </section>
-
-            <div class="pt-period">
-                <div class="chips" role="group" aria-label="Time period">
-                    <button type="button" class="chip" data-days="7" aria-pressed="false">Past week</button>
-                    <button type="button" class="chip" data-days="14" aria-pressed="false">Past 2 weeks</button>
-                    <button type="button" class="chip" data-days="28" aria-pressed="true">Past 4 weeks</button>
-                </div>
-                <p id="summary" aria-live="polite"></p>
-            </div>
-
-            <div id="periodContent">
+            <details class="pt-more">
+                <summary><span class="section-title">See more patterns</span> <span class="small">Your words, what they were about, and ideas to try</span></summary>
                 <div class="pt-two">
                     <section>
+                        <h2 class="section-title">What it was about</h2>
+                        <p class="small" id="topicsNote"></p>
+                        <div id="topics"></div>
+                    </section>
+                    <section>
+                        <h2 class="section-title">Your words, week by week</h2>
+                        <p class="small">Different words you used each week.</p>
+                        <div class="weeks" id="weeks"></div>
+                    </section>
+                    <section class="in-period">
                         <h2 class="section-title">Words you’ve used</h2>
+                        <p class="small" id="summary"></p>
                         <div class="pt-words" id="words"></div>
                     </section>
-                    <section>
-                        <h2 class="section-title">How you’ve felt</h2>
-                        <div class="mix" id="mix"></div>
-                        <p class="small">Choose a word or a mood to find those days.</p>
-                    </section>
-                </div>
-                <div class="pt-two" id="details" hidden>
-                    <section>
-                        <h2 class="section-title">What helps you</h2>
-                        <div id="helps"></div>
-                    </section>
-                    <section>
+                    <section class="in-period from-server" hidden>
                         <h2 class="section-title">Your word and your body</h2>
                         <div id="matches"></div>
                     </section>
-                    <section>
+                    <section class="in-period from-server" hidden>
                         <h2 class="section-title">What stands out</h2>
                         <ul class="notes" id="insights"></ul>
                     </section>
-                    <section>
+                    <section class="in-period from-server" hidden>
                         <h2 class="section-title">Ideas to try</h2>
                         <ul class="notes" id="ideas"></ul>
                     </section>
+                    <section id="namingHelped" hidden>
+                        <h2 class="section-title">Did naming it help?</h2>
+                        <div class="helped-mix" id="helpedMix"></div>
+                    </section>
                 </div>
-                <p class="small" id="detailsError" hidden>The rest of your patterns couldn’t load. Check your connection and refresh the page.</p>
-            </div>
+            </details>
 
             <div class="pt-delete" id="delete">
                 <p class="small" id="storedWhere">Your check-in history is stored only in this browser. Nobody else can see it.{% if accounts %} <a href="/account">Sign in</a> to see it on any device.{% endif %}</p>

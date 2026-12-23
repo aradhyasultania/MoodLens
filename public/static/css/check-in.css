@@ -98,24 +98,17 @@
 .band { max-width: 1440px; margin: 0 auto; padding: clamp(72px, 10vw, 140px) var(--gutter); }
 .band .display { max-width: 13em; margin-bottom: clamp(36px, 5vw, 64px); }
 .how { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px clamp(24px, 3vw, 48px); }
-.how li { transition: transform 0.7s cubic-bezier(.2, .8, .2, 1); }
 .how-shape { width: min(100%, 220px); margin-bottom: 24px; color: #A9A8B6; }
 .how-shape.named { color: var(--mood); }
 .how h3 { font-size: 1.4rem; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 8px; }
 
 /* Small moving examples under each step. */
 .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 60px; margin-top: 14px; font-weight: 600; }
-.demo-pills span { padding: 7px 15px; background: var(--surface); border-radius: 999px; animation: pop 0.5s cubic-bezier(.3, 1.5, .5, 1) 0.5s both; }
-.demo-pills span:nth-child(2) { animation-delay: 0.7s; }
-.demo-pills span:nth-child(3) { animation-delay: 0.9s; }
+.demo-pills span { padding: 7px 15px; background: var(--surface); border-radius: 999px; }
 .demo-pills .on { background: var(--ink); color: #fff; }
-.demo-note span { white-space: nowrap; animation: write 1.8s steps(23) 0.6s both; }
+.demo-note span { white-space: nowrap; }
 .demo-voice { flex-wrap: nowrap; gap: 5px; overflow: hidden; }
-.demo-voice i { width: 5px; height: calc(8px + var(--n) * 1.7px); background: var(--ink); border-radius: 9px; animation: talk 0.9s ease-in-out calc(var(--n) * -0.11s) 5 alternate; }
-.waiting .demo * { animation: none; opacity: 0; }
-@keyframes pop { from { transform: scale(0.4); opacity: 0; } }
-@keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes talk { from { transform: scaleY(0.25); } }
+.demo-voice i { width: 5px; height: calc(8px + var(--n) * 1.7px); background: var(--ink); border-radius: 9px; }
 
 /* ---- Words ---- */
 .words > .display { padding: 0 var(--gutter); max-width: 1440px; margin: 0 auto clamp(28px, 4vw, 48px); }
@@ -144,9 +137,6 @@
     text-underline-offset: 6px;
     transition: transform 0.4s cubic-bezier(.2, .8, .2, 1), opacity 0.4s;
 }
-.waiting .word-line button { transform: translateY(36px); opacity: 0; }
-.word-line button { transition-delay: calc(var(--i) * 0.04s); }
-.word-line button:hover { transition-delay: 0s; }
 @media (hover: hover) { .word-line button:hover { transform: translateY(-4px); } }
 .word-line button:hover, .word-line button[aria-pressed="true"] { text-decoration-line: underline; }
 .word-hint { margin-top: 8px; }
@@ -161,8 +151,7 @@
 @media (hover: none) { .month-word:empty::before { content: "Tap a shape to see its word."; } }
 @keyframes hint-in { from { opacity: 0; } }
 .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(8px, 1.3vw, 20px); }
-.month-grid > div { aspect-ratio: 1; color: var(--mood); transition: transform 0.6s cubic-bezier(.3, 1.5, .5, 1) calc(var(--i) * 28ms); }
-.month-grid.waiting > div { transform: scale(0); }
+.month-grid > div { aspect-ratio: 1; color: var(--mood); }
 .month-grid svg { transition: transform 0.5s cubic-bezier(.3, 1.5, .5, 1); }
 .month-grid > div:hover svg { transform: scale(1.35); }
 .month-grid .none { display: grid; place-items: center; }
