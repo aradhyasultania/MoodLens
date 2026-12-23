@@ -42,6 +42,7 @@
         const shape = window.MoodLensShape.shapeSVG(latest ? latest.user_responses : SAMPLE);
         $(account ? 'inShape' : waiting ? 'consentShape' : 'outShape').innerHTML = shape;
         if (!account) return;
+        $('ownerNumbers').hidden = !account.owner;
         $('hello').textContent = account.name ? `Hi, ${account.name}` : 'You’re signed in';
         const total = Store.history().length;
         $('savedCount').textContent = `${total ? checkIns(total) : 'No check-ins yet'}. Signed in as ${account.email}.`;

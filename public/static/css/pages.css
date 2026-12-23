@@ -245,3 +245,4 @@ button.week-word:hover { transform: translateX(6px); }
 .table-scroll { overflow-x: auto; }
 .numbers table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .numbers th, .numbers td { padding: 8px 20px 8px 0; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+#ownerNumbers { margin-bottom: 32px; }
