@@ -115,10 +115,10 @@ def test_what_they_wish_to_feel_is_not_what_they_feel(client):
 
 # --- face and voice are clues, not judges ---
 
-@pytest.mark.parametrize("label", ["happy", "sad", "angry", "neutral"])
-def test_face_cannot_overrule_clear_answers(client, label):
+@pytest.mark.parametrize("cue", ["smile", "brows_raised", "brows_lowered"])
+def test_face_cannot_overrule_clear_answers(client, cue):
     initial = answers("high", "racing", "tense", "screaming")
-    assert analyze(client, initial, face_signals={label: 1.0})["emotion"] == "frustrated"
+    assert analyze(client, initial, face_signals={cue: 1.0})["emotion"] == "frustrated"
 
 
 # --- crisis check ---

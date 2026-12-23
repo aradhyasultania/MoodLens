@@ -38,4 +38,5 @@ In Vercel, open the project's **Settings > Environment Variables** and add these
 
 - Free Supabase projects pause after about a week with little use. Supabase emails a warning first, and **Resume project** brings everything back. While paused, sign-in is unavailable and the rest of MoodLens keeps working.
 - The free plan has no automatic backups.
-- To save a new field of a check-in to accounts, add it to `SAVED_FIELDS` in `public/static/js/store.js`. For anything else kept in the browser, add its key to `ITEM_KEYS`.
+- To save a new field of a check-in to accounts, add it to `SAVED_FIELDS` in `public/static/js/store.js`. For anything else kept in the browser, add its key to `ITEM_KEYS`, or to `BROWSER_KEYS` if it must stay in the browser.
+- If you set up the database before the "Share anonymous counts" option existed, run `supabase/moodlens.sql` again to add its table.

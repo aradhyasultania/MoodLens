@@ -193,7 +193,7 @@ button.day { cursor: pointer; }
 .topic:hover b, .topic[aria-pressed="true"] b { text-decoration: underline 3px; text-underline-offset: 5px; }
 .topic-shapes { display: flex; flex-wrap: wrap; gap: 6px; }
 .topic i { width: 44px; color: var(--mood); transition: transform 0.5s cubic-bezier(.2, .8, .2, 1); }
-.topic:hover i { transform: rotate(20deg); }
+.topic:hover i { transform: scale(1.1); }
 
 .weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 14px; margin-top: 24px; }
 .week-words { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 4px; }

@@ -5,10 +5,10 @@ Turns the four quick answers and the student's own writing into points for
 each of the eight moods. The same answer table picks the journaling prompts
 and the result, so the two can't disagree.
 
-Writing is read with word lists, not a language model: it recognizes feelings
+Named feelings are found with word lists: they recognize feelings
 the student says they have now, and skips feelings that are negated ("not
 worried"), wished for ("I want to feel calm"), past ("I was anxious last
-week") or someone else's. Text it doesn't recognize adds nothing.
+week") or someone else's. Writing that names no feeling goes to src/text_model.
 """
 
 import re

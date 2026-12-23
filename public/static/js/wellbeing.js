@@ -80,8 +80,9 @@
                 ? 'A score this low is a good reason to talk to someone, even if you’re not sure it’s “bad enough”. It isn’t a diagnosis.'
                 : `${last ? `You were at ${last.score} last time. ` : ''}This is a short check, not a diagnosis, and scores move around.`}</p>
             ${low ? `<div class="help-panel"><h2>Talk to someone</h2><div class="help-actions">
-                ${campus ? `<a class="btn help" href="tel:${escapeHTML(campus)}">Call campus counseling</a>` : '<a class="btn" href="/account#campus">Add campus counseling</a>'}
-                <button type="button" class="btn${campus ? '' : ' help'}" data-help>See all support</button></div></div>` : ''}
+                ${campus ? `<a class="btn help" href="tel:${escapeHTML(campus)}">Call campus counseling</a>` : ''}
+                <button type="button" class="btn${campus ? '' : ' help'}" data-help>See all support</button>
+                ${campus ? '' : '<a class="btn" href="/account#campus">Add campus counseling</a>'}</div></div>` : ''}
             <div class="buttons"><a class="btn${low ? '' : ' primary'}" href="/history#wellbeing">See it in Patterns</a></div>
             <p class="small source">WHO-5 Well-Being Index, World Health Organization, 1998.</p>`);
         lens.show({ shape: SHAPES[Math.round(total / 20)], family: low ? 'blue' : total <= 50 ? 'grey' : 'green', soft: 0, word: String(total), note: 'out of 100' });

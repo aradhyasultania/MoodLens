@@ -11,9 +11,9 @@
 ## Key Features
 
 ### Multimodal Emotion Detection
-- **Facial Expression** - On-device expression reading in the browser (transformers.js); the camera image never leaves the device
+- **Facial Expression** - On-device body cues in the browser (MediaPipe): a smile, raised or lowered eyebrows, never a guessed emotion. The camera image never leaves the device
 - **Voice Analysis** - Tone, pitch, and stress pattern detection with audio processing
-- **Writing** - Word lists find feelings the student names, skipping negated, past and wished-for ones. It doesn't understand situations described without a feeling word
+- **Writing** - Word lists find feelings the student names, skipping negated, past and wished-for ones. When none is named, a small language model on the same server reads the situation, and stays quiet when unsure
 - **Combining** - Answers and writing decide; face and voice can only settle a near tie
 
 ### Interactive User Experience
@@ -33,13 +33,11 @@
 ## Tech Stack
 
 ### Backend
-- **Python 3.9+** - Core language
+- **Python 3.10+** - Core language
 - **Flask** - Web framework
-- **Hugging Face Transformers** - Pre-trained emotion detection models
-- **PyTorch** - Deep learning framework
-- **transformers.js** - On-device facial expression model in the browser
-- **librosa** - Audio feature extraction
-- **NumPy & SciPy** - Statistical analysis & correlation algorithms
+- **ONNX Runtime** - Runs the text model (bge-small-en-v1.5, 34 MB) on the server; see `training/`
+- **MediaPipe Face Landmarker** - On-device face cues in the browser
+- **Web Audio API** - On-device voice measurements
 
 ### Frontend
 - **HTML5** - Semantic markup
@@ -116,6 +114,8 @@ Settings come from environment variables:
 | `HOST` | `127.0.0.1` | Set to `0.0.0.0` to listen on all interfaces |
 | `SUPABASE_URL` | none | Supabase project URL. Accounts stay hidden until this and the next one are set. |
 | `SUPABASE_PUBLISHABLE_KEY` | none | Starts with `sb_publishable_`. Never use a secret key here: this one is sent to every visitor. |
+| `CLOUDFLARE_ACCOUNT_ID` | none | Cloudflare account for the optional AI word suggestions. The option stays hidden until this and the next one are set. |
+| `CLOUDFLARE_API_TOKEN` | none | A token with the Workers AI permission. It stays on the server. |
 
 Setup for accounts is in [docs/accounts.md](docs/accounts.md).
 
@@ -144,9 +144,11 @@ The repo also includes a `render.yaml` Blueprint and a `Dockerfile`. In Render c
 ## Privacy
 
 - Without an account, check-in history is stored **only in the student's browser** (`localStorage`). The Flask server keeps no history; the Patterns page sends the browser's records to `/api/patterns` to be summarized and nothing is saved.
-- Students who sign in also have their check-in records saved to Supabase: answers, chosen word, face and voice moods, usual-voice numbers and which actions helped. Database rules let each student reach only their own rows. Signing out clears the browser's copy, and deleting an account deletes its rows. The project owner can technically open the database.
-- Journal text is used for analysis and is never stored, in the browser record or in an account.
-- Photos are never uploaded. The face model runs in the browser on a few camera frames, and only the averaged expression scores (e.g. `{"sad": 0.4, "neutral": 0.5, ...}`) are sent. The model (~90 MB) downloads once and is cached by the browser.
+- Students who sign in also have their check-in records saved to Supabase: answers, chosen word, topic, whether naming it helped, wellbeing scores, face and voice moods, usual-voice numbers and which actions helped. Database rules let each student reach only their own rows. Signing out clears the browser's copy, and deleting an account deletes its rows. The project owner can technically open the database.
+- Journal text is analyzed on MoodLens's own server, never sent to an outside AI service, and never stored, even in the browser record.
+- When a student names a feeling themselves, their note and any word MoodLens doesn't know stay in the browser: they are left out of accounts and out of what the Patterns page sends. The one exception is AI word suggestions, which are off until the student turns them on; then the word and note go through MoodLens to Cloudflare Workers AI, and MoodLens doesn't store them.
+- "Share anonymous counts" is off until the student turns it on. It sends a random id, the number of check-ins and the number of different words.
+- Photos are never uploaded. The face model runs in the browser on a few camera frames, and only three averaged measurements (e.g. `{"smile": 0.6, "brows_raised": 0.1, "brows_lowered": 0}`) are sent. The model (~8 MB with its runtime) downloads once and is cached by the browser.
 - Voice recordings are not uploaded either. The browser measures pitch, pitch movement, loudness, pace and pauses (Web Audio API) and sends only those numbers. After 3 check-ins with voice, it compares the student with **their own** usual voice rather than general averages.
 - If journaling contains crisis language, the results page shows crisis resources (988, Crisis Text Line, findahelpline.com) at the top.
 
@@ -163,6 +165,14 @@ The repo also includes a `render.yaml` Blueprint and a `Dockerfile`. In Render c
 5. **Analysis** - Scores the answers and writing across 8 moods
 6. **Results** - A first guess with the words and answers behind it, then pick the word that fits
 7. **Actions** - Access personalized wellness recommendations
+
+### Name It Yourself, Words and Lessons
+
+- **Name it yourself** (`/name`) - Type the feeling. Broad words lead to closer ones, then a topic, a note, and one sourced thing to try
+- **Words** (`/words`) - 30 word cards from `content/emotions.json`: what makes each different, how it feels, campus examples and what can help
+- **Weekly lesson** (`/lesson`) - The word used most this week beside a close one, with the student's own days
+- **Wellbeing check** (`/wellbeing`) - The five WHO-5 questions, suggested in weeks 1, 3 and 6
+- **Settings** (`/account`) - AI suggestions, anonymous counts, a campus counseling number, download and delete
 
 ### Naming Your Feelings
 

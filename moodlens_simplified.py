@@ -34,6 +34,7 @@ from src.core.recommendation_engine import RecommendationEngine
 from src.core.safety import CRISIS_RESOURCES, EMERGENCY_FIRST, crisis_level
 from src.core import word_suggestions
 from src.core.word_library import WORD_SCRIPT, WORD_SCRIPT_VERSION, WORDS
+from src.text_model import sounds_like_crisis
 
 logging.basicConfig(
     level=os.environ.get("LOG_LEVEL", "INFO"),
@@ -65,7 +66,7 @@ app.config.update(
     JSON_SORT_KEYS=False,
 )
 
-# Core components are pure Python and cheap to create.
+# Cheap to create; the text model loads on the first check-in that needs it.
 emotion_detector = UnifiedEmotionDetector()
 question_prompts = QuestionPrompts()
 recommendation_engine = RecommendationEngine()
@@ -293,6 +294,8 @@ def analyze_emotion():
         raise BadRequest(str(error))
 
     level = crisis_level(journaling_responses.values())
+    if level == "none" and sounds_like_crisis(journaling_responses.values()):
+        level = "crisis"
     crisis = level != "none"
 
     face_data = to_face_data(face_signals) if face_signals else None

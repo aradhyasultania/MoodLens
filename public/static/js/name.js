@@ -71,7 +71,7 @@
         const close = found[0] && (found[0] === text || (text.length > 1 && found[0].startsWith(text)));
         if (close) look(familyOf(found[0]), WORDS[found[0]].shape, found[0] !== text);
         else look('none', BLANK, true);
-        watchForCrisis($('#sayHelp'), text);
+        $('#suggestions').hidden = watchForCrisis($('#sayHelp'), text) !== 'none';
 
         const key = !text ? 'empty' : found.length ? found.join() : 'own';
         if (key === shown) return;

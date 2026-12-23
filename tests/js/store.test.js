@@ -98,3 +98,30 @@ test('personal touches come from the student\'s own history', () => {
     assert.deepStrictEqual(wordCounts(history), { lonely: 2 });
     assert.deepStrictEqual(helpfulActions(history), ['Walk']);
 });
+
+test('topics and scores go to the account; notes, typed words, lessons and settings stay here', () => {
+    const storage = memory();
+    const store = create(storage);
+    store.setAccount(MAYA);
+    save(store, [
+        rec('2026-12-01T10:00:00', { chosen_word: 'homesick', topic: 'Home', naming_helped: 1, note: 'private' }),
+        rec('2026-12-02T10:00:00', { chosen_word: 'blergh', own_word: true })
+    ]);
+    store.setItem('moodlens_wellbeing', '[{"week":1,"score":52}]');
+    store.setItem('moodlens_lessons', '[{"text":"private"}]');
+    store.saveSettings({ campus: '555 0142' });
+    const sent = store.outgoing();
+    assert.doesNotMatch(JSON.stringify(sent), /private|blergh|own_word|0142/);
+    assert.strictEqual(sent.checkIns[0].topic, 'Home');
+    assert.deepStrictEqual(sent.items.map(i => i.name), ['moodlens_wellbeing']);
+
+    // The account's copy comes back without them; this browser puts them back.
+    store.markSaved(sent);
+    store.receive(sent.checkIns, sent.items);
+    assert.strictEqual(store.history()[0].note, 'private');
+    assert.strictEqual(store.history()[1].chosen_word, 'blergh');
+
+    assert.match(JSON.stringify(store.exportData()), /private.*0142/);
+    store.removeAll();
+    assert.deepStrictEqual([...storage.map.keys()], ['moodlens_account']);
+});

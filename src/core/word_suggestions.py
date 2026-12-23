@@ -18,6 +18,7 @@ from typing import Dict, List, Optional, Tuple
 
 from src.core.safety import crisis_level
 from src.core.word_library import WORDS
+from src.text_model import sounds_like_crisis
 
 logger = logging.getLogger("moodlens.ai")
 
@@ -114,8 +115,10 @@ def _keep(suggestions: List, word: str, note: str) -> List[Dict]:
 
 def suggest(word: str, note: str) -> Dict:
     """{"risk": "none" | "crisis" | "imminent", "suggestions": [...]} for one check-in."""
-    # The phrase check always runs first; the model can only add to it.
+    # MoodLens's own checks always run first; the outside model can only add to them.
     level = crisis_level([word, note])
+    if level == "none" and sounds_like_crisis([note]):
+        level = "crisis"
     if level != "none":
         return {"risk": level, "suggestions": []}
     reply = _parse(chat(SYSTEM_PROMPT, f"Word the student picked: {word}\n\nStudent's note:\n<note>\n{note}\n</note>"))

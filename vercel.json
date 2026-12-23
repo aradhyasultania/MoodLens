@@ -3,7 +3,7 @@
   "functions": {
     "app.py": {
       "maxDuration": 30,
-      "excludeFiles": "{tests/**,.github/**,public/**,*.md,Dockerfile,render.yaml}"
+      "excludeFiles": "{tests/**,training/**,.github/**,public/**,*.md,Dockerfile,render.yaml}"
     }
   }
 }

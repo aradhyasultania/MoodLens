@@ -276,6 +276,7 @@ button { font: inherit; color: inherit; }
     background: var(--ink);
     border-radius: 999px;
     translate: -50% 0;
+    pointer-events: none;
     animation: focus-in 0.4s ease-out;
 }
 @media (max-width: 720px) { .toast { bottom: 84px; } }
