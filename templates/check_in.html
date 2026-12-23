@@ -3,6 +3,8 @@
 <head>
 {% include "_head.html" %}
     <title>MoodLens · Find the exact word for how you feel</title>
+    <meta property="og:title" content="MoodLens · Find the exact word for how you feel">
+    <meta property="og:description" content="A short check-in that helps you find the exact word for how you feel.">
     <meta name="description" content="A short check-in that helps you find the exact word for how you feel.">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/check-in.css') }}">
 </head>
@@ -86,7 +88,7 @@
                     </div>
                     <div>
                         <h3 class="section-title">Sent, but not kept</h3>
-                        <p>Your answers and what you write go to MoodLens to work out which words might fit. They aren’t saved there.</p>
+                        <p>Your answers and what you write go to MoodLens to work out which words might fit. They aren’t saved there.{% if ai_available %} If you say yes to AI, what you write also goes to Cloudflare’s AI.{% endif %}</p>
                         {% if not accounts %}<p>There’s no account, so nothing is tied to your name.</p>{% endif %}
                     </div>
                     {% if accounts %}
@@ -143,6 +145,7 @@
             <h1 class="prompt" id="initialQuestionTitle"></h1>
             <div id="initialOptionsGrid"></div>
             <div class="actions">
+                <p class="small" id="sentNote">Your answers are sent to MoodLens to suggest a word, and aren’t kept there. <a href="/privacy" target="_blank">Privacy</a></p>
                 <button class="btn quiet" id="prevInitialBtn" onclick="previousInitialQuestion()" disabled>Back</button>
                 <button class="btn primary" id="nextInitialBtn" onclick="nextInitialQuestion()" disabled>Continue</button>
             </div>
@@ -197,6 +200,7 @@
         </section>
 
         <!-- Action guide sheet -->
+        {% include "_ai_ask.html" %}
         <dialog class="sheet" id="actionModal" aria-labelledby="actionModalTitle" onclick="if (event.target === this) closeActionModal()">
             <div class="sheet-head">
                 <h2 class="section-title" id="actionModalTitle"></h2>
@@ -386,6 +390,7 @@
                 (question.question_after || {})[initialResponses.overall] || question.question;
             
             document.getElementById('initialOptionsGrid').replaceChildren(...listsFor(question).map(optionList));
+            document.getElementById('sentNote').hidden = index > 0;
             refocus('initialOptionsGrid');
             
             refocus('initialQuestionTitle');
@@ -480,6 +485,7 @@
                 setLensMood(data.emotion_category);
                 showJournalingQuestion(0);
                 updateProgress();
+                MoodLensSettings.askAi();
                 
             } catch (error) {
                 console.error('Error loading journaling prompts:', error);

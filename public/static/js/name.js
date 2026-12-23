@@ -183,7 +183,8 @@
             <div class="buttons apart"><button type="button" class="btn quiet" id="back">Back</button><button type="button" class="btn primary" id="save">${verb} “${escapeHTML(feeling.word)}”</button></div>
             <p class="small" id="saveStatus" role="status"></p>`);
         lens.show({ colour: mood(feeling.mood).colour, shape: shapeOf(), soft: 0, word: feeling.word, note: capital(hint) });
-        watchForCrisis($('#noteHelp'), `${feeling.word}\n${before.note || ''}`);
+        const level = watchForCrisis($('#noteHelp'), `${feeling.word}\n${before.note || ''}`);
+        if (level === 'none') window.MoodLensSettings.askAi(about); // shows this step again with the right note
         $('#topics').addEventListener('click', (event) => {
             const chip = event.target.closest('.chip');
             if (!chip) return;
