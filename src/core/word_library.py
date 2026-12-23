@@ -2,10 +2,10 @@
 The word library: every word MoodLens can suggest, with the mood it belongs
 to, a short hint, an example and the shape it is drawn as.
 
-It joins two sources. The word ladder (emotion_words.py) gives the 48 short
-words. content/emotions.json gives 30 fuller cards: a definition, how close
-words differ, campus examples and actions with sources. Some words are in both,
-so len(WORDS) is the number of words MoodLens has.
+It joins two sources. The word ladder (emotion_words.py) gives the 48 words a
+check-in offers. content/emotions.json gives every word its card: a definition,
+how close words differ, campus examples, a fact and actions with sources.
+len(WORDS) is the number of words MoodLens has.
 """
 
 import hashlib
@@ -51,42 +51,9 @@ _CARD_ONLY = {
     "betrayed": ("frustrated", "someone you trusted broke it"),
     "good": ("happy", "things are going fine, and you notice"),
     "calm": ("calm", "steady, with nothing pulling at you"),
-}
-
-# Mood names with no card of their own, so typing one still leads somewhere.
-_MOOD_ONLY = {
-    "happy": ("happy", "something good is lifting you", "Your friends surprised you on your birthday."),
-    "flat": ("neutral", "not much of anything right now", "The day went by, and none of it stood out."),
-    "tired": ("tired", "low on energy", "It's 4 p.m. and you'd give anything for a nap."),
-}
-
-# Ladder words with no card of their own borrow the next step from a close one.
-_STEP_FROM = {
-    "nervous": "anxious", "worried": "dread", "insecure": "discouraged", "restless": "on edge", "scared": "stressed",
-    "grieving": "sad", "impatient": "irritated", "powerless": "frustrated",
-    "swamped": "overwhelmed", "scattered": "overwhelmed", "stuck": "overwhelmed", "behind": "overwhelmed",
-    "paralyzed": "overwhelmed", "relaxed": "calm", "settled": "calm", "grounded": "calm", "relieved": "calm",
-    "peaceful": "calm", "hopeful": "good", "connected": "grateful", "playful": "excited", "numb": "down",
-    "bored": "down", "indifferent": "down", "disconnected": "lonely", "unsure": "hurt", "okay": "good",
-    "sleepy": "drained", "burnt out": "drained", "unmotivated": "down", "sluggish": "drained", "worn out": "drained",
-}
-
-
-# Close words for the ones without a full card, whose card lists its own.
-_CLOSE = {
-    "nervous": ("anxious", "on edge"), "worried": ("anxious", "dread"), "insecure": ("embarrassed", "discouraged"),
-    "restless": ("on edge", "bored"), "scared": ("anxious", "dread"),
-    "grieving": ("sad", "lonely"), "impatient": ("irritated", "frustrated"), "powerless": ("stuck", "frustrated"),
-    "swamped": ("overwhelmed", "behind"), "scattered": ("overwhelmed", "restless"), "stuck": ("paralyzed", "frustrated"),
-    "behind": ("swamped", "pressured"), "paralyzed": ("stuck", "overwhelmed"),
-    "relaxed": ("calm", "peaceful"), "settled": ("content", "grounded"), "grounded": ("calm", "settled"),
-    "relieved": ("relaxed", "calm"), "peaceful": ("calm", "content"),
-    "hopeful": ("excited", "good"), "connected": ("grateful", "content"), "playful": ("excited", "happy"),
-    "numb": ("disconnected", "flat"), "bored": ("restless", "indifferent"), "indifferent": ("bored", "numb"),
-    "disconnected": ("lonely", "numb"), "unsure": ("numb", "flat"), "okay": ("content", "good"),
-    "sleepy": ("tired", "sluggish"), "burnt out": ("drained", "worn out"), "unmotivated": ("discouraged", "sluggish"),
-    "sluggish": ("sleepy", "worn out"), "worn out": ("drained", "burnt out"),
-    "happy": ("excited", "content"), "flat": ("numb", "down"), "tired": ("drained", "sleepy"),
+    "happy": ("happy", "something good is lifting you"),
+    "flat": ("neutral", "not much of anything right now"),
+    "tired": ("tired", "low on energy"),
 }
 
 
@@ -97,6 +64,7 @@ def _card(entry: Dict, names: Dict) -> Dict:
         "body": entry["body"],
         "situations": [s["text"] for s in entry["situations"]],
         "fact": entry["funFact"],
+        "factSource": entry.get("funFactSource"),
         "actions": entry["actions"],
     }
 
@@ -116,26 +84,17 @@ def _build_words() -> Dict[str, Dict]:
         name = names[entry["id"]]
         if name in _CARD_ONLY:
             mood, hint = _CARD_ONLY[name]
-            words[name] = {"mood": mood, "hint": hint, "example": entry["situations"][0]["text"]}
+            words[name] = {"mood": mood, "hint": hint, "example": entry["situations"][0]["text"], "shape": MOOD_SHAPES[mood]}
         words[name].update(
-            shape=CARD_SHAPES[name],
+            shape=CARD_SHAPES.get(name, words[name]["shape"]),
             # The mood names are broad too, so the page offers closer words.
             broad=entry["level"] == "broad" or name in EMOTION_WORDS,
             card=_card(entry, names),
         )
-    for word, (mood, hint, example) in _MOOD_ONLY.items():
-        words[word] = {"mood": mood, "hint": hint, "example": example, "broad": True, "shape": MOOD_SHAPES[mood]}
-    for word, close in _CLOSE.items():
-        words[word]["close"] = close
     return words
 
 
 WORDS = _build_words()
-
-
-def next_step(word: str) -> Dict:
-    """One thing to try for a ladder word, with why and the source."""
-    return WORDS[_STEP_FROM.get(word, word)]["card"]["actions"][0]
 
 # What the pages need, sent once as a script the browser can keep (see /word-library.js).
 WORD_DATA = {

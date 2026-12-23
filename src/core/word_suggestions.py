@@ -27,7 +27,7 @@ MODEL = "@cf/google/gemma-4-26b-a4b-it"
 TIMEOUT_SECONDS = 15
 MAX_SUGGESTIONS = 3
 
-CARDS = {word: entry["card"] for word, entry in WORDS.items() if "card" in entry}
+CARDS = {word: entry["card"] for word, entry in WORDS.items()}
 
 SYSTEM_PROMPT = """You help college students put a more precise name on a feeling they have already named themselves. You are not a therapist and you never tell a student what they feel.
 
