@@ -140,7 +140,7 @@
         const base = { colour: colourOf(broad), shape: WORDS[broad].shape, soft: LOOSE, word: broad, note: 'Point at a word to see it come into focus.' };
         step(`
             <h1 class="prompt">${capital(broad)} covers a lot. Which word is closer?</h1>
-            <div class="options">${closer.map(w => `<button type="button" class="option-card" data-word="${w}"><b>${w}</b><span>${escapeHTML(WORDS[w].hint)}</span></button>`).join('')}</div>
+            <div class="options">${closer.map(w => `<button type="button" class="option-card" data-word="${w}"><b>${w}</b><span>${escapeHTML(WORDS[w].hint)}</span><small>${escapeHTML(WORDS[w].example)}</small></button>`).join('')}</div>
             <div class="buttons"><button type="button" class="btn quiet" id="back">Back</button><button type="button" class="btn" id="keep">Just “${broad}” is right</button></div>`);
         lens.show(base);
         const options = $('.options');
@@ -163,7 +163,7 @@
 
     // ---- 3. What it's about ----
     function about() {
-        const hint = feeling.own ? 'Your own word' : WORDS[feeling.word].hint;
+        const hint = feeling.own ? 'Your own word.' : `${WORDS[feeling.word].hint}. For example: ${WORDS[feeling.word].example}`;
         const before = changing || {};
         const verb = !changing ? 'Lock in' : before.chosen_word === feeling.word ? 'Keep' : 'Change to';
         feeling.topic = before.topic;
@@ -180,7 +180,7 @@
             <div id="noteHelp"></div>
             <div class="buttons apart"><button type="button" class="btn quiet" id="back">Back</button><button type="button" class="btn primary" id="save">${verb} “${escapeHTML(feeling.word)}”</button></div>
             <p class="small" id="saveStatus" role="status"></p>`);
-        lens.show({ colour: mood(feeling.mood).colour, shape: shapeOf(), soft: 0, word: feeling.word, note: `${capital(hint)}.` });
+        lens.show({ colour: mood(feeling.mood).colour, shape: shapeOf(), soft: 0, word: feeling.word, note: capital(hint) });
         watchForCrisis($('#noteHelp'), `${feeling.word}\n${before.note || ''}`);
         $('#topics').addEventListener('click', (event) => {
             const chip = event.target.closest('.chip');
@@ -249,6 +249,7 @@
             <div id="resultHelp">${level === 'none' ? '' : crisisHTML(level)}</div>
             <h1 class="prompt">You’re feeling ${escapeHTML(word)}.</h1>
             <p class="lead">${escapeHTML(card ? card.definition : own ? 'Your own word, kept just as you said it.' : `${capital(known(word).hint)}.`)}</p>
+            ${own ? '' : `<p class="example">For example: ${escapeHTML(known(word).example)}</p>`}
             <p class="locked-note">Locked in and saved to your patterns.</p>
             <div class="buttons"><button type="button" class="btn" id="change">Change word</button>
                 ${card ? `<button type="button" class="btn quiet" data-card="${word}">What makes it different</button>` : ''}</div>
