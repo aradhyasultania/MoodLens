@@ -429,7 +429,7 @@ main { overflow-x: clip; }
     padding: 28px var(--gutter) 36px;
     border-top: 1px solid var(--line);
 }
-.footer p { max-width: 44em; }
+.footer p { text-wrap: balance; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
