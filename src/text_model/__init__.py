@@ -14,7 +14,7 @@ import os
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterable, List, Optional
+from typing import Iterable, List
 
 import numpy as np
 
@@ -25,8 +25,10 @@ from tokenizers import Tokenizer
 
 FOLDER = Path(__file__).parent
 
-# Below this the model is often wrong, so it says nothing.
-MIN_MOOD_PROBABILITY = 0.4
+# The two likeliest moods must reach this together, or the model says nothing.
+MIN_MOOD_PROBABILITY = 0.5
+# The second mood is offered too when it is at least this share of the first.
+SECOND_MOOD_RATIO = 0.5
 # A missed crisis is worse than an extra help panel; see training/README.md.
 CRISIS_PROBABILITY = 0.5
 
@@ -82,17 +84,36 @@ def _long_enough(texts: Iterable[str]) -> List[str]:
     return [text for text in texts if len(text.split()) >= MIN_WORDS]
 
 
-def read_mood(texts: Iterable[str]) -> Optional[str]:
-    """The mood this writing most likely goes with, or None when unsure."""
+def read_moods(texts: Iterable[str]) -> List[str]:
+    """The mood this writing most likely goes with, then a second one when it is
+    nearly as likely. Empty when unsure."""
     texts = _long_enough(texts)
     if not texts:
-        return None
+        return []
     head = _heads()["mood"]
     scores = embed(texts) @ np.array(head["weights"]).T + np.array(head["bias"])
     odds = np.exp(scores - scores.max(axis=1, keepdims=True))
     chances = (odds / odds.sum(axis=1, keepdims=True)).mean(axis=0)
-    best = int(chances.argmax())
-    return head["labels"][best] if chances[best] >= MIN_MOOD_PROBABILITY else None
+    first, second = np.argsort(chances)[::-1][:2]
+    if chances[first] + chances[second] < MIN_MOOD_PROBABILITY:
+        return []
+    moods = [first, second] if chances[second] >= SECOND_MOOD_RATIO * chances[first] else [first]
+    return [head["labels"][i] for i in moods]
+
+
+@lru_cache(maxsize=1)
+def _word_vectors(words):
+    return embed([f"I feel {word}" for word in words])
+
+
+def rank_words(texts: Iterable[str], words: Iterable[str]) -> List[str]:
+    """The feeling words, closest to this writing first. Empty when there is
+    too little writing to go on."""
+    texts, words = _long_enough(texts), tuple(words)
+    if not texts:
+        return []
+    closeness = _word_vectors(words) @ embed(texts).mean(axis=0)
+    return [words[i] for i in np.argsort(-closeness)]
 
 
 def sounds_like_crisis(texts: Iterable[str]) -> bool:

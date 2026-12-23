@@ -59,6 +59,17 @@ _MOOD_ONLY = {
     "tired": ("tired", "low on energy"),
 }
 
+# Ladder words with no card of their own borrow the next step from a close one.
+_STEP_FROM = {
+    "nervous": "anxious", "worried": "dread", "insecure": "discouraged", "restless": "on edge", "scared": "stressed",
+    "grieving": "sad", "impatient": "irritated", "powerless": "frustrated",
+    "swamped": "overwhelmed", "scattered": "overwhelmed", "stuck": "overwhelmed", "behind": "overwhelmed",
+    "paralyzed": "overwhelmed", "relaxed": "calm", "settled": "calm", "grounded": "calm", "relieved": "calm",
+    "peaceful": "calm", "hopeful": "good", "connected": "grateful", "playful": "excited", "numb": "down",
+    "bored": "down", "indifferent": "down", "disconnected": "lonely", "unsure": "hurt", "okay": "good",
+    "sleepy": "drained", "burnt out": "drained", "unmotivated": "down", "sluggish": "drained", "worn out": "drained",
+}
+
 
 def _card(entry: Dict, names: Dict) -> Dict:
     return {
@@ -100,6 +111,11 @@ def _build_words() -> Dict[str, Dict]:
 
 
 WORDS = _build_words()
+
+
+def next_step(word: str) -> Dict:
+    """One thing to try for a ladder word, with why and the source."""
+    return WORDS[_STEP_FROM.get(word, word)]["card"]["actions"][0]
 
 # What the pages need, sent once as a script the browser can keep (see /word-library.js).
 WORD_DATA = {

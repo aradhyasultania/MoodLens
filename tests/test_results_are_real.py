@@ -6,6 +6,7 @@ import pytest
 
 from moodlens_simplified import app
 from src.core.mood_scoring import ANSWER_POINTS, MOODS, find_feelings
+from src.core.question_prompts import QuestionPrompts
 from src.core.safety import detect_crisis_language
 
 
@@ -46,6 +47,27 @@ def test_journaling_prompts_match_the_mood_the_answers_give(client):
         assert prompts["emotion_category"] == analyze(client, initial)["emotion"]
 
 
+def test_the_page_and_the_scores_offer_the_same_answers():
+    asked = {q["id"]: {o["value"] for o in q["options"]} for q in QuestionPrompts().get_initial_questions()}
+    assert asked == {question: set(options) for question, options in ANSWER_POINTS.items()}
+
+
+def test_answers_saved_before_the_new_questions_still_count():
+    old = {"energy_level": {"high", "moderate", "low"}, "thoughts": {"racing", "flowing", "stuck"},
+           "physical": {"tense", "neutral", "relaxed"}, "feeling_like": {"crying", "screaming", "laughing", "nothing"}}
+    for question, values in old.items():
+        assert values <= set(ANSWER_POINTS[question])
+
+
+@pytest.mark.parametrize("initial,mood", [
+    (("moderate", "racing", "tense", "hiding"), "anxious"),
+    (("low", "foggy", "heavy", "resting"), "tired"),
+    (("moderate", "flowing", "relaxed", "staying"), "calm"),
+])
+def test_new_answers_reach_moods_the_old_ones_missed(client, initial, mood):
+    assert analyze(client, answers(*initial))["emotion"] == mood
+
+
 def test_clear_answers_are_not_called_mixed(client):
     data = analyze(client, answers("high", "flowing", "relaxed", "laughing"))
     assert data["emotion"] == "happy"
@@ -54,9 +76,9 @@ def test_clear_answers_are_not_called_mixed(client):
 
 
 def test_near_tie_offers_both_moods(client):
-    data = analyze(client, answers("low", "stuck", "neutral", "nothing"))
+    data = analyze(client, answers("moderate", "racing", "neutral", "hiding"))
     assert data["analysis_details"]["confidence_level"] == "low"
-    assert {data["emotion"], data["also_possible"]} == {"tired", "overwhelmed"}
+    assert {data["emotion"], data["also_possible"]} == {"anxious", "overwhelmed"}
 
 
 def test_no_input_does_not_invent_a_feeling(client):
@@ -209,3 +231,4 @@ def test_each_mood_carries_its_own_actions(client):
     for mood in moods:
         assert mood["immediate_actions"][0]["instructions"]
         assert mood["short_term_actions"]
+        assert all(word["step"]["text"] and word["step"]["source"]["url"] for word in mood["words"])

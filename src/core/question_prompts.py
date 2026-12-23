@@ -8,259 +8,221 @@ from src.core.mood_scoring import score_answers
 
 class QuestionPrompts:
     def __init__(self):
-        # Initial categorization questions (MCQ to determine emotion category)
+        # Initial categorization questions (MCQ to determine emotion category).
+        # The page shows the text without its emoji. Saved check-ins hold the
+        # values, so keep a value's meaning and add a new one instead.
         self.initial_questions = [
             {
                 'id': 'energy_level',
-                'question': 'Right now, my energy level feels:',
+                'question': 'How much energy do you have right now?',
                 'options': [
-                    {'value': 'high', 'text': '⚡ High', 'emoji': '⚡'},
-                    {'value': 'moderate', 'text': '😌 Moderate', 'emoji': '😌'},
-                    {'value': 'low', 'text': '😴 Low', 'emoji': '😴'}
+                    {'value': 'high', 'text': '⚡ A lot', 'emoji': '⚡'},
+                    {'value': 'moderate', 'text': '😌 Some', 'emoji': '😌'},
+                    {'value': 'low', 'text': '😴 Hardly any', 'emoji': '😴'}
                 ],
                 'category': 'physical'
             },
             {
                 'id': 'thoughts',
-                'question': 'My thoughts are:',
+                'question': 'What is your mind doing?',
                 'options': [
-                    {'value': 'racing', 'text': '🌪️ Racing', 'emoji': '🌪️'},
-                    {'value': 'flowing', 'text': '🌊 Flowing', 'emoji': '🌊'},
-                    {'value': 'stuck', 'text': '🧊 Stuck', 'emoji': '🧊'}
+                    {'value': 'racing', 'text': '🌪️ Jumping from one thing to the next', 'emoji': '🌪️'},
+                    {'value': 'flowing', 'text': '🌊 Clear and easy', 'emoji': '🌊'},
+                    {'value': 'stuck', 'text': '🧊 Stuck, can’t get going', 'emoji': '🧊'},
+                    {'value': 'foggy', 'text': '🌫️ Slow or foggy', 'emoji': '🌫️'}
                 ],
                 'category': 'mental'
             },
             {
                 'id': 'physical',
-                'question': 'Physically, I feel:',
+                'question': 'How does your body feel?',
                 'options': [
-                    {'value': 'tense', 'text': '😰 Tense', 'emoji': '😰'},
-                    {'value': 'neutral', 'text': '😐 Neutral', 'emoji': '😐'},
-                    {'value': 'relaxed', 'text': '😌 Relaxed', 'emoji': '😌'}
+                    {'value': 'tense', 'text': '😰 Tense or restless', 'emoji': '😰'},
+                    {'value': 'heavy', 'text': '🪨 Heavy', 'emoji': '🪨'},
+                    {'value': 'relaxed', 'text': '😌 Loose and comfortable', 'emoji': '😌'},
+                    {'value': 'neutral', 'text': '😐 Nothing special', 'emoji': '😐'}
                 ],
                 'category': 'physical'
             },
             {
                 'id': 'feeling_like',
-                'question': 'I feel most like:',
+                'question': 'What do you feel like doing?',
                 'options': [
-                    {'value': 'crying', 'text': '😢 Crying', 'emoji': '😢'},
-                    {'value': 'screaming', 'text': '😤 Screaming', 'emoji': '😤'},
-                    {'value': 'laughing', 'text': '😊 Laughing', 'emoji': '😊'},
-                    {'value': 'nothing', 'text': '😶 Nothing', 'emoji': '😶'}
+                    {'value': 'laughing', 'text': '😊 Laughing or sharing good news', 'emoji': '😊'},
+                    {'value': 'staying', 'text': '🌿 Staying right where I am', 'emoji': '🌿'},
+                    {'value': 'crying', 'text': '😢 Crying or being comforted', 'emoji': '😢'},
+                    {'value': 'screaming', 'text': '😤 Snapping at someone or shouting', 'emoji': '😤'},
+                    {'value': 'hiding', 'text': '🙈 Avoiding it all', 'emoji': '🙈'},
+                    {'value': 'resting', 'text': '🛏️ Lying down', 'emoji': '🛏️'},
+                    {'value': 'nothing', 'text': '😶 Nothing in particular', 'emoji': '😶'}
                 ],
                 'category': 'emotional'
             }
         ]
         
-        # Directed journaling prompts based on emotion category
+        # Directed journaling prompts based on emotion category. The first two
+        # ask what happened and what it means, without telling the student how
+        # they feel. The third looks ahead, so it isn't read as a feeling now
+        # (see PROMPTS_NOT_ABOUT_NOW in emotion_detector.py).
         self.journaling_prompts = {
             'anxious': [
                 {
                     'id': 'anxious_1',
-                    'question': 'What specific thoughts are racing through your mind right now?',
-                    'placeholder': 'Type whatever comes to mind...',
-                    'category': 'thoughts'
+                    'question': 'What’s coming up, or still up in the air, that’s on your mind?',
+                    'placeholder': 'Lab results on Thursday, a text with no reply...',
+                    'category': 'triggers'
                 },
                 {
-                    'id': 'anxious_2', 
-                    'question': 'What are you most worried about today?',
-                    'placeholder': 'Describe what\'s making you feel worried...',
+                    'id': 'anxious_2',
+                    'question': 'What are you afraid might happen?',
+                    'placeholder': 'The version your mind keeps replaying...',
                     'category': 'worries'
                 },
                 {
                     'id': 'anxious_3',
-                    'question': 'Where do you feel tension in your body?',
-                    'placeholder': 'Describe any physical sensations...',
-                    'category': 'physical'
-                },
-                {
-                    'id': 'anxious_4',
-                    'question': 'What would help you feel more calm right now?',
-                    'placeholder': 'What do you think you need?',
-                    'category': 'needs'
+                    'question': 'What’s one part of this you can do something about?',
+                    'placeholder': 'Even a small part counts...',
+                    'category': 'action'
                 }
             ],
             'sad': [
                 {
                     'id': 'sad_1',
-                    'question': 'What\'s making you feel sad or down today?',
-                    'placeholder': 'Describe what\'s contributing to these feelings...',
+                    'question': 'What happened, today or lately, that’s weighing on you?',
+                    'placeholder': 'A call from home, an empty weekend...',
                     'category': 'triggers'
                 },
                 {
                     'id': 'sad_2',
-                    'question': 'How is this sadness showing up in your body?',
-                    'placeholder': 'Describe any physical sensations...',
-                    'category': 'physical'
+                    'question': 'What do you miss, or wish had gone differently?',
+                    'placeholder': 'A person, a place, how something ended...',
+                    'category': 'meaning'
                 },
                 {
                     'id': 'sad_3',
-                    'question': 'What do you wish someone understood about how you\'re feeling?',
-                    'placeholder': 'What would you want others to know?',
-                    'category': 'expression'
-                },
-                {
-                    'id': 'sad_4',
-                    'question': 'What usually helps you feel better when you\'re sad?',
-                    'placeholder': 'Think of things that have helped before...',
-                    'category': 'coping'
+                    'question': 'Who or what could make the next hour a little easier?',
+                    'placeholder': 'A person, a song, some fresh air...',
+                    'category': 'needs'
                 }
             ],
             'frustrated': [
                 {
                     'id': 'frustrated_1',
-                    'question': 'What\'s frustrating you most right now?',
-                    'placeholder': 'Describe what\'s making you feel frustrated...',
+                    'question': 'What happened, and who or what got in the way?',
+                    'placeholder': 'My lab partner didn’t show up again...',
                     'category': 'triggers'
                 },
                 {
                     'id': 'frustrated_2',
-                    'question': 'How is this frustration showing up in your body?',
-                    'placeholder': 'Describe any physical sensations...',
-                    'category': 'physical'
+                    'question': 'What felt unfair or out of your control about it?',
+                    'placeholder': 'I did my part and still lost the points...',
+                    'category': 'meaning'
                 },
                 {
                     'id': 'frustrated_3',
-                    'question': 'What do you wish you could do about this situation?',
-                    'placeholder': 'What action would you like to take?',
+                    'question': 'What would you want to say or change, if you could?',
+                    'placeholder': 'Nobody else will read this...',
                     'category': 'action'
-                },
-                {
-                    'id': 'frustrated_4',
-                    'question': 'What\'s preventing you from feeling better about this?',
-                    'placeholder': 'What obstacles do you see?',
-                    'category': 'barriers'
                 }
             ],
             'overwhelmed': [
                 {
                     'id': 'overwhelmed_1',
-                    'question': 'What feels like too much right now?',
-                    'placeholder': 'Describe what\'s overwhelming you...',
+                    'question': 'What’s on your plate right now? List as much as you like.',
+                    'placeholder': 'Essay, shift tonight, laundry, call Mom...',
                     'category': 'triggers'
                 },
                 {
                     'id': 'overwhelmed_2',
-                    'question': 'What thoughts keep getting stuck in your head?',
-                    'placeholder': 'Describe any repetitive or stuck thoughts...',
-                    'category': 'thoughts'
+                    'question': 'Which one is weighing on you the most, and why?',
+                    'placeholder': 'The one you keep avoiding...',
+                    'category': 'meaning'
                 },
                 {
                     'id': 'overwhelmed_3',
-                    'question': 'What would it look like if things felt manageable?',
-                    'placeholder': 'Describe what manageable would feel like...',
-                    'category': 'vision'
-                },
-                {
-                    'id': 'overwhelmed_4',
-                    'question': 'What\'s one small thing you could do to feel less overwhelmed?',
-                    'placeholder': 'Think of something small and doable...',
+                    'question': 'What could wait, or be handed to someone else?',
+                    'placeholder': 'Anything that isn’t due today...',
                     'category': 'action'
                 }
             ],
             'calm': [
                 {
                     'id': 'calm_1',
-                    'question': 'What\'s contributing to this sense of calm?',
-                    'placeholder': 'Describe what\'s helping you feel peaceful...',
+                    'question': 'What’s helped today feel steady?',
+                    'placeholder': 'A slow morning, a finished assignment...',
                     'category': 'sources'
                 },
                 {
                     'id': 'calm_2',
-                    'question': 'How does this calm feeling show up in your body?',
-                    'placeholder': 'Describe the physical sensations of calm...',
-                    'category': 'physical'
+                    'question': 'What’s different from a harder day?',
+                    'placeholder': 'Sleep, people, a lighter schedule...',
+                    'category': 'meaning'
                 },
                 {
                     'id': 'calm_3',
-                    'question': 'What would you like to do with this peaceful energy?',
-                    'placeholder': 'How would you like to use this calm feeling?',
+                    'question': 'What would you like to do with this time?',
+                    'placeholder': 'Something you enjoy, or nothing at all...',
                     'category': 'intention'
-                },
-                {
-                    'id': 'calm_4',
-                    'question': 'What helps you maintain this sense of balance?',
-                    'placeholder': 'What practices or habits support this?',
-                    'category': 'maintenance'
                 }
             ],
             'happy': [
                 {
                     'id': 'happy_1',
-                    'question': 'What\'s making you feel happy or energized today?',
-                    'placeholder': 'Describe what\'s bringing you joy...',
+                    'question': 'What happened that felt good?',
+                    'placeholder': 'Good news, a great conversation...',
                     'category': 'sources'
                 },
                 {
                     'id': 'happy_2',
-                    'question': 'How is this happiness showing up in your body?',
-                    'placeholder': 'Describe the physical sensations of joy...',
-                    'category': 'physical'
+                    'question': 'What did it mean to you?',
+                    'placeholder': 'Why this one mattered...',
+                    'category': 'meaning'
                 },
                 {
                     'id': 'happy_3',
-                    'question': 'What would you like to do with this positive energy?',
-                    'placeholder': 'How would you like to channel this happiness?',
-                    'category': 'intention'
-                },
-                {
-                    'id': 'happy_4',
-                    'question': 'Who would you like to share this good feeling with?',
-                    'placeholder': 'Think of people who would appreciate this...',
+                    'question': 'Who would you like to tell?',
+                    'placeholder': 'Someone who would be glad to hear it...',
                     'category': 'connection'
                 }
             ],
             'neutral': [
                 {
                     'id': 'neutral_1',
-                    'question': 'What does this neutral feeling feel like to you?',
-                    'placeholder': 'Describe what neutral means for you right now...',
-                    'category': 'experience'
-                },
-                {
-                    'id': 'neutral_2',
-                    'question': 'What\'s happening around you that might be contributing to this?',
-                    'placeholder': 'Describe your current environment or situation...',
+                    'question': 'What did the last few hours look like?',
+                    'placeholder': 'Class, lunch, back to my room...',
                     'category': 'context'
                 },
                 {
-                    'id': 'neutral_3',
-                    'question': 'What would you like to feel instead?',
-                    'placeholder': 'What emotion would you prefer right now?',
-                    'category': 'preference'
+                    'id': 'neutral_2',
+                    'question': 'If something was sitting underneath “fine”, what might it be?',
+                    'placeholder': 'It’s okay if there’s nothing there...',
+                    'category': 'meaning'
                 },
                 {
-                    'id': 'neutral_4',
-                    'question': 'What might help you feel more connected or engaged?',
-                    'placeholder': 'What could help you feel more alive?',
-                    'category': 'engagement'
+                    'id': 'neutral_3',
+                    'question': 'What’s one thing you’d like from the rest of today?',
+                    'placeholder': 'Something small is enough...',
+                    'category': 'intention'
                 }
             ],
             'tired': [
                 {
                     'id': 'tired_1',
-                    'question': 'What\'s contributing to this feeling of exhaustion?',
-                    'placeholder': 'Describe what\'s draining your energy...',
+                    'question': 'What have the last few days looked like, sleep included?',
+                    'placeholder': 'Up until 3, class at 9, then work...',
                     'category': 'sources'
                 },
                 {
                     'id': 'tired_2',
-                    'question': 'How does this tiredness show up in your body?',
-                    'placeholder': 'Describe the physical sensations of fatigue...',
-                    'category': 'physical'
+                    'question': 'Is it more your body that’s tired, or are you worn down by something?',
+                    'placeholder': 'Legs are fine, but I’m done with people...',
+                    'category': 'meaning'
                 },
                 {
                     'id': 'tired_3',
-                    'question': 'What would true rest look like for you right now?',
-                    'placeholder': 'Describe what rest would feel like...',
-                    'category': 'needs'
-                },
-                {
-                    'id': 'tired_4',
-                    'question': 'What\'s preventing you from getting the rest you need?',
-                    'placeholder': 'What obstacles are in the way?',
-                    'category': 'barriers'
+                    'question': 'What’s one thing you could skip, move or say no to?',
+                    'placeholder': 'A meeting, a favor, one more episode...',
+                    'category': 'action'
                 }
             ]
         }

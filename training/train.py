@@ -32,7 +32,7 @@ GOEMOTIONS_TO_MOOD = {
     "neutral": ["neutral"],
 }
 PER_MOOD = 1000
-OWN_EXAMPLE_WEIGHT = 10
+OWN_EXAMPLE_WEIGHT = 20
 
 
 def read_examples(name):
@@ -82,7 +82,7 @@ def main():
         np.vstack([mood_vectors, reddit_vectors]),
         np.array(mood_labels + reddit.mood.tolist()),
         [OWN_EXAMPLE_WEIGHT] * len(mood_labels) + [1] * len(reddit),
-        C=2, class_weight="balanced",
+        C=1, class_weight="balanced",
     )
     is_risk = np.array([label == "risk" for label in crisis_labels])
     crisis = fit(

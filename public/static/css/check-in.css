@@ -264,6 +264,8 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
 .locked-word { padding-top: 0; border-top: 0; }
 .locked-word:focus { outline: none; }
 .locked-word .btn { margin-top: 22px; }
+.next-step { margin-top: 32px; }
+.next-step .section-note { margin: 8px 0 0; }
 /* Stays in reach while the student looks through the words. */
 .lock-bar {
     position: sticky;

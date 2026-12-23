@@ -20,15 +20,17 @@ ANSWER_POINTS: Dict[str, Dict[str, Dict[str, int]]] = {
     "energy_level": {
         "high": {"happy": 2, "anxious": 1, "frustrated": 1},
         "moderate": {"calm": 1, "neutral": 1},
-        "low": {"tired": 3, "sad": 1},
+        "low": {"tired": 2, "sad": 1},
     },
     "thoughts": {
         "racing": {"anxious": 2, "overwhelmed": 2},
         "flowing": {"calm": 2, "happy": 1},
-        "stuck": {"overwhelmed": 3, "sad": 1},
+        "stuck": {"overwhelmed": 3, "frustrated": 1, "sad": 1},
+        "foggy": {"tired": 2, "neutral": 1},
     },
     "physical": {
         "tense": {"anxious": 2, "frustrated": 2, "overwhelmed": 1},
+        "heavy": {"sad": 2, "tired": 2},
         "neutral": {"neutral": 1},
         "relaxed": {"calm": 2, "happy": 1},
     },
@@ -36,6 +38,9 @@ ANSWER_POINTS: Dict[str, Dict[str, Dict[str, int]]] = {
         "crying": {"sad": 4, "overwhelmed": 1},
         "screaming": {"frustrated": 4, "overwhelmed": 1},
         "laughing": {"happy": 4, "calm": 1},
+        "staying": {"calm": 4, "happy": 1},
+        "hiding": {"anxious": 3, "overwhelmed": 3},
+        "resting": {"tired": 4},
         "nothing": {"neutral": 2, "tired": 1},
     },
 }
