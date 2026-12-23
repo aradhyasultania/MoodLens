@@ -434,8 +434,6 @@ main { overflow-x: clip; }
 @keyframes bloom { from { transform: scale(0); } }
 
 /* Headings sharpen one word at a time as they scroll in (class set by script). */
-.focus-read span { transition: filter 0.6s, opacity 0.6s; }
-.focus-read .soft { filter: blur(0.14em); opacity: 0.3; }
 
 .footer {
     display: flex;

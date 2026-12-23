@@ -33,8 +33,6 @@
     let current = 0;
     let stage = 0;
     let frame = 0;
-    let timer = 0;
-    let playing = !still;
 
     const heroShape = Shape.live($('heroShape'), FEELINGS[0].shape, { follow: hero, soft: 5.7 });
 
@@ -71,7 +69,6 @@
 
     function rack() {
         cancelAnimationFrame(frame);
-        clearTimeout(timer);
         if (still) {
             ring.value = 100;
             render();
@@ -84,7 +81,6 @@
             ring.value = (p - Math.sin(p * Math.PI * 6) / (Math.PI * 6)) * 100;
             render();
             if (p < 1) frame = requestAnimationFrame(tick);
-            else if (playing) timer = setTimeout(next, 2400);
         };
         frame = requestAnimationFrame(tick);
     }
@@ -95,29 +91,12 @@
         rack();
     }
 
-    function setPlaying(value) {
-        playing = value;
-        $('pauseHero').textContent = value ? 'Pause' : 'Play';
-        heroShape.pause(!value);
-        if (!value) {
-            cancelAnimationFrame(frame);
-            clearTimeout(timer);
-        }
-    }
-
     ring.addEventListener('input', () => {
-        // The student has taken over: stop the tour, keep the shape alive.
-        setPlaying(false);
-        heroShape.pause(false);
+        // The student has taken over.
+        cancelAnimationFrame(frame);
         render();
     });
     $('nextFeeling').addEventListener('click', next);
-    $('pauseHero').addEventListener('click', () => {
-        const play = !playing;
-        setPlaying(play);
-        if (play) next();
-    });
-    $('pauseHero').hidden = still;
 
     // ---- Four steps: each shape is a little sharper than the last ----
     document.querySelectorAll('.how li').forEach(li => {
@@ -129,7 +108,6 @@
             focus.disconnect();
         }, { threshold: 0.5 });
         focus.observe(holder);
-        li.addEventListener('pointerenter', () => live.pulse(1.6));
     });
 
     // ---- Word bands ----
@@ -141,7 +119,7 @@
     };
     document.querySelectorAll('.word-band').forEach(band => {
         const holder = band.querySelector('.word-shape');
-        const live = Shape.live(holder, MOOD_SHAPES[holder.dataset.mood], { follow: band });
+        holder.innerHTML = Shape.shapeSVG(MOOD_SHAPES[holder.dataset.mood]);
         const words = band.querySelectorAll('.word-line button');
         words.forEach(btn => {
             const show = () => {
@@ -149,7 +127,6 @@
                 words.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
                 const text = btn.textContent;
                 band.querySelector('.word-hint').textContent = `${text.charAt(0).toUpperCase()}${text.slice(1)}: ${btn.dataset.hint}`;
-                live.pulse(2);
             };
             btn.addEventListener('click', show);
             btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
@@ -167,8 +144,8 @@
     const MONTH = 'homesick,,worried,settled,,proud,drained,,swamped,irritated,,relieved,excited,bored,lonely,swamped,,settled,homesick,,proud,irritated,swamped,,drained,relieved,,swamped'.split(',');
     const grid = $('monthGrid');
     grid.innerHTML = MONTH.map((word, i) => word
-        ? `<div class="mood-${DAYS[word][0]}" data-word="${word}" style="--i: ${i}">${Shape.shapeSVG(DAYS[word][1])}</div>`
-        : `<div class="none" style="--i: ${i}"></div>`).join('');
+        ? `<div class="mood-${DAYS[word][0]}" data-word="${word}">${Shape.shapeSVG(DAYS[word][1])}</div>`
+        : `<div class="none"></div>`).join('');
     // The word shows only while a shape is pointed at. A tapped one stays until the next tap.
     function showDay(day) {
         const word = $('monthWord');
@@ -188,30 +165,6 @@
         const live = Shape.live(el, crowd[i], { follow: $('closing') });
         el.addEventListener('pointerenter', () => live.pulse(3));
     });
-
-    // ---- Scrolling in: headings sharpen word by word, the rest starts moving ----
-    if (!still) {
-        const headings = [...document.querySelectorAll('.focus-read')];
-        headings.forEach(h => {
-            h.innerHTML = h.textContent.trim().split(/\s+/).map(word => `<span>${word}</span>`).join(' ');
-        });
-        const read = () => headings.forEach(h => {
-            const p = (innerHeight * 0.92 - h.getBoundingClientRect().top) / (innerHeight * 0.4);
-            [...h.children].forEach((word, i, all) => word.classList.toggle('soft', i / all.length > p));
-        });
-        addEventListener('scroll', read, { passive: true });
-        read();
-
-        const seen = new IntersectionObserver((entries) => entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.remove('waiting');
-            seen.unobserve(entry.target);
-        }), { threshold: 0.3 });
-        document.querySelectorAll('.how li, .word-band, .month-grid').forEach(el => {
-            el.classList.add('waiting');
-            seen.observe(el);
-        });
-    }
 
     render();
     rack();
