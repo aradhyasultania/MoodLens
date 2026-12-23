@@ -285,9 +285,11 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
 .locked-word .btn { margin-top: 22px; }
 /* The action is the main thing on the page after the word itself. */
 .next-step { padding: clamp(24px, 3vw, 36px); background: var(--mood); border-radius: var(--radius); }
-.next-step h2 { font-size: 1.125rem; font-weight: 600; }
+.next-step h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.next-step h3 { margin-bottom: 4px; font-size: 1rem; font-weight: 700; }
+.next-source { margin-top: 10px; font-size: 0.9rem; }
 .next-action { margin: 10px 0 14px; font-size: clamp(1.7rem, 2.8vw, 2.4rem); font-weight: 700; line-height: 1.12; letter-spacing: -0.035em; text-wrap: balance; }
-.next-step .ask { margin: 24px 0 0; }
+.next-step .ask { margin: 22px 0 26px; }
 .next-step .btn { margin-top: 0; }
 .saved-note { margin: 20px 0 32px; }
 .link { min-height: 44px; font-weight: 600; text-decoration: underline; background: none; border: none; cursor: pointer; }

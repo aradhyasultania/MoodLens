@@ -1316,10 +1316,12 @@
                 <h1 class="prompt">You’re feeling ${escapeHTML(word)}.</h1>
                 <p class="lead">${escapeHTML(hint[0].toUpperCase() + hint.slice(1))}.</p>
                 <div class="next-step mood-${MOOD_COLOUR[mood] || 'grey'}">
-                    <h2>One thing to try next</h2>
+                    <h2>One thing to try when you’re feeling ${escapeHTML(word)}</h2>
                     <p class="next-action">${escapeHTML(step.text)}</p>
-                    <p>${escapeHTML(step.why)} <a href="${escapeHTML(step.source.url)}" target="_blank" rel="noopener">${escapeHTML(step.source.title)}</a></p>
                     <div class="ask" id="tried"></div>
+                    <h3>Why it might help</h3>
+                    <p>${escapeHTML(step.why)}</p>
+                    <p class="next-source">Source: <a href="${escapeHTML(step.source.url)}" target="_blank" rel="noopener">${escapeHTML(step.source.title)}</a></p>
                 </div>
                 <p class="saved-note">${saved ? 'Saved to your patterns.' : 'This didn’t save. Your browser may be blocking storage for this site.'} <button type="button" class="link" onclick="changeWord()">Change word</button></p>`;
             document.getElementById('aboutWord').innerHTML = `
