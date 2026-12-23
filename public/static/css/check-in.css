@@ -3,10 +3,9 @@
 .step { display: none; }
 .step.active { display: block; }
 .refocus { animation: focus-in 0.45s ease-out; }
-/* Steps slide in from the way the student is going. Support lines don't. */
-.flow .step.active > :not(#initialOptionsGrid, .help-panel, :has(.help-panel)) { animation: slide-in 0.45s var(--settle); }
-.flow .step.active > .refocus:not(:has(.help-panel)) { animation: slide-in 0.45s var(--settle), focus-in 0.45s ease-out; }
-#nextInitialBtn:not(:disabled), #lockButton:not(:disabled) { animation: ready 0.4s ease-out; }
+/* Steps ease in from the way the student is going. Support lines don't. */
+.flow .step.active > :not(.help-panel, :has(.help-panel)) { animation: slide-in 0.25s var(--settle); }
+.flow .step.active > .refocus:not(:has(.help-panel)) { animation: slide-in 0.25s var(--settle); }
 
 /* ---- Hero ---- */
 .hero {
@@ -279,7 +278,7 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
 .word-chip small { margin-top: 4px; font-size: 1rem; color: var(--muted); }
 .word-chip em { font-style: normal; font-weight: 600; }
 .word-chip .closest { order: -1; align-self: flex-start; padding: 3px 12px; margin-bottom: 6px; font-size: 1rem; color: var(--ink); background: var(--ground); border-radius: 999px; }
-.word-chip small { transition: color 0.25s; }
+.word-chip small { transition: color 0.15s; }
 .word-chip[aria-pressed="true"] { color: #fff; }
 .word-chip[aria-pressed="true"] small { color: #D8D6E0; }
 .ai-help { margin-top: 28px; }
