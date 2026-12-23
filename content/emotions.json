@@ -2,7 +2,7 @@
   "version": "1.1.0",
   "fallbackAction": {
     "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
-    "why": "Daily slow breathing with long exhales lowered anxiety and improved mood in a month-long study.",
+    "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
     "source": {
       "title": "Balban et al. 2023, Brief structured respiration practices",
       "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
@@ -70,7 +70,7 @@
       "actions": [
         {
           "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
-          "why": "Daily slow breathing with long exhales lowered anxiety and improved mood in a month-long study.",
+          "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
           "source": {
             "title": "Balban et al. 2023, Brief structured respiration practices",
             "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
@@ -117,7 +117,7 @@
           "text": "A friend left you on read and you keep guessing why."
         }
       ],
-      "funFact": "The body's racing-heart response to anxiety is the same one it uses for excitement.",
+      "funFact": "Nerves and excitement feel alike in the body. Both rev you up, which is why your heart can race for either.",
       "actions": [
         {
           "text": "Tell yourself the racing heart is your body getting ready, not a sign you'll fail.",
@@ -129,13 +129,17 @@
         },
         {
           "text": "Pick a 30-minute \"worry time\" later today. When a worry pops up, park it until then.",
-          "why": "Saving worries for a set time cut how much of the day people spent worrying.",
+          "why": "People who worried a lot had less daily worry after four weeks of limiting when and where they worried.",
           "source": {
             "title": "Borkovec et al. 1983, Stimulus control applications to the treatment of worry",
             "url": "https://doi.org/10.1016/0005-7967(83)90206-1"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Brooks 2014, Get excited",
+        "url": "https://doi.org/10.1037/a0035325"
+      }
     },
     {
       "id": "overwhelmed",
@@ -168,7 +172,7 @@
           "text": "Family news hits during finals week."
         }
       ],
-      "funFact": "Working memory holds only a handful of things at once, so a long mental to-do list can feel like a jammed printer.",
+      "funFact": "Your mind can hold only about three to five things at once, so a long to-do list is hard to keep in your head.",
       "actions": [
         {
           "text": "Write the one next step as \"When ___, I will ___.\" (\"When I finish lunch, I will open the lab report.\")",
@@ -180,13 +184,17 @@
         },
         {
           "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
-          "why": "Daily slow breathing with long exhales lowered anxiety and improved mood in a month-long study.",
+          "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
           "source": {
             "title": "Balban et al. 2023, Brief structured respiration practices",
             "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Cowan 2001, The magical number 4 in short-term memory",
+        "url": "https://doi.org/10.1017/S0140525X01003922"
+      }
     },
     {
       "id": "dread",
@@ -231,10 +239,10 @@
         },
         {
           "text": "Write about it for 15 minutes, just for you, then close the page.",
-          "why": "Writing about hard feelings for a few days improved health and mood in many studies.",
+          "why": "Across 146 studies, writing about hard feelings helped a little on average.",
           "source": {
-            "title": "Pennebaker 1997, Writing about emotional experiences",
-            "url": "https://doi.org/10.1111/j.1467-9280.1997.tb00403.x"
+            "title": "Frattaroli 2006, Experimental disclosure and its moderators",
+            "url": "https://doi.org/10.1037/0033-2909.132.6.823"
           }
         }
       ]
@@ -263,17 +271,17 @@
         },
         {
           "topic": "classes",
-          "text": "Everyone in your study group already has an internship."
+          "text": "Everyone in your study group has an internship, and they keep asking about yours."
         }
       ],
       "funFact": "Being watched can help on easy, well-practised tasks but hurts on hard, new ones. Psychologists call this social facilitation.",
       "actions": [
         {
           "text": "Write for 10 minutes about a value that matters to you outside of grades.",
-          "why": "Writing about your values before a stressful test helped students, especially those under pressure.",
+          "why": "Across 144 studies in schools and colleges, writing about personal values helped students a little.",
           "source": {
-            "title": "Cohen & Sherman 2014, The psychology of change: self-affirmation",
-            "url": "https://doi.org/10.1146/annurev-psych-010213-115137"
+            "title": "Escobar-Soler et al. 2023, Self-affirmation in educational settings",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10779329/"
           }
         },
         {
@@ -284,14 +292,18 @@
             "url": "https://doi.org/10.1177/0146167212445599"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Principles of Social Psychology, Working together (free textbook)",
+        "url": "https://opentextbc.ca/socialpsychology/chapter/group-process-the-pluses-and-minuses-of-working-together/"
+      }
     },
     {
       "id": "on-edge",
       "name": "On edge",
       "category": "stressed",
       "level": "precise",
-      "definition": "Jumpy and tense, like you're waiting for something to go wrong, without knowing what.",
+      "definition": "Jumpy and tense, as if something could go wrong at any moment.",
       "neighbours": [
         {
           "id": "anxious",
@@ -313,7 +325,7 @@
           "text": "Too much coffee the morning of a test."
         }
       ],
-      "funFact": "Caffeine can produce the same jittery body signals as anxiety, and people sometimes mistake one for the other.",
+      "funFact": "A lot of caffeine, about five cups of coffee, can raise anxiety even in people without an anxiety disorder.",
       "actions": [
         {
           "text": "Take a 10 to 20 minute walk, or any movement you like.",
@@ -325,13 +337,17 @@
         },
         {
           "text": "Protect tonight's sleep: aim for a regular bedtime instead of a late scroll.",
-          "why": "Sleep helps the brain take the sting out of emotional memories.",
+          "why": "Across 154 studies, losing sleep left people more anxious and less cheerful.",
           "source": {
-            "title": "Walker & van der Helm 2009, Overnight therapy? The role of sleep in emotional brain processing",
-            "url": "https://doi.org/10.1037/a0016570"
+            "title": "Palmer et al. 2023, Sleep loss and emotion",
+            "url": "https://doi.org/10.1037/bul0000410"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Klevebrant & Frick 2022, Effects of caffeine on anxiety",
+        "url": "https://doi.org/10.1016/j.genhosppsych.2021.11.005"
+      }
     },
     {
       "id": "down",
@@ -357,14 +373,14 @@
       "situations": [
         {
           "topic": "classes",
-          "text": "Midway through the semester and nothing feels exciting."
+          "text": "Nothing is really wrong this week, but everything feels heavier."
         },
         {
           "topic": "home",
-          "text": "A grey week when you haven't talked to family."
+          "text": "It's a grey Sunday, and you'd rather stay in bed all day."
         }
       ],
-      "funFact": "With low mood, action often has to come first and the better mood follows, so waiting to \"feel like it\" can keep you stuck.",
+      "funFact": "With low mood, doing something can come first and the better mood after. A treatment for depression that works is built on this idea.",
       "actions": [
         {
           "text": "Do one small thing you used to enjoy, even if you don't feel like it yet.",
@@ -382,22 +398,26 @@
             "url": "https://doi.org/10.1136/bjsports-2022-106195"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Ekers et al. 2014, Behavioural activation for depression",
+        "url": "https://doi.org/10.1371/journal.pone.0100100"
+      }
     },
     {
       "id": "sad",
       "name": "Sad",
       "category": "low",
       "level": "precise",
-      "definition": "A heavy, aching feeling after losing something or someone that mattered.",
+      "definition": "Unhappy, often because you lost something or someone that mattered, or something went wrong.",
       "neighbours": [
         {
           "id": "disappointed",
-          "difference": "Disappointed is about a hope that fell through; sad is about a loss."
+          "difference": "Disappointed is about a hope that fell through; sad is wider, and often about a loss."
         },
         {
           "id": "lonely",
-          "difference": "Lonely is sadness about missing connection specifically."
+          "difference": "Lonely is about missing connection; sad can be about any loss."
         },
         {
           "id": "down",
@@ -415,14 +435,14 @@
           "text": "Your childhood pet died while you were at school."
         }
       ],
-      "funFact": "Sad moods can make people pay closer attention to detail.",
+      "funFact": "Low moods can be useful. In some experiments, people in a sad mood remembered more and made fewer mistakes when judging things.",
       "actions": [
         {
           "text": "Write about it for 15 minutes, just for you, then close the page.",
-          "why": "Writing about hard feelings for a few days improved health and mood in many studies.",
+          "why": "Across 146 studies, writing about hard feelings helped a little on average.",
           "source": {
-            "title": "Pennebaker 1997, Writing about emotional experiences",
-            "url": "https://doi.org/10.1111/j.1467-9280.1997.tb00403.x"
+            "title": "Frattaroli 2006, Experimental disclosure and its moderators",
+            "url": "https://doi.org/10.1037/0033-2909.132.6.823"
           }
         },
         {
@@ -433,7 +453,11 @@
             "url": "https://doi.org/10.1037/emo0000555"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Forgas 2013, Don't worry, be sad!",
+        "url": "https://doi.org/10.1177/0963721412474458"
+      }
     },
     {
       "id": "lonely",
@@ -452,7 +476,7 @@
         },
         {
           "id": "sad",
-          "difference": "Sad is about a loss; lonely is about a need that isn't being met."
+          "difference": "Sad is often about a loss; lonely is about a need that isn't being met."
         }
       ],
       "body": "Heaviness, an empty feeling, scrolling more, nights that feel long.",
@@ -470,21 +494,25 @@
       "actions": [
         {
           "text": "Send one message to someone you'd like to hear from.",
-          "why": "Loneliness can make others seem less friendly than they are. One real message tests that.",
+          "why": "People underestimate how much others appreciate hearing from them.",
           "source": {
-            "title": "Masi et al. 2011, A meta-analysis of interventions to reduce loneliness",
-            "url": "https://doi.org/10.1177/1088868310377394"
+            "title": "Liu et al. 2022, The surprise of reaching out",
+            "url": "https://doi.org/10.1037/pspi0000402"
           }
         },
         {
           "text": "Do something small for someone else: buy a coffee, offer notes.",
-          "why": "Spending on others boosted happiness more than spending on yourself.",
+          "why": "In an experiment with 712 students, those who bought something for a person in need felt happier than those who bought something for themselves.",
           "source": {
-            "title": "Dunn, Aknin & Norton 2008, Spending money on others promotes happiness",
-            "url": "https://doi.org/10.1126/science.1150952"
+            "title": "Aknin et al. 2020, Does spending money on others promote happiness?",
+            "url": "https://doi.org/10.1037/pspa0000191"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Hawkley & Cacioppo 2010, Loneliness matters",
+        "url": "https://doi.org/10.1007/s12160-010-9210-8"
+      }
     },
     {
       "id": "homesick",
@@ -499,39 +527,43 @@
         },
         {
           "id": "sad",
-          "difference": "Sad is about a loss; homesick is about distance from something you still have."
+          "difference": "Sad is often about something lost; homesick is about distance from something you still have."
         }
       ],
       "body": "Lump in the throat, low appetite or comfort eating, trouble focusing.",
       "situations": [
         {
           "topic": "home",
-          "text": "You smell your family's cooking in a dining hall and your chest aches."
+          "text": "The dining hall smells like your family's cooking, and your chest aches."
         },
         {
           "topic": "friends",
-          "text": "Your hometown friends post a group photo without you."
+          "text": "Your friends back home post from your old hangout, and you wish you were there."
         }
       ],
-      "funFact": "Homesickness is very common in first-year students and usually fades as new routines and friendships form.",
+      "funFact": "Homesickness is very common in first-year students. In one study, it eased a little on average over the first semester.",
       "actions": [
         {
           "text": "Plan a regular call home, and one thing to try on campus this week.",
-          "why": "Research on homesickness finds it usually eases as students build routines and ties in the new place.",
+          "why": "In one study, homesick first-years had a harder time with people on campus, so it's worth making room for both places.",
           "source": {
-            "title": "Stroebe et al. 2015, Homesickness: a systematic review",
-            "url": "https://doi.org/10.1037/gpr0000037"
+            "title": "English et al. 2017, Homesickness and adjustment across the first year of college",
+            "url": "https://doi.org/10.1037/emo0000235"
           }
         },
         {
           "text": "Send one message to someone you'd like to hear from.",
-          "why": "Loneliness can make others seem less friendly than they are. One real message tests that.",
+          "why": "People underestimate how much others appreciate hearing from them.",
           "source": {
-            "title": "Masi et al. 2011, A meta-analysis of interventions to reduce loneliness",
-            "url": "https://doi.org/10.1177/1088868310377394"
+            "title": "Liu et al. 2022, The surprise of reaching out",
+            "url": "https://doi.org/10.1037/pspi0000402"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "English et al. 2017, Homesickness and adjustment across the first year of college",
+        "url": "https://doi.org/10.1037/emo0000235"
+      }
     },
     {
       "id": "drained",
@@ -568,10 +600,10 @@
       "actions": [
         {
           "text": "Protect tonight's sleep: aim for a regular bedtime instead of a late scroll.",
-          "why": "Sleep helps the brain take the sting out of emotional memories.",
+          "why": "Sleep experts recommend 7 to 9 hours a night for young adults.",
           "source": {
-            "title": "Walker & van der Helm 2009, Overnight therapy? The role of sleep in emotional brain processing",
-            "url": "https://doi.org/10.1037/a0016570"
+            "title": "Hirshkowitz et al. 2015, Sleep time duration recommendations",
+            "url": "https://doi.org/10.1016/j.sleh.2014.12.010"
           }
         },
         {
@@ -604,14 +636,14 @@
       "situations": [
         {
           "topic": "exam",
-          "text": "You studied hard and still got a C."
+          "text": "You studied hard, still got a C, and wonder if trying again is worth it."
         },
         {
           "topic": "rejection",
-          "text": "Your third internship application got a no."
+          "text": "Your third internship application got a no, and you don't want to send a fourth."
         }
       ],
-      "funFact": "Seeing a setback as fixable makes people more likely to try again.",
+      "funFact": "Learning that ability can grow can help. In a US study, a lesson of under an hour raised grades for high schoolers who were struggling.",
       "actions": [
         {
           "text": "Say to yourself what you'd tell a friend in the same spot.",
@@ -629,7 +661,11 @@
             "url": "https://doi.org/10.1017/S0048577201393198"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Yeager et al. 2019, Where a growth mindset improves achievement",
+        "url": "https://doi.org/10.1038/s41586-019-1466-y"
+      }
     },
     {
       "id": "hurt",
@@ -644,7 +680,7 @@
         },
         {
           "id": "embarrassed",
-          "difference": "Embarrassed is hurt from being seen in a bad light."
+          "difference": "Embarrassed is about being seen in an awkward moment; hurt is about how someone treated you."
         },
         {
           "id": "betrayed",
@@ -655,18 +691,18 @@
       "situations": [
         {
           "topic": "friends",
-          "text": "A friend joked about you in front of others."
+          "text": "A friend made a joke about you, and it stung."
         },
         {
           "topic": "relationship",
           "text": "Your partner forgot something important to you."
         }
       ],
-      "funFact": "Social pain and physical pain share some of the same brain areas.",
+      "funFact": "Hurt feelings and physical pain use some of the same brain areas, but a later study found the patterns inside them are different.",
       "actions": [
         {
           "text": "Write the word down: \"Right now I feel ___.\"",
-          "why": "Putting a feeling into words calms the brain's alarm response.",
+          "why": "In brain scans, putting a feeling into words quieted a part of the brain that reacts to threat.",
           "source": {
             "title": "Lieberman et al. 2007, Putting feelings into words",
             "url": "https://doi.org/10.1111/j.1467-9280.2007.01916.x"
@@ -674,13 +710,17 @@
         },
         {
           "text": "Replay it from a fly-on-the-wall view, as if watching someone else.",
-          "why": "Stepping back from yourself lowers how intensely a hurt replays.",
+          "why": "Across 48 studies, looking at a hard moment from the outside made feelings a little less intense.",
           "source": {
-            "title": "Kross & Ayduk 2011, Making meaning out of negative experiences by self-distancing",
-            "url": "https://doi.org/10.1177/0963721411408883"
+            "title": "Guo 2022, Reflect on emotional events from an observer's perspective",
+            "url": "https://doi.org/10.1080/02699931.2022.2134094"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Woo et al. 2014, Separate neural representations for pain and rejection",
+        "url": "https://doi.org/10.1038/ncomms6380"
+      }
     },
     {
       "id": "rejected",
@@ -713,7 +753,7 @@
           "text": "You didn't get into the club you auditioned for."
         }
       ],
-      "funFact": "In brain scans, being excluded from a simple ball-tossing game lit up areas tied to physical pain.",
+      "funFact": "Who says no matters. When people in a study pictured being rejected, it felt worse from a best friend than from a stranger.",
       "actions": [
         {
           "text": "Say to yourself what you'd tell a friend in the same spot.",
@@ -725,13 +765,17 @@
         },
         {
           "text": "Replay it from a fly-on-the-wall view, as if watching someone else.",
-          "why": "Stepping back from yourself lowers how intensely a hurt replays.",
+          "why": "Across 48 studies, looking at a hard moment from the outside made feelings a little less intense.",
           "source": {
-            "title": "Kross & Ayduk 2011, Making meaning out of negative experiences by self-distancing",
-            "url": "https://doi.org/10.1177/0963721411408883"
+            "title": "Guo 2022, Reflect on emotional events from an observer's perspective",
+            "url": "https://doi.org/10.1080/02699931.2022.2134094"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Rajchert et al. 2019, Effects of rejection by a friend",
+        "url": "https://doi.org/10.3389/fpsyg.2019.00764"
+      }
     },
     {
       "id": "left-out",
@@ -764,14 +808,14 @@
           "text": "Your roommates made dinner plans in the group chat without you."
         }
       ],
-      "funFact": "Even being ignored by strangers in an online game can sting, which shows how wired we are for belonging.",
+      "funFact": "Even strangers can make you feel left out. In a study of 1,486 people from 62 countries, being ignored in an online game made people feel worse.",
       "actions": [
         {
           "text": "Send one message to someone you'd like to hear from.",
-          "why": "Loneliness can make others seem less friendly than they are. One real message tests that.",
+          "why": "People underestimate how much others appreciate hearing from them.",
           "source": {
-            "title": "Masi et al. 2011, A meta-analysis of interventions to reduce loneliness",
-            "url": "https://doi.org/10.1177/1088868310377394"
+            "title": "Liu et al. 2022, The surprise of reaching out",
+            "url": "https://doi.org/10.1037/pspi0000402"
           }
         },
         {
@@ -782,14 +826,18 @@
             "url": "https://doi.org/10.1017/S0048577201393198"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Williams et al. 2000, Cyberostracism",
+        "url": "https://doi.org/10.1037/0022-3514.79.5.748"
+      }
     },
     {
       "id": "embarrassed",
       "name": "Embarrassed",
       "category": "hurt",
       "level": "precise",
-      "definition": "Feeling awkward and exposed after something you did was seen by others.",
+      "definition": "Awkward and exposed because other people saw something you wish they hadn't.",
       "neighbours": [
         {
           "id": "ashamed",
@@ -815,10 +863,10 @@
       "actions": [
         {
           "text": "Replay it from a fly-on-the-wall view, as if watching someone else.",
-          "why": "Stepping back from yourself lowers how intensely a hurt replays.",
+          "why": "Across 48 studies, looking at a hard moment from the outside made feelings a little less intense.",
           "source": {
-            "title": "Kross & Ayduk 2011, Making meaning out of negative experiences by self-distancing",
-            "url": "https://doi.org/10.1177/0963721411408883"
+            "title": "Guo 2022, Reflect on emotional events from an observer's perspective",
+            "url": "https://doi.org/10.1080/02699931.2022.2134094"
           }
         },
         {
@@ -829,7 +877,11 @@
             "url": "https://doi.org/10.1177/0146167212445599"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Gilovich et al. 2000, The spotlight effect",
+        "url": "https://doi.org/10.1037/0022-3514.78.2.211"
+      }
     },
     {
       "id": "ashamed",
@@ -855,7 +907,7 @@
         },
         {
           "topic": "money",
-          "text": "You overspent and had to borrow from a friend."
+          "text": "You overspent, had to borrow from a friend, and feel like a failure."
         }
       ],
       "funFact": "Guilt tends to push people to make things right, while shame tends to push them to hide.",
@@ -876,7 +928,11 @@
             "url": "https://doi.org/10.1177/0146167212445599"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Tangney, Stuewig & Mashek 2007, Moral emotions and moral behavior",
+        "url": "https://doi.org/10.1146/annurev.psych.56.091103.070145"
+      }
     },
     {
       "id": "disappointed",
@@ -887,7 +943,7 @@
       "neighbours": [
         {
           "id": "sad",
-          "difference": "Sad is about loss; disappointed is about a hope that fell through."
+          "difference": "Sad is often about a loss; disappointed is about a hope that fell through."
         },
         {
           "id": "discouraged",
@@ -909,7 +965,7 @@
           "text": "Your friend cancelled the plans you'd been looking forward to."
         }
       ],
-      "funFact": "The bigger the gap between what you expected and what happened, the stronger disappointment feels.",
+      "funFact": "Surprise makes it stronger. In experiments, results people didn't expect hit them harder than results they saw coming.",
       "actions": [
         {
           "text": "Ask: \"What's another way to see this?\" and write one answer.",
@@ -921,13 +977,17 @@
         },
         {
           "text": "Write about it for 15 minutes, just for you, then close the page.",
-          "why": "Writing about hard feelings for a few days improved health and mood in many studies.",
+          "why": "Across 146 studies, writing about hard feelings helped a little on average.",
           "source": {
-            "title": "Pennebaker 1997, Writing about emotional experiences",
-            "url": "https://doi.org/10.1111/j.1467-9280.1997.tb00403.x"
+            "title": "Frattaroli 2006, Experimental disclosure and its moderators",
+            "url": "https://doi.org/10.1037/0033-2909.132.6.823"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Mellers et al. 1997, Decision affect theory",
+        "url": "https://doi.org/10.1111/j.1467-9280.1997.tb00455.x"
+      }
     },
     {
       "id": "angry",
@@ -960,7 +1020,7 @@
           "text": "A group-project partner took credit for your work."
         }
       ],
-      "funFact": "Anger tends to make people feel more certain and more willing to take risks.",
+      "funFact": "In experiments, angry people were more hopeful about risks and more willing to take them.",
       "actions": [
         {
           "text": "Skip punching a pillow. Give it time, or do something that calms the body.",
@@ -972,13 +1032,17 @@
         },
         {
           "text": "Replay it from a fly-on-the-wall view, as if watching someone else.",
-          "why": "Stepping back from yourself lowers how intensely a hurt replays.",
+          "why": "Across 48 studies, looking at a hard moment from the outside made feelings a little less intense.",
           "source": {
-            "title": "Kross & Ayduk 2011, Making meaning out of negative experiences by self-distancing",
-            "url": "https://doi.org/10.1177/0963721411408883"
+            "title": "Guo 2022, Reflect on emotional events from an observer's perspective",
+            "url": "https://doi.org/10.1080/02699931.2022.2134094"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Lerner & Keltner 2001, Fear, anger, and risk",
+        "url": "https://doi.org/10.1037/0022-3514.81.1.146"
+      }
     },
     {
       "id": "frustrated",
@@ -1011,11 +1075,11 @@
           "text": "The financial aid office sent you to a third desk."
         }
       ],
-      "funFact": "Frustration is a sign the goal matters to you. People rarely get frustrated about things they don't care about.",
+      "funFact": "Struggling first can help you learn. Across 53 studies, trying a problem before being taught how to solve it helped more than being taught first, except for younger kids.",
       "actions": [
         {
           "text": "Shrink the goal: write the next tiny step and when you'll try it.",
-          "why": "Clear when-and-where plans help people get moving when they're stuck.",
+          "why": "Deciding when and where helps people do what they planned, across 94 tests.",
           "source": {
             "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
             "url": "https://doi.org/10.1016/S0065-2601(06)38002-1"
@@ -1029,7 +1093,11 @@
             "url": "https://doi.org/10.1016/j.cpr.2024.102414"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Sinha & Kapur 2021, Evidence for productive failure",
+        "url": "https://doi.org/10.3102/00346543211019105"
+      }
     },
     {
       "id": "irritated",
@@ -1062,11 +1130,11 @@
           "text": "Someone near you in the library is chewing loudly."
         }
       ],
-      "funFact": "Hunger and poor sleep both make people quicker to feel irritated.",
+      "funFact": "Being \"hangry\" is real. Over three weeks, 64 adults felt more irritable and angry when they were hungrier.",
       "actions": [
         {
           "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
-          "why": "Daily slow breathing with long exhales lowered anxiety and improved mood in a month-long study.",
+          "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
           "source": {
             "title": "Balban et al. 2023, Brief structured respiration practices",
             "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
@@ -1074,13 +1142,17 @@
         },
         {
           "text": "Protect tonight's sleep: aim for a regular bedtime instead of a late scroll.",
-          "why": "Sleep helps the brain take the sting out of emotional memories.",
+          "why": "In a study of 142 people, two days of cutting back on sleep made anger stronger.",
           "source": {
-            "title": "Walker & van der Helm 2009, Overnight therapy? The role of sleep in emotional brain processing",
-            "url": "https://doi.org/10.1037/a0016570"
+            "title": "Krizan & Hisler 2019, Sleepy anger",
+            "url": "https://doi.org/10.1037/xge0000522"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Swami et al. 2022, Hangry in the field",
+        "url": "https://doi.org/10.1371/journal.pone.0269629"
+      }
     },
     {
       "id": "resentful",
@@ -1125,13 +1197,17 @@
         },
         {
           "text": "Write about it for 15 minutes, just for you, then close the page.",
-          "why": "Writing about hard feelings for a few days improved health and mood in many studies.",
+          "why": "Across 146 studies, writing about hard feelings helped a little on average.",
           "source": {
-            "title": "Pennebaker 1997, Writing about emotional experiences",
-            "url": "https://doi.org/10.1111/j.1467-9280.1997.tb00403.x"
+            "title": "Frattaroli 2006, Experimental disclosure and its moderators",
+            "url": "https://doi.org/10.1037/0033-2909.132.6.823"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Witvliet, Ludwig & Vander Laan 2001, Granting forgiveness or harboring grudges",
+        "url": "https://doi.org/10.1111/1467-9280.00320"
+      }
     },
     {
       "id": "jealous",
@@ -1160,11 +1236,11 @@
           "text": "Your best friend has a new best friend."
         }
       ],
-      "funFact": "In everyday speech people often say \"jealous\" when they mean \"envious\". Telling them apart can make it clearer what you need.",
+      "funFact": "People often say \"jealous\" when they mean \"envious\". In one study, jealousy was about fear of losing someone, and envy was about feeling less than someone and longing for what they have.",
       "actions": [
         {
           "text": "Write the word down: \"Right now I feel ___.\"",
-          "why": "Putting a feeling into words calms the brain's alarm response.",
+          "why": "In brain scans, putting a feeling into words quieted a part of the brain that reacts to threat.",
           "source": {
             "title": "Lieberman et al. 2007, Putting feelings into words",
             "url": "https://doi.org/10.1111/j.1467-9280.2007.01916.x"
@@ -1178,7 +1254,11 @@
             "url": "https://doi.org/10.1177/0146167211400421"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Parrott & Smith 1993, Distinguishing envy and jealousy",
+        "url": "https://doi.org/10.1037/0022-3514.64.6.906"
+      }
     },
     {
       "id": "betrayed",
@@ -1207,7 +1287,7 @@
           "text": "You found out your partner lied about where they were."
         }
       ],
-      "funFact": "Betrayal tends to hurt more the closer the person was, which is why it can feel worse than being wronged by a stranger.",
+      "funFact": "In an experiment in six countries, people were generally less willing to take a risk when another person, not chance, decided how it turned out. Researchers call it betrayal aversion.",
       "actions": [
         {
           "text": "Talk it through with someone you still trust. Try to step back from it, not just replay it.",
@@ -1219,20 +1299,24 @@
         },
         {
           "text": "Write about it for 15 minutes, just for you, then close the page.",
-          "why": "Writing about hard feelings for a few days improved health and mood in many studies.",
+          "why": "Across 146 studies, writing about hard feelings helped a little on average.",
           "source": {
-            "title": "Pennebaker 1997, Writing about emotional experiences",
-            "url": "https://doi.org/10.1111/j.1467-9280.1997.tb00403.x"
+            "title": "Frattaroli 2006, Experimental disclosure and its moderators",
+            "url": "https://doi.org/10.1037/0033-2909.132.6.823"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Bohnet et al. 2008, Betrayal aversion",
+        "url": "https://doi.org/10.1257/aer.98.1.294"
+      }
     },
     {
       "id": "good",
       "name": "Good",
       "category": "good",
       "level": "broad",
-      "definition": "A general sense that things are OK or better than OK.",
+      "definition": "A general sense that things are going well.",
       "neighbours": [
         {
           "id": "calm",
@@ -1258,11 +1342,11 @@
           "text": "A class finally clicked."
         }
       ],
-      "funFact": "Naming good feelings precisely may help you notice and repeat what causes them.",
+      "funFact": "Telling good feelings apart, like proud, grateful or calm, may help. In one set of studies, people who did it coped better with stress.",
       "actions": [
         {
           "text": "Pause for 30 seconds and notice what's good right now.",
-          "why": "Savoring a good moment, by being present in it, was linked to more happiness.",
+          "why": "Staying present in good moments was linked with feeling more positive.",
           "source": {
             "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
             "url": "https://doi.org/10.1016/j.paid.2010.03.048"
@@ -1270,13 +1354,17 @@
         },
         {
           "text": "Tell someone about it.",
-          "why": "Sharing good news with someone who responds warmly makes the good feeling bigger.",
+          "why": "Sharing good news lifted people's mood beyond the news itself.",
           "source": {
             "title": "Gable et al. 2004, What do you do when things go right?",
             "url": "https://doi.org/10.1037/0022-3514.87.2.228"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Tugade et al. 2004, Positive emotional granularity",
+        "url": "https://doi.org/10.1111/j.1467-6494.2004.00294.x"
+      }
     },
     {
       "id": "calm",
@@ -1305,11 +1393,11 @@
           "text": "A slow morning with tea before class."
         }
       ],
-      "funFact": "Breathing out slowly helps slow your heart rate.",
+      "funFact": "Slow breathing reaches your heart. It raises heart rate variability, and people in studies felt more relaxed.",
       "actions": [
         {
           "text": "Notice the calm on purpose for a moment, so you can find your way back later.",
-          "why": "Paying attention to good moments helps them count more.",
+          "why": "Staying present in good moments was linked with feeling more positive.",
           "source": {
             "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
             "url": "https://doi.org/10.1016/j.paid.2010.03.048"
@@ -1317,13 +1405,17 @@
         },
         {
           "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
-          "why": "Daily slow breathing with long exhales lowered anxiety and improved mood in a month-long study.",
+          "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
           "source": {
             "title": "Balban et al. 2023, Brief structured respiration practices",
             "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Zaccaro et al. 2018, How breath-control can change your life",
+        "url": "https://doi.org/10.3389/fnhum.2018.00353"
+      }
     },
     {
       "id": "content",
@@ -1352,7 +1444,7 @@
           "text": "Your budget worked out this month."
         }
       ],
-      "funFact": "Contentment is a low-energy positive feeling, unlike the high energy of excitement.",
+      "funFact": "Contentment isn't the same as happiness. In six studies, it stood apart from other good feelings and went along with accepting yourself.",
       "actions": [
         {
           "text": "Write down three things that went well this week.",
@@ -1364,13 +1456,17 @@
         },
         {
           "text": "Stay in the moment instead of planning the next thing.",
-          "why": "Being present in good moments was linked to more happiness.",
+          "why": "Staying present in good moments was linked with feeling more positive.",
           "source": {
             "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
             "url": "https://doi.org/10.1016/j.paid.2010.03.048"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Cordaro et al. 2024, Contentment and self-acceptance",
+        "url": "https://doi.org/10.1007/s10902-024-00729-8"
+      }
     },
     {
       "id": "proud",
@@ -1399,25 +1495,29 @@
           "text": "Your professor praised your essay."
         }
       ],
-      "funFact": "Pride shows in posture: people tend to stand taller and tilt their head up.",
+      "funFact": "Pride shows in the body. At the Olympics and Paralympics, winners from more than 30 nations showed it the same way, even athletes blind from birth.",
       "actions": [
         {
           "text": "Tell someone who'll be happy for you.",
-          "why": "Sharing good news with a warm listener makes the feeling last longer.",
+          "why": "Sharing good news lifted people's mood beyond the news itself.",
           "source": {
             "title": "Gable et al. 2004, What do you do when things go right?",
             "url": "https://doi.org/10.1037/0022-3514.87.2.228"
           }
         },
         {
-          "text": "Write down what you did that made this happen.",
-          "why": "Taking time to savor a success strengthens the good feeling.",
+          "text": "Take a minute to enjoy it before you start the next thing.",
+          "why": "Staying present in good moments was linked with feeling more positive.",
           "source": {
             "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
             "url": "https://doi.org/10.1016/j.paid.2010.03.048"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Tracy & Matsumoto 2008, The spontaneous expression of pride and shame",
+        "url": "https://doi.org/10.1073/pnas.0802686105"
+      }
     },
     {
       "id": "grateful",
@@ -1446,25 +1546,29 @@
           "text": "Your family sent a care package before finals."
         }
       ],
-      "funFact": "Writing a thank-you letter can lift your own mood, not just the reader's.",
+      "funFact": "Writing thank-you letters can lift your own mood too. In one study, people who wrote three over three weeks felt happier and less down.",
       "actions": [
         {
           "text": "Send a short thank-you message to the person.",
-          "why": "Practising gratitude raised wellbeing in experiments.",
+          "why": "People who write thank-you notes underestimate how good the reader will feel, and overestimate how awkward it will be.",
           "source": {
-            "title": "Emmons & McCullough 2003, Counting blessings versus burdens",
-            "url": "https://doi.org/10.1037/0022-3514.84.2.377"
+            "title": "Kumar & Epley 2018, Undervaluing gratitude",
+            "url": "https://doi.org/10.1177/0956797618772506"
           }
         },
         {
           "text": "Pass it on with a small kindness to someone else.",
-          "why": "Doing something for others boosts happiness.",
+          "why": "In an experiment with 712 students, those who bought something for a person in need felt happier than those who bought something for themselves.",
           "source": {
-            "title": "Dunn, Aknin & Norton 2008, Spending money on others promotes happiness",
-            "url": "https://doi.org/10.1126/science.1150952"
+            "title": "Aknin et al. 2020, Does spending money on others promote happiness?",
+            "url": "https://doi.org/10.1037/pspa0000191"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Toepfer et al. 2012, Letters of gratitude",
+        "url": "https://doi.org/10.1007/s10902-011-9257-7"
+      }
     },
     {
       "id": "excited",
@@ -1493,11 +1597,11 @@
           "text": "You got into the research lab you applied to."
         }
       ],
-      "funFact": "Excitement and anxiety share the same body signals; the difference is what you expect.",
+      "funFact": "Excitement and anxiety are close cousins. Both rev up the body; what differs is whether it feels good or bad.",
       "actions": [
         {
           "text": "Tell a friend and let them be excited with you.",
-          "why": "Sharing good news makes the good feeling bigger.",
+          "why": "Sharing good news lifted people's mood beyond the news itself.",
           "source": {
             "title": "Gable et al. 2004, What do you do when things go right?",
             "url": "https://doi.org/10.1037/0022-3514.87.2.228"
@@ -1511,7 +1615,11 @@
             "url": "https://doi.org/10.58734/plc-2025-0011"
           }
         }
-      ]
+      ],
+      "funFactSource": {
+        "title": "Brooks 2014, Get excited",
+        "url": "https://doi.org/10.1037/a0035325"
+      }
     },
     {
       "id": "nervous",
@@ -1650,10 +1758,10 @@
       "actions": [
         {
           "text": "Take 10 minutes to write about something you value, like family, faith or music, and why.",
-          "why": "Writing about what matters to you can help you cope and do well when you feel judged.",
+          "why": "Across 144 studies in schools and colleges, writing about personal values helped students a little.",
           "source": {
-            "title": "Cohen & Sherman 2014, The psychology of change: self-affirmation",
-            "url": "https://doi.org/10.1146/annurev-psych-010213-115137"
+            "title": "Escobar-Soler et al. 2023, Self-affirmation in educational settings",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10779329/"
           }
         },
         {
@@ -1693,10 +1801,10 @@
           "text": "It's Sunday night and you keep walking to the fridge without being hungry."
         }
       ],
-      "funFact": "Sitting with only your thoughts is hard for a lot of people. In one study, many chose to give themselves a small electric shock instead.",
+      "funFact": "Sitting with only your thoughts can be hard. In one study, 18 of 42 people gave themselves a small electric shock while they waited, many of them out of curiosity.",
       "funFactSource": {
-        "title": "Wilson et al. 2014, Just think: the challenges of the disengaged mind",
-        "url": "https://doi.org/10.1126/science.1250830"
+        "title": "Fox et al. 2014, Is thinking really aversive?",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4260464/"
       },
       "actions": [
         {
@@ -1752,10 +1860,10 @@
       "actions": [
         {
           "text": "Get somewhere safe first. If you're in danger, call 911. Then ask someone you trust to stay with you.",
-          "why": "Being with someone helps. In a small study of 16 women, holding a hand calmed the brain's response to a threat.",
+          "why": "Someone close can help. In a brain-scan study of 110 people, holding a partner's hand calmed the response to a threat. A stranger's hand didn't.",
           "source": {
-            "title": "Coan et al. 2006, Lending a hand",
-            "url": "https://doi.org/10.1111/j.1467-9280.2006.01832.x"
+            "title": "Coan et al. 2017, Relationship status and perceived support",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5647795/"
           }
         },
         {
@@ -1960,7 +2068,7 @@
       "actions": [
         {
           "text": "Write down every task, then give each one a day and a first step.",
-          "why": "Unfinished tasks kept popping into people's minds until they made a specific plan for them.",
+          "why": "In one set of studies, unfinished tasks kept popping into people's minds until they made a specific plan for them.",
           "source": {
             "title": "Masicampo & Baumeister 2011, Consider it done!",
             "url": "https://doi.org/10.1037/a0024192"
@@ -2010,16 +2118,16 @@
       },
       "actions": [
         {
-          "text": "Turn off phone alerts and put your phone out of reach for the next hour.",
-          "why": "Students were less distracted in a week with alerts off and phones away than in a week with alerts on.",
+          "text": "Turn off your phone's internet for the next hour.",
+          "why": "In a study of 467 people, two weeks with no internet on their phones helped them stay focused, by a small amount.",
           "source": {
-            "title": "Kushlev et al. 2016, Silence your phones",
-            "url": "https://doi.org/10.1145/2858036.2858359"
+            "title": "Castelo et al. 2025, Blocking mobile internet",
+            "url": "https://doi.org/10.1093/pnasnexus/pgaf017"
           }
         },
         {
           "text": "Before you switch tasks, write down where you stopped and what comes next.",
-          "why": "A specific plan for unfinished work kept it from popping back into people's minds.",
+          "why": "In one set of studies, a specific plan for unfinished work kept it from popping back into people's minds.",
           "source": {
             "title": "Masicampo & Baumeister 2011, Consider it done!",
             "url": "https://doi.org/10.1037/a0024192"
@@ -2054,7 +2162,7 @@
           "text": "You have to pick a major by Friday, and none of them feels right."
         }
       ],
-      "funFact": "In one test, 81% of people had more creative ideas while walking than while sitting.",
+      "funFact": "On one creativity test, 81% of people came up with more creative ideas while walking than while sitting.",
       "funFactSource": {
         "title": "Oppezzo & Schwartz 2014, Give your ideas some legs",
         "url": "https://doi.org/10.1037/a0036577"
@@ -2070,7 +2178,7 @@
         },
         {
           "text": "Go for a short walk and let the problem come with you.",
-          "why": "Walking helped people come up with more ideas than sitting did.",
+          "why": "Walking helped people come up with more ideas than sitting did. It helped less with problems that have one right answer.",
           "source": {
             "title": "Oppezzo & Schwartz 2014, Give your ideas some legs",
             "url": "https://doi.org/10.1037/a0036577"
@@ -2113,7 +2221,7 @@
       "actions": [
         {
           "text": "Forgive yourself for the time you lost. Say it out loud if that helps.",
-          "why": "First-year students who forgave themselves for putting off studying put it off less before the next exam.",
+          "why": "First-year students who forgave themselves for putting off studying tended to put it off less before the next exam.",
           "source": {
             "title": "Wohl et al. 2010, I forgive myself, now I can study",
             "url": "https://doi.org/10.1016/j.paid.2010.01.029"
@@ -2258,10 +2366,10 @@
           "text": "A month in, you have your seat, your study spot and your Tuesday lunch."
         }
       ],
-      "funFact": "New habits take a while. In one study they took anywhere from 18 to 254 days, and missing one day didn't matter.",
+      "funFact": "New habits take a while. In one review, they often took two months or more, and it ranged from 4 days to 11 months.",
       "funFactSource": {
-        "title": "Lally et al. 2010, How are habits formed",
-        "url": "https://doi.org/10.1002/ejsp.674"
+        "title": "Singh et al. 2024, Time to form a habit",
+        "url": "https://doi.org/10.3390/healthcare12232488"
       },
       "actions": [
         {
@@ -2513,10 +2621,10 @@
           "text": "Your sister calls about nothing, and you talk for an hour."
         }
       ],
-      "funFact": "Doing something side by side makes it feel stronger. In a study, chocolate tasted better when someone else was tasting it too.",
+      "funFact": "Sharing a good moment can make it feel stronger, but maybe only with someone you feel close to. In two studies, it didn't work with strangers.",
       "funFactSource": {
-        "title": "Boothby, Clark & Bargh 2014, Shared experiences are amplified",
-        "url": "https://doi.org/10.1177/0956797614551162"
+        "title": "Boothby et al. 2016, Psychological distance and shared experience",
+        "url": "https://doi.org/10.1177/0146167216662869"
       },
       "actions": [
         {
@@ -2564,10 +2672,10 @@
           "text": "You and your roommate only speak in movie quotes all evening."
         }
       ],
-      "funFact": "Laughing with other people raises how much pain you can take, probably because it releases endorphins.",
+      "funFact": "Laughing with friends sets off your body's own feel-good chemicals. Researchers saw it in brain scans of 12 men.",
       "funFactSource": {
-        "title": "Dunbar et al. 2011, Social laughter is correlated with an elevated pain threshold",
-        "url": "https://doi.org/10.1098/rspb.2011.1373"
+        "title": "Manninen et al. 2017, Social laughter triggers opioid release",
+        "url": "https://doi.org/10.1523/JNEUROSCI.0688-16.2017"
       },
       "actions": [
         {
@@ -2580,10 +2688,10 @@
         },
         {
           "text": "Ask someone to join in.",
-          "why": "Experiences feel stronger when people share them.",
+          "why": "People really want to share experiences with others, and the main reason they give is to feel connected.",
           "source": {
-            "title": "Boothby, Clark & Bargh 2014, Shared experiences are amplified",
-            "url": "https://doi.org/10.1177/0956797614551162"
+            "title": "Jolly et al. 2019, Wanting without enjoying",
+            "url": "https://doi.org/10.1371/journal.pone.0215318"
           }
         }
       ]
@@ -2699,7 +2807,7 @@
       "neighbours": [
         {
           "id": "bored",
-          "difference": "Bored wants something more; indifferent doesn't need it."
+          "difference": "Bored wants something more; indifferent doesn't mind either way."
         },
         {
           "id": "numb",
@@ -2727,7 +2835,7 @@
           "text": "If you have to choose, flip a coin and notice which side you hope for.",
           "why": "A coin flip made people's feelings about their options stronger.",
           "source": {
-            "title": "Jaffé et al. 2019, Heads or tails?",
+            "title": "Jaffé et al. 2019, Catalyzing decisions: how a coin flip strengthens affective reactions",
             "url": "https://doi.org/10.1371/journal.pone.0220736"
           }
         },
@@ -2797,7 +2905,7 @@
       "name": "Unsure",
       "category": "low",
       "level": "precise",
-      "definition": "You can tell something is there, but not what it is yet.",
+      "definition": "Not certain what you feel. Something is there, but you can't name it yet.",
       "neighbours": [
         {
           "id": "numb",
@@ -3192,10 +3300,10 @@
         },
         {
           "text": "Pass some of it on: buy a friend a coffee.",
-          "why": "Spending on others boosted happiness more than spending on yourself.",
+          "why": "In an experiment with 712 students, those who bought something for a person in need felt happier than those who bought something for themselves.",
           "source": {
-            "title": "Dunn, Aknin & Norton 2008, Spending money on others promotes happiness",
-            "url": "https://doi.org/10.1126/science.1150952"
+            "title": "Aknin et al. 2020, Does spending money on others promote happiness?",
+            "url": "https://doi.org/10.1037/pspa0000191"
           }
         }
       ]

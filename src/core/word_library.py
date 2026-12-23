@@ -64,7 +64,7 @@ def _card(entry: Dict, names: Dict) -> Dict:
         "body": entry["body"],
         "situations": [s["text"] for s in entry["situations"]],
         "fact": entry["funFact"],
-        "factSource": entry.get("funFactSource"),
+        "factSource": entry["funFactSource"],
         "actions": entry["actions"],
     }
 
