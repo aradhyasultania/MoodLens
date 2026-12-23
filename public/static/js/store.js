@@ -119,7 +119,17 @@
                 [HISTORY_KEY, ...ITEM_KEYS, ...BROWSER_KEYS, ...OLD_KEYS, UNSAVED_KEY].forEach(key => storage.removeItem(scoped(key)));
             },
 
+            // Everything MoodLens keeps in this browser, signed in or not. Who is
+            // signed in stays, so the page can carry on.
+            eraseBrowser() {
+                const ours = [HISTORY_KEY, ...ITEM_KEYS, ...BROWSER_KEYS, ...OLD_KEYS, UNSAVED_KEY];
+                const stored = Array.from({ length: storage.length }, (_, i) => storage.key(i));
+                stored.filter(key => ours.includes(key.split('@')[0])).forEach(key => storage.removeItem(key));
+            },
+
             setAccount: (details) => storage.setItem(ACCOUNT_KEY, JSON.stringify(details)),
+            // Stop using the account, but leave its copy here for when it's back.
+            pauseAccount: () => storage.removeItem(ACCOUNT_KEY),
             // Leave the account; its copy here goes too, unless asked to keep what isn't saved yet.
             leaveAccount({ keepUnsaved = false } = {}) {
                 const waiting = unsaved();

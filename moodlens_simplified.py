@@ -174,6 +174,31 @@ def inject_shared():
     }
 
 
+@app.after_request
+def add_security_headers(response):
+    """Pages can't be framed, and can only load from and send to these places."""
+    accounts = _accounts_config()
+    # The face reader comes from jsDelivr and Google (see face-analyzer.js).
+    hosts = "https://cdn.jsdelivr.net"
+    connect = f"{hosts} https://storage.googleapis.com" + (f" {accounts['url']}" if accounts else "")
+    response.headers["Content-Security-Policy"] = "; ".join([
+        "default-src 'self'",
+        f"script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' {hosts}",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "media-src 'self' blob:",
+        f"connect-src 'self' {connect}",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    ])
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(self), microphone=(self), geolocation=()"
+    return response
+
+
 @app.route("/")
 def index():
     """Main check-in page"""

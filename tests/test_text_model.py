@@ -1,5 +1,7 @@
 """Checks on the text model that runs on the server (src/text_model)."""
 
+import os
+
 import pytest
 
 from moodlens_simplified import app
@@ -52,6 +54,10 @@ def test_named_feelings_come_before_the_model():
     scores = UnifiedEmotionDetector().detect_emotion({}, {"neutral_1": text})["analysis_details"]["journaling_scores"]
     assert scores["happy"] > 0
     assert scores["sad"] == 0
+
+
+def test_model_runtime_does_not_report_to_microsoft():
+    assert os.environ["ORT_DISABLE_TELEMETRY"] == "1"
 
 
 def test_model_adds_a_crisis_flag_the_phrase_list_misses(client):

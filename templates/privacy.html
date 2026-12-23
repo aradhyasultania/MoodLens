@@ -21,21 +21,32 @@
             <li><strong>Naming a feeling yourself.</strong> Your word and note stay in your browser, where MoodLens checks them for signs of crisis.</li>
             <li><strong>AI word suggestions, if you turn them on.</strong> These are off unless you choose them. Then the word and note you save are sent through MoodLens’s server to an AI model run by Cloudflare, to find closer words. MoodLens doesn’t save them.</li>
         </ul>
-        <p>The software that reads your face is downloaded from public file hosts, such as jsDelivr. They can see your internet address, but not your camera.</p>
+        <p>The software that reads your face is downloaded from public file hosts, jsDelivr and Google. They can see your internet address, but not your camera.</p>
 
         <h2 class="section-title">Your history without an account</h2>
         <p>Your check-in history is saved only in your browser: your four answers, the suggested mood, the word you chose, what your face and voice suggested, which actions helped, and the time. If you name a feeling yourself, it also has your note, what it was about, and whether naming it helped. Your wellbeing check scores, weekly lessons and settings, such as a campus counseling number, are kept in your browser too. What you write during a guided check-in is never kept.</p>
         <p>When you open Patterns, your check-ins are sent to MoodLens’s server to work out your patterns, and they aren’t saved there. Your notes, and words you typed that MoodLens doesn’t know, are left out.</p>
 
         <h2 class="section-title">If you sign in</h2>
-        <p>An account is optional. With one, MoodLens also saves:</p>
+        <p>An account is optional, and only for people 18 or older. After you sign in, MoodLens asks before it saves any check-ins to your account. If you agree, it saves:</p>
         <ul>
             <li>The same check-in history, your wellbeing check scores, and the numbers for how you usually sound. What you write is left out: notes, lesson answers and words MoodLens doesn’t know stay in your browser. So do your settings.</li>
-            <li>What your sign-in shares. Google shares your name, email address, profile picture link and an ID for your Google account. GitHub shares the same kinds of details and your username. If you sign in by email, it’s only your email address.</li>
+            <li>What your sign-in shares, from the moment you sign in. Google shares your name, email address, profile picture link and an ID for your Google account. GitHub shares the same kinds of details and your username. If you sign in by email, it’s only your email address.</li>
             <li>The name you ask MoodLens to call you.</li>
             <li>Sign-in records, such as the time, internet address and browser type.</li>
         </ul>
         <p>MoodLens uses your Google or GitHub details only to sign you in, keep your history with your account, and greet you by name. It can’t see your Google password, messages, contacts or files.</p>
+
+        <h2 class="section-title" id="health-data">Your health information</h2>
+        <p>Some of what MoodLens handles can say something about your mental health, so all of it is treated as health information.</p>
+        <ul>
+            <li><strong>What it is:</strong> your answers, what you write, the moods and words that come from them, your wellbeing check scores, what a check-in was about, which actions helped, and the numbers from your face and voice.</li>
+            <li><strong>Where it comes from:</strong> only you, through what you type and choose, and your camera and microphone if you turn them on.</li>
+            <li><strong>What it’s for:</strong> suggesting words, showing support lines, and showing you your own patterns. Nothing else.</li>
+            <li><strong>Who else handles it:</strong> Vercel runs the website, Supabase stores accounts, and Cloudflare reads your word and note if you turn on AI word suggestions. It’s never sold.</li>
+            <li><strong>Changing your mind:</strong> delete your account in <a href="/account">settings</a>. That takes back your agreement, stops saving, and deletes what was saved.</li>
+        </ul>
+        {% if contact_email %}<p>You can also ask by email to see your data, get a list of who has handled it, or have it deleted. You’ll get an answer within 45 days. If the answer is no, reply to ask for a second look. If it’s still no, you can complain to your state’s attorney general.</p>{% endif %}
 
         <h2 class="section-title">Anonymous counts</h2>
         <p>If you turn on “Share anonymous counts” in settings, MoodLens saves how many check-ins you’ve done and how many different words you’ve used, under a random ID that isn’t linked to your account. It’s off unless you choose it. Because the counts can’t be traced to you, ones already sent can’t be picked out and deleted.</p>
@@ -50,13 +61,13 @@
         <h2 class="section-title">Seeing and deleting your data</h2>
         <ul>
             <li><strong>Download it:</strong> choose “Download” in <a href="/account">settings</a>.</li>
-            <li><strong>Delete everything:</strong> choose “Delete everything” in settings, or “Delete my history” on the <a href="/history">Patterns page</a>. If you’re signed in, this deletes it from your account too.</li>
+            <li><strong>Delete everything:</strong> choose “Delete everything” in settings, or “Delete my history” on the <a href="/history">Patterns page</a>. This clears everything MoodLens keeps in that browser, including check-ins made without signing in. If you’re signed in, it’s deleted from your account too.</li>
             <li><strong>Delete your account:</strong> choose “Delete my account too” in settings. This removes your sign-in details and everything saved with them.</li>
         </ul>
         <p>Account data is kept until you delete it. You can also remove MoodLens’s access in your <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Google account</a>, but that alone doesn’t delete your MoodLens account.</p>
 
         <h2 class="section-title">Good to know</h2>
-        <p>MoodLens is made for college students and isn’t meant for children under 13. If this page changes in a way that matters, the date at the top will change with it.</p>
+        <p>MoodLens is made for college students and isn’t meant for children under 13. Accounts are for people 18 or older. If this page changes in a way that matters, the date at the top will change with it.</p>
         {% if contact_email %}<p>Questions, or need help deleting something? Write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>{% endif %}
     </main>
     {% include "_footer.html" %}

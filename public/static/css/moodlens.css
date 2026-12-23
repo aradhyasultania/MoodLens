@@ -355,6 +355,7 @@ button { font: inherit; color: inherit; }
     border-radius: var(--radius);
 }
 .help-panel h2, .help-panel h3 { font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.025em; margin-bottom: 10px; }
+#journalingHelp .help-panel { margin: 24px 0 0; }
 .help-list { list-style: none; margin-top: 22px; display: grid; gap: 22px; }
 .help-list strong, .help-list .small { display: block; }
 .help-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 10px; }
