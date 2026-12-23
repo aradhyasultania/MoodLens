@@ -264,6 +264,8 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
 .word-chip:hover { border-color: var(--ink); }
 .word-chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .word-chip[aria-pressed="true"] small { color: #D8D6E0; }
+.ai-help { margin-top: 28px; }
+#aiWords { margin-top: 16px; }
 .locked-word { padding-top: 0; border-top: 0; }
 .locked-word:focus { outline: none; }
 .locked-word .btn { margin-top: 22px; }

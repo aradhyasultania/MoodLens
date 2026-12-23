@@ -71,7 +71,8 @@ def test_pages_load(client, path):
 
 
 def test_ai_is_hidden_and_off_without_settings(client):
-    assert 'data-ai=""' in client.get("/name").get_data(as_text=True)
+    for path in ("/", "/name"):
+        assert 'data-ai=""' in client.get(path).get_data(as_text=True)
     assert "AI word suggestions" not in client.get("/account").get_data(as_text=True)
     assert ask(client).status_code == 503
 

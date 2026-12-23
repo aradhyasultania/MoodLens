@@ -291,6 +291,7 @@ button { font: inherit; color: inherit; }
 }
 .switch[aria-checked="true"] { background: var(--ink); }
 .switch[aria-checked="true"]::after { background: #fff; transform: translateX(26px); }
+.switch-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 
 /* ---- Toast ---- */
 .toast {

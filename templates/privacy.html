@@ -19,7 +19,7 @@
             <li><strong>Face, if you use it.</strong> Camera images are read inside your browser and never uploaded or saved. Only a few numbers describing your expression are sent, and they aren’t saved.</li>
             <li><strong>Voice, if you use it.</strong> Recordings are read inside your browser and never uploaded or saved. Only numbers such as pitch, loudness and pace are sent. Your browser keeps the numbers from your last few check-ins, so your voice can be compared with how you usually sound.</li>
             <li><strong>Naming a feeling yourself.</strong> Your word and note stay in your browser, where MoodLens checks them for signs of crisis.</li>
-            <li><strong>AI word suggestions, if you turn them on.</strong> These are off unless you choose them. Then the word and note you save are sent through MoodLens’s server to an AI model run by Cloudflare, to find closer words. MoodLens doesn’t save them.</li>
+            <li><strong>AI word suggestions, if you turn them on.</strong> These are off unless you choose them. Then your word and note, or a guided check-in’s suggested mood and up to 500 characters of what you wrote, are sent through MoodLens’s server to an AI model run by Cloudflare, to find closer words. MoodLens doesn’t save them.</li>
         </ul>
         <p>The software that reads your face is downloaded from public file hosts, jsDelivr and Google. They can see your internet address, but not your camera.</p>
 
@@ -43,7 +43,7 @@
             <li><strong>What it is:</strong> your answers, what you write, the moods and words that come from them, your wellbeing check scores, what a check-in was about, which actions helped, and the numbers from your face and voice.</li>
             <li><strong>Where it comes from:</strong> only you, through what you type and choose, and your camera and microphone if you turn them on.</li>
             <li><strong>What it’s for:</strong> suggesting words, showing support lines, and showing you your own patterns. Finishing a check-in, locking in a word and answering “Did naming it help?” also each add one to MoodLens’s <a href="#totals">site totals</a>, without saying who you are, what you felt or what you wrote. Nothing else.</li>
-            <li><strong>Who else handles it:</strong> Vercel runs the website, Supabase stores accounts, and Cloudflare reads your word and note if you turn on AI word suggestions. It’s never sold.</li>
+            <li><strong>Who else handles it:</strong> Vercel runs the website, Supabase stores accounts, and Cloudflare reads your word or suggested mood, and what you wrote, if you turn on AI word suggestions. It’s never sold.</li>
             <li><strong>Changing your mind:</strong> delete your account in <a href="/account">settings</a>. That takes back your agreement, stops saving, and deletes what was saved.</li>
         </ul>
         {% if contact_email %}<p>You can also ask by email to see your data, get a list of who has handled it, or have it deleted. You’ll get an answer within 45 days. If the answer is no, reply to ask for a second look. If it’s still no, you can complain to your state’s attorney general.</p>{% endif %}
