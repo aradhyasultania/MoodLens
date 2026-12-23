@@ -74,10 +74,10 @@
         const user = Account.enabled && await Account.start();
         data = user && await Account.siteNumbers();
         if (!data) {
-            $('status').textContent = user ? 'This page is only for the person who runs MoodLens.' : 'Sign in on the Account page first, then come back here.';
+            $('status').textContent = user ? 'This page is only for the person who runs MoodLens.' : 'Sign in first. Then choose “See MoodLens’s numbers” on your Account page.';
+            $('toSignIn').hidden = Boolean(user);
             return;
         }
-        root.MoodLensSettings.setCounted(false);
         $('resume').textContent = resumeLine(addUp(data.days));
         $('status').textContent = 'Whether MoodLens is working, in totals. Only you can see this.';
         $('numbers').hidden = false;

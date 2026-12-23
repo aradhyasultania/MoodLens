@@ -51,6 +51,9 @@
         return String(details.given_name || details.full_name || details.name || '').trim().split(/\s+/)[0];
     }
 
+    // The site totals, or null unless this account owns the site.
+    const siteNumbers = async () => ask((await client()).rpc('site_numbers'));
+
     const hasAgreed = (user) => Boolean((user.user_metadata || {}).agreed);
 
     // Match this browser to whoever is signed in. Returns the user, or null.
@@ -76,7 +79,13 @@
         }
         waitingToAgree = null;
         if (before && before.id !== user.id) Store.leaveAccount({ keepUnsaved: true });
-        Store.setAccount({ id: user.id, name: nameOf(user), email: user.email });
+        // Asked once per sign-in. The person who runs MoodLens is never counted, and
+        // neither is a browser they have signed in on, even after they sign out.
+        const same = before && before.id === user.id;
+        const owner = same && before.owner !== undefined ? before.owner
+            : await siteNumbers().then(Boolean).catch(() => undefined);
+        Store.setAccount({ id: user.id, name: nameOf(user), email: user.email, owner });
+        if (owner) window.MoodLensSettings.setCounted(false);
         changed();
         return user;
     }
@@ -177,8 +186,7 @@
             await ask((await client()).auth.updateUser({ data: { call_me: name } }));
             Store.setAccount({ ...Store.account(), name });
         },
-        // The site totals, or null unless this account owns the site.
-        siteNumbers: async () => ask((await client()).rpc('site_numbers')),
+        siteNumbers,
         async deleteAccount() {
             await ask((await client()).rpc('delete_my_account'));
             await endSession();
