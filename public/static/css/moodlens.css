@@ -37,6 +37,7 @@
     --gutter: clamp(20px, 4vw, 56px);
     --bar: 72px;
     --settle: cubic-bezier(.2, .8, .2, 1);
+    --spring: cubic-bezier(.3, 1.6, .5, 1);
     --ticks: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 10px);
 }
 
@@ -213,7 +214,7 @@ button { font: inherit; color: inherit; }
 }
 .btn:disabled { opacity: 0.35; cursor: not-allowed; background: transparent; color: inherit; }
 .btn.primary, .btn.help { background: var(--ink); color: #fff; }
-.btn.primary, .btn.help { --fill: #3A3348; --on-fill: #fff; }
+.btn.primary, .btn.help { --fill: #4A4062; }
 .btn.primary:disabled { background: var(--ink); color: #fff; }
 .btn.quiet { border-color: transparent; padding-inline: 4px; text-decoration: underline; }
 .btn.block { width: 100%; }
@@ -245,7 +246,6 @@ button { font: inherit; color: inherit; }
     cursor: pointer;
 }
 .choice:focus-visible { border-color: var(--ink); }
-.choice[aria-checked="true"] { color: #fff; }
 
 /* ---- Word chips ---- */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -258,7 +258,6 @@ button { font: inherit; color: inherit; }
     border-radius: 999px;
     cursor: pointer;
 }
-.chip[aria-pressed="true"] { color: #fff; }
 
 /* ---- Switch ---- */
 .switch {
@@ -352,7 +351,8 @@ button { font: inherit; color: inherit; }
     border-bottom: 1px solid var(--line);
     cursor: pointer;
 }
-.row-title { font-weight: 600; font-size: 1.2rem; }
+.row-title { font-weight: 600; font-size: 1.2rem; transition: translate 0.35s var(--settle); }
+@media (hover: hover) { .row:hover .row-title { translate: 10px 0; } }
 .row-meta { color: var(--muted); white-space: nowrap; }
 
 /* ---- Crisis / help ---- */
@@ -428,56 +428,87 @@ main { overflow-x: clip; }
 @keyframes bloom { from { transform: scale(0); } }
 
 /* ---- How things respond ----
-   One quiet answer to each thing a person does. Pointing: a soft change of
-   colour, nothing moves. Pressing: a small give. Choosing: ink fills from the
-   tap (touch.js sets --x and --y), the one bigger moment. */
+   Pointing at a button blooms its colour from where the pointer came in
+   (touch.js sets --x, --y and --reach). Pressing gives a little, letting go
+   springs back. Chosen answers and words fill the same way. */
 @property --bloom { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --ink-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --tint-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
-:where(.choice, .chip, .word-chip) { position: relative; isolation: isolate; }
-.btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .sheet-close, .link, .week-word, .tabs a, .settings-link {
+.btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .switch, .sheet-close, .link, .week-word {
     -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.2s, color 0.15s, border-color 0.2s, opacity 0.2s, scale 0.25s var(--settle);
+    transition: transform 0.35s var(--settle), scale 0.35s var(--spring), --ink-r 0.5s cubic-bezier(.4, .2, .2, 1), --tint-r 0.5s cubic-bezier(.4, .2, .2, 1), border-color 0.2s, opacity 0.25s, text-underline-offset 0.25s, outline-offset 0.2s;
 }
-:is(.btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .sheet-close, .link, .week-word, .tabs a, .settings-link):active:not(:disabled) { scale: 0.98; transition-duration: 0.08s; }
+:is(.btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .sheet-close, .link, .week-word):active:not(:disabled) { scale: 0.96; }
 
-:is(.choice, .chip, .word-chip)::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -2px;
-    background: var(--ink);
-    border-radius: inherit;
-    clip-path: circle(var(--bloom) at var(--x, 50%) var(--y, 50%));
-    pointer-events: none;
+/* Everything is painted by the button itself, from the front: the letters, the
+   ink, the light tint. The letters change colour exactly where the ink's edge
+   crosses them, so they can always be read. */
+.btn:not(.quiet, :disabled), .help-link, .choice, .chip, .word-chip, .word-chip > :not(.closest), .option-card, .mood-grid button, .near button {
+    --at: var(--x, 50%) var(--y, 50%);
+    --letters: radial-gradient(circle at var(--at), var(--on-fill, #fff) calc(var(--ink-r) - 1px), currentColor var(--ink-r));
+    --ink-fill: radial-gradient(circle at var(--at), var(--fill, var(--ink)) calc(var(--ink-r) - 1px), transparent var(--ink-r));
+    --tint-fill: radial-gradient(circle at var(--at), #E3E4EB calc(var(--tint-r) - 1px), transparent var(--tint-r));
+    background-origin: border-box !important;
 }
-.choice[aria-checked="true"]::after, :is(.chip, .word-chip)[aria-pressed="true"]::after { --bloom: 150%; transition: --bloom 0.4s cubic-bezier(.4, .2, .2, 1); }
+.btn:not(.quiet, :disabled), .help-link, .choice, .chip {
+    background-image: var(--letters), var(--ink-fill), var(--tint-fill) !important;
+    background-clip: text, border-box, border-box !important;
+    -webkit-text-fill-color: transparent;
+}
+.word-chip, .option-card, .mood-grid button, .near button { background-image: var(--ink-fill), var(--tint-fill) !important; }
+.word-chip > :not(.closest) { background-image: var(--letters); background-clip: text; -webkit-text-fill-color: transparent; }
+@media (forced-colors: active) {
+    .btn, .help-link, .choice, .chip, .word-chip > * { -webkit-text-fill-color: currentColor !important; }
+}
+
+.btn:active, .help-link:active, .choice[aria-checked="true"], .chip[aria-pressed="true"], .word-chip[aria-pressed="true"] { --ink-r: var(--reach, 600px); }
+.choice:active, .chip:active, .word-chip:active, .option-card:active, .mood-grid button:active, .near button:active { --tint-r: var(--reach, 600px); }
 
 @media (hover: hover) {
-    .btn:not(.quiet):hover:not(:disabled), .help-link:hover { color: var(--on-fill, var(--ink)); background: var(--fill, #E3E4EB); }
-    .btn.quiet:hover:not(:disabled), .link:hover, .sheet-close:hover { text-decoration-thickness: 2px; }
-    :is(.choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button):hover { background: #E9EAF0; }
-    .tabs a:not([aria-current]):hover, .settings-link:not([aria-current]):hover { background: rgba(23, 19, 31, 0.08); }
-    .row:hover .row-title { text-decoration: underline; text-decoration-thickness: 2px; }
+    .btn:hover, .help-link:hover { --ink-r: var(--reach, 600px); }
+    .choice:hover, .chip:hover, .word-chip:hover, .option-card:hover, .mood-grid button:hover, .near button:hover { --tint-r: var(--reach, 600px); }
+    .btn:not(.quiet):hover:not(:disabled) { transform: translateY(-2px); }
+    .btn.quiet:hover:not(:disabled), .link:hover, .sheet-close:hover { text-underline-offset: 7px; }
+    .choice:hover { border-color: var(--ink); transform: translateX(10px); }
+    .chip:hover { border-color: var(--ink); }
+    .word-chip:hover { border-color: var(--ink); transform: translateY(-4px); }
+    .tabs a:not([aria-current]):hover, .settings-link:not([aria-current]):hover { background: rgba(23, 19, 31, 0.1); }
+    .switch:hover::after { scale: 1.12; }
 }
+.tabs a, .settings-link { transition: background-color 0.25s, scale 0.35s var(--spring); }
+.tabs a:active, .settings-link:active { scale: 0.95; }
+.switch { transition: background-color 0.2s, outline-offset 0.2s; }
+.switch::after { transition: transform 0.4s var(--spring), scale 0.3s var(--spring), background-color 0.2s; }
 
 /* Opening things. Support lines are always there at once: nothing that shows
    them moves or fades in. */
-@keyframes slide-in { from { translate: var(--from, 10px) 0; opacity: 0; } }
-@keyframes rise-in { from { translate: 0 10px; opacity: 0; } }
+@keyframes slide-in { from { translate: var(--from, 28px) 0; opacity: 0; } }
+@keyframes rise-in { from { translate: 0 28px; opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } }
-dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.25s var(--settle); }
+@keyframes ready { 40% { scale: 1.05; } }
+.choice { animation: slide-in 0.45s var(--settle) backwards; }
+.choice:nth-of-type(2) { animation-delay: 0.04s; }
+.choice:nth-of-type(3) { animation-delay: 0.08s; }
+.choice:nth-of-type(4) { animation-delay: 0.12s; }
+.choice:nth-of-type(n + 5) { animation-delay: 0.16s; }
+dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s var(--settle); }
 .refocus:has(.help-panel) { animation: none; }
 
 @media (prefers-reduced-motion: no-preference) {
     :root { interpolate-size: allow-keywords; }
-    dialog.sheet[open]:not(#helpSheet)::backdrop { animation: fade-in 0.2s; }
-    details::details-content { height: 0; overflow: clip; transition: height 0.25s var(--settle), content-visibility 0.25s allow-discrete; }
+    dialog.sheet[open]:not(#helpSheet)::backdrop { animation: fade-in 0.3s; }
+    details::details-content { height: 0; overflow: clip; transition: height 0.4s var(--settle), content-visibility 0.4s allow-discrete; }
     details[open]::details-content { height: auto; }
+}
 
-    /* Moving between pages: a quick cross-fade. */
+/* Moving between pages: a quick cross-fade, and the menu's marker slides over. */
+@media (prefers-reduced-motion: no-preference) {
     @view-transition { navigation: auto; }
+    .tabs a[aria-current="page"] { view-transition-name: tab; }
     ::view-transition { pointer-events: none; }
-    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.15s; }
+    ::view-transition-group(*) { animation-duration: 0.28s; animation-timing-function: var(--settle); }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
 }
 
 .footer {

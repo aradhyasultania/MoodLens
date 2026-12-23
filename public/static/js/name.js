@@ -130,9 +130,8 @@
     $('#suggestions').addEventListener('pointerover', (event) => {
         const button = event.target.closest('button');
         if (!button) return;
-        // The shape only: filling the page with colour waits until it's chosen.
-        if (button.dataset.word) hero.show({ shape: WORDS[button.dataset.word].shape, soft: 0 });
-        else hero.show({ shape: mood(button.dataset.mood).shape, soft: LOOSE });
+        if (button.dataset.word) look(colourOf(button.dataset.word), WORDS[button.dataset.word].shape, false);
+        else look(mood(button.dataset.mood).colour, mood(button.dataset.mood).shape, true);
     });
     $('#suggestions').addEventListener('pointerleave', suggest);
 
