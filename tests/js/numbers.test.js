@@ -19,8 +19,8 @@ test('clarity ratings give the averages, the change, and who went up, stayed or 
     assert.strictEqual(figure(t, 'Before the check-in'), '2.8');
     assert.strictEqual(figure(t, 'Now'), '3.8');
     assert.strictEqual(figure(t, 'Change'), '+1.0');
-    assert.strictEqual(figure(t, 'Check-ins rated'), 5);
-    assert.match(row(t, 'Check-ins rated')[2], /3 went up, 1 stayed the same, 1 went down/);
+    assert.strictEqual(figure(t, 'Rating went up'), '3 of 5');
+    assert.match(row(t, 'Rating went up')[2], /^60% of rated check-ins. 1 stayed the same, 1 went down/);
     assert.strictEqual(figure(addUp(rows({ clarity_5_3: 2 })), 'Change'), '−2.0');
     assert.strictEqual(figure(addUp(rows({ clarity_3_3: 2 })), 'Change'), '0.0');
 });
@@ -46,7 +46,7 @@ test('the resume line leaves out anything with too few behind it', () => {
     assert.match(resumeLine(addUp(rows({ first_check_in: 3 }))), /Not enough people/);
     const line = resumeLine(addUp(rows({ first_check_in: 40, started: 60, finished: 45, later_yes: 5, helped_yes: 30, clarity_2_4: 15, clarity_3_4: 10, fit_yes: 30 })));
     assert.match(line, /40 people completed 45 emotional check-ins; 75% of guided/);
-    assert.match(line, /people reported .* went from an average of 2\.4 to 4\.0 out of 5, across 25 rated check-ins/);
+    assert.match(line, /people reported .* went from an average of 2\.4 to 4\.0 out of 5 across 25 rated check-ins, and rose in 100% of them/);
     assert.doesNotMatch(line, /helped/);
 });
 

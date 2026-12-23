@@ -60,10 +60,11 @@
                 ['3. Locked in a word', t.lockedIn, `Chose the word that fits. That’s ${percent(t.lockedIn, t.finished)} of check-ins finished.`]
             ]],
             ['Do people know their feelings better?', 'After locking in a word, people rate how well they knew what they were feeling, from 1 (no idea) to 5 (exactly). They can skip it.', [
+                ['Rating went up', t.clarity.all ? `${t.clarity.up} of ${t.clarity.all}` : '–',
+                    t.clarity.all ? `${percent(t.clarity.up, t.clarity.all)} of rated check-ins. ${t.clarity.same} stayed the same, ${t.clarity.down} went down.` : 'No ratings yet.'],
                 ['Before the check-in', average(t.clarity.before, t.clarity.all), 'The average rating, out of 5.'],
                 ['Now', average(t.clarity.now, t.clarity.all), 'The average right after, out of 5.'],
-                ['Change', change(t.clarity), 'Now minus before.'],
-                ['Check-ins rated', t.clarity.all, `${t.clarity.up} went up, ${t.clarity.same} stayed the same, ${t.clarity.down} went down.`]
+                ['Change', change(t.clarity), 'Now minus before.']
             ]],
             ['Is it helping?', 'Each percentage is the share of answers that were “Yes” or “A little”. People can skip these questions.', [
                 question('Did the action help?', t.action, 'Asked after someone tries a suggested action.'),
@@ -84,7 +85,7 @@
         if (t.people < ENOUGH) return `Not enough people to quote yet. A line you can copy shows up here at ${ENOUGH} people, and you have ${t.people}.`;
         const parts = [`${t.people} people completed ${t.checkIns} emotional check-ins`];
         if (t.started >= ENOUGH) parts.push(`${percent(t.finished, t.started)} of guided check-ins were finished`);
-        if (t.clarity.all >= ENOUGH) parts.push(`people reported that how well they knew what they were feeling went from an average of ${average(t.clarity.before, t.clarity.all)} to ${average(t.clarity.now, t.clarity.all)} out of 5, across ${t.clarity.all} rated check-ins`);
+        if (t.clarity.all >= ENOUGH) parts.push(`people reported that how well they knew what they were feeling went from an average of ${average(t.clarity.before, t.clarity.all)} to ${average(t.clarity.now, t.clarity.all)} out of 5 across ${t.clarity.all} rated check-ins, and rose in ${percent(t.clarity.up, t.clarity.all)} of them`);
         if (t.action.all >= ENOUGH) parts.push(`${percent(t.action.good, t.action.all)} of ${t.action.all} answers said a suggested action helped at least a little`);
         if (t.later.all >= ENOUGH) parts.push(`${percent(t.later.good, t.later.all)} of ${t.later.all} answers on a later visit said naming the feeling had helped at least a little`);
         return `Built and launched MoodLens: ${parts.join('; ')}.`;
@@ -133,7 +134,7 @@
             '“I have a word”': t => t.named, 'Came back': t => t.returned, 'After a week': t => t.cameBack
         });
         fill($('dayAnswers'), byDay, {
-            'Clarity before': t => average(t.clarity.before, t.clarity.all), 'Clarity now': t => average(t.clarity.now, t.clarity.all), 'Rated': t => t.clarity.all, 'Action helped': t => share(t.action), 'Naming helped': t => share(t.later)
+            'Clarity before': t => average(t.clarity.before, t.clarity.all), 'Clarity now': t => average(t.clarity.now, t.clarity.all), 'Rating went up': t => t.clarity.all ? `${t.clarity.up} of ${t.clarity.all}` : '–', 'Action helped': t => share(t.action), 'Naming helped': t => share(t.later)
         });
         document.querySelectorAll('#ranges .chip').forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.days) === days)));
     }
