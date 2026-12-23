@@ -157,6 +157,7 @@
             const option = event.target.closest('[data-word]');
             if (!option) return;
             feeling.word = option.dataset.word;
+            feeling.offered = true;
             about();
         });
         $('#keep').addEventListener('click', about);
@@ -311,14 +312,15 @@
             });
             suggestWords();
         }
-        // Support lines come first, so nothing pops up over them.
-        if (level === 'none' && !asked.fitCounted) askFit();
+        // Only about a word MoodLens offered, not one they came with. Support lines
+        // come first, so nothing pops up over them.
+        if (level === 'none' && feeling.offered && !asked.clearerCounted) askClearer();
     }
 
-    function askFit() {
-        const sheet = $('#fitSheet');
-        $('#fitWord').textContent = `You’re feeling ${feeling.word}.`;
-        Ask.askFit($('#fit'), asked, (another) => {
+    function askClearer() {
+        const sheet = $('#clearerSheet');
+        $('#clearerWord').textContent = `You’re feeling ${feeling.word}.`;
+        Ask.askClearer($('#clearer'), asked, (another) => {
             sheet.close();
             if (another) $('#change').click();
         });
@@ -372,7 +374,7 @@
             if (!box.isConnected || !aiOn()) return;
             if (data.risk !== 'none') {
                 box.replaceChildren();
-                $('#fitSheet').close();
+                $('#clearerSheet').close();
                 $('#resultHelp').innerHTML = crisisHTML(data.risk);
                 $('#resultHelp').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
                 return;
@@ -386,7 +388,7 @@
     }
 
     function swap(word) {
-        feeling = { ...feeling, word, mood: WORDS[word].mood, own: false, isNew: !Store.history().some(c => c.chosen_word === word), swapped: true };
+        feeling = { ...feeling, word, mood: WORDS[word].mood, own: false, isNew: !Store.history().some(c => c.chosen_word === word), swapped: true, offered: true };
         const change = (r) => {
             r.chosen_word = word;
             r.emotion = r.emotion_name = feeling.mood;

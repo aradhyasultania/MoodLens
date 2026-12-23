@@ -1,13 +1,13 @@
 // The three questions about whether MoodLens helped, shared by both check-ins:
-// does the word fit (right away), did an action help (after trying it), and did
+// did MoodLens find a clearer word (right away), did an action help (after trying it), and did
 // naming the feeling help (on the next visit, once there's been time to tell).
 // Each page counts only the first answer.
 
 (function () {
     const Store = window.MoodLensStore;
-    const { countAnswer } = window.MoodLensSettings;
+    const { countAnswer, countStep } = window.MoodLensSettings;
     const HELPED = [['Yes', 1], ['A little', 0.5], ['Not really', 0]];
-    const FITS = [['Yes', 1], ['Mostly', 0.5], ['Not really', 0]];
+    const CLEARER = [['Yes', 'yes'], ['About the same', 'same'], ['No', 'no']];
     const HOUR = 60 * 60 * 1000;
 
     // Fill `box` with a question and its answers. `answered` gets each choice.
@@ -39,11 +39,11 @@
     // Right after locking in. The answer is only counted, not kept. `state` lasts
     // for one check-in, so trying another word doesn't count twice. `done` gets
     // whether they'd like to pick another word.
-    function askFit(box, state, done) {
-        ask(box, 'Does this word fit how you feel?', FITS, null, (value) => {
-            if (!state.fitCounted) countAnswer('fit', value);
-            state.fitCounted = true;
-            if (value !== 0) return done(false);
+    function askClearer(box, state, done) {
+        ask(box, 'Is this a clearer word than you’d have come up with on your own?', CLEARER, null, (value) => {
+            if (!state.clearerCounted) countStep(`clearer_${value}`);
+            state.clearerCounted = true;
+            if (value !== 'no') return done(false);
             const title = document.createElement('h3');
             title.className = 'ask-title';
             title.textContent = 'Want to try another word?';
@@ -109,5 +109,5 @@
         box.append(skip);
     }
 
-    window.MoodLensAsk = { askFit, askTried, askLater, rateAction, actionName };
+    window.MoodLensAsk = { askClearer, askTried, askLater, rateAction, actionName };
 })();

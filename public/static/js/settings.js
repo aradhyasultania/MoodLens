@@ -66,7 +66,7 @@
         Store.milestones(Store.history()).forEach(countStep);
     }
 
-    // `question` is fit, action or later: see ask.js.
+    // `question` is action or later: see ask.js.
     const countAnswer = (question, value) => countStep(`${question}_${{ 1: 'yes', 0.5: 'little', 0: 'no' }[value]}`);
 
     // Ask once, before a check-in starts, if AI may read what they write. Nothing is

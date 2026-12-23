@@ -122,7 +122,7 @@
             <p>Accounts are for people 18 or older. You can also continue without signing in, and your check-ins will be kept in this browser only.</p>
             <div class="sign-in-choices">
                 <button type="button" class="btn primary" onclick="signInFirst()">Sign in</button>
-                <button type="button" class="btn quiet" onclick="continueSignedOut()">Continue without signing in</button>
+                <button type="button" class="btn" onclick="continueSignedOut()">Continue without signing in</button>
             </div>
         </dialog>
         {% endif %}
@@ -202,12 +202,12 @@
         </section>
 
         <!-- Asked once a word is locked in. -->
-        <dialog class="sheet" id="fitSheet" aria-labelledby="fitWord">
+        <dialog class="sheet" id="clearerSheet" aria-labelledby="clearerWord">
             <div class="sheet-head">
-                <h2 class="prompt" id="fitWord"></h2>
+                <h2 class="prompt" id="clearerWord"></h2>
                 <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
             </div>
-            <div class="ask" id="fit"></div>
+            <div class="ask" id="clearer"></div>
         </dialog>
 
         <!-- Action guide sheet -->
@@ -1100,7 +1100,7 @@
 
                 <div id="finalPage" hidden>
                 <div class="locked-word" id="lockedWord" tabindex="-1"></div>
-                <div id="fitSpot"></div>
+                <div id="clearerSpot"></div>
 
                 <details class="more">
                     <summary>More things to try</summary>
@@ -1119,8 +1119,8 @@
                 </div>
             `;
             
-            document.getElementById('fitSheet').append(document.getElementById('fit'));
-            document.getElementById('fit').replaceChildren();
+            document.getElementById('clearerSheet').append(document.getElementById('clearer'));
+            document.getElementById('clearer').replaceChildren();
             document.getElementById('resultsStep').innerHTML = resultsHTML;
             lastResult = result;
             pickedWord = lockedWord = null;
@@ -1247,7 +1247,7 @@
                 if (!box.isConnected || !aiOn()) return;
                 if (data.risk !== 'none') {
                     box.replaceChildren();
-                    document.getElementById('fitSheet').close();
+                    document.getElementById('clearerSheet').close();
                     const help = document.getElementById('resultHelp');
                     help.innerHTML = window.MoodLensCrisisHelp.crisisHTML(data.risk);
                     help.scrollIntoView({ block: 'center' });
@@ -1333,21 +1333,21 @@
             lensShape.pulse(3);
             refocus('lockedWord');
             box.focus({ preventScroll: true });
-            if (asked.fitCounted) return;
+            if (asked.clearerCounted) return;
             // Nothing covers the support lines, so then the question goes on the page.
-            const fitSheet = document.getElementById('fitSheet');
-            const fit = document.getElementById('fit');
+            const clearerSheet = document.getElementById('clearerSheet');
+            const clearer = document.getElementById('clearer');
             const helpShowing = document.getElementById('resultHelp').textContent.trim();
-            (helpShowing ? document.getElementById('fitSpot') : fitSheet).append(fit);
-            document.getElementById('fitWord').textContent = `You’re feeling ${word}.`;
-            window.MoodLensAsk.askFit(fit, asked, (another) => {
-                fit.replaceChildren();
-                fitSheet.close();
+            (helpShowing ? document.getElementById('clearerSpot') : clearerSheet).append(clearer);
+            document.getElementById('clearerWord').textContent = `You’re feeling ${word}.`;
+            window.MoodLensAsk.askClearer(clearer, asked, (another) => {
+                clearer.replaceChildren();
+                clearerSheet.close();
                 if (another) changeWord();
             });
             if (helpShowing) return;
-            fitSheet.showModal();
-            fit.querySelector('.chip').focus();
+            clearerSheet.showModal();
+            clearer.querySelector('.chip').focus();
         }
 
         let asked = {}; // what this check-in has already counted
@@ -1363,7 +1363,7 @@
         }
 
         function changeWord() {
-            document.getElementById('fit').replaceChildren();
+            document.getElementById('clearer').replaceChildren();
             showPicking(true);
             showLockBar();
             document.querySelector('.word-chip[aria-pressed="true"]').focus();
