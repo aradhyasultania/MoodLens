@@ -12,15 +12,12 @@ test('steps add up across days', () => {
     assert.match(row(t, '2. Finished')[2], /75% of check-ins started/);
     assert.strictEqual(figure(t, 'Check-ins finished'), 20);
     assert.strictEqual(figure(t, 'Did naming it help?'), '75%');
-    // The earlier question stays visible, and out of the new one.
-    assert.strictEqual(figure(t, 'Old question: Did naming it help?'), '100%');
     assert.strictEqual(figure(t, CLEARER), '–');
 });
 
 test('only yes counts as a clearer word', () => {
-    const t = addUp(rows({ clearer_yes: 3, clearer_same: 5, clearer_no: 2, fit_yes: 4 }));
+    const t = addUp(rows({ clearer_yes: 3, clearer_same: 5, clearer_no: 2 }));
     assert.strictEqual(figure(t, CLEARER), '30%');
-    assert.strictEqual(figure(t, 'Old question: Does this word fit how you feel?'), '100%');
 });
 
 test('no data shows dashes, not made-up percentages', () => {
@@ -40,5 +37,6 @@ test('every counted step shows up on the page', () => {
     const sql = require('node:fs').readFileSync(`${__dirname}/../../supabase/moodlens.sql`, 'utf8');
     const steps = sql.match(/step_name not in \(([\s\S]*?)\) then/)[1].match(/'\w+'/g).map(s => s.slice(1, -1));
     const empty = JSON.stringify(groups(addUp([]), 0));
-    steps.forEach(step => assert.notStrictEqual(JSON.stringify(groups(addUp(rows({ [step]: 3 })), 0)), empty, step));
+    // Two earlier questions nobody answered are left off the page.
+    steps.filter(step => !/^(fit|helped)_/.test(step)).forEach(step => assert.notStrictEqual(JSON.stringify(groups(addUp(rows({ [step]: 3 })), 0)), empty, step));
 });
