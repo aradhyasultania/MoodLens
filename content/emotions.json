@@ -2,6 +2,8 @@
   "version": "1.1.0",
   "fallbackAction": {
     "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+    "title": "Breathe slowly for 5 minutes",
+    "steps": ["Breathe in through your nose, then take one more short breath in.", "Breathe out once, slowly, for longer than you breathed in.", "Keep going for 5 minutes."],
     "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
     "source": {
       "title": "Balban et al. 2023, Brief structured respiration practices",
@@ -70,6 +72,8 @@
       "actions": [
         {
           "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "title": "Breathe slowly for 5 minutes",
+          "steps": ["Breathe in through your nose, then take one more short breath in.", "Breathe out once, slowly, for longer than you breathed in.", "Keep going for 5 minutes."],
           "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
           "source": {
             "title": "Balban et al. 2023, Brief structured respiration practices",
@@ -78,6 +82,8 @@
         },
         {
           "text": "Take a 10 to 20 minute walk, or any movement you like.",
+          "title": "Go for a 10 to 20 minute walk",
+          "steps": ["Put your shoes on and head outside.", "Walk for 10 to 20 minutes, at any speed.", "Can’t walk right now? Any movement you like works too."],
           "why": "Physical activity reliably lowers depression, anxiety and stress.",
           "source": {
             "title": "Singh et al. 2023, Physical activity for depression, anxiety and distress",
@@ -121,6 +127,8 @@
       "actions": [
         {
           "text": "Tell yourself the racing heart is your body getting ready, not a sign you'll fail.",
+          "title": "Tell yourself nerves can help",
+          "steps": ["Notice what your body is doing, like a racing heart.", "Say to yourself: “This is my body getting ready. It doesn’t mean I’ll fail.”"],
           "why": "Students told that nerves can help scored higher on a practice GRE math section than students who weren't told.",
           "source": {
             "title": "Jamieson et al. 2010, Turning the knots in your stomach into bows",
@@ -129,6 +137,8 @@
         },
         {
           "text": "Pick a 30-minute \"worry time\" later today. When a worry pops up, park it until then.",
+          "title": "Save your worries for a set time",
+          "steps": ["Pick 30 minutes later today, like 5:00 to 5:30. That’s your worry time.", "If a worry comes up before then, write it down and go back to what you were doing.", "At your worry time, go through the list."],
           "why": "People who worried a lot had less daily worry after four weeks of limiting when and where they worried.",
           "source": {
             "title": "Borkovec et al. 1983, Stimulus control applications to the treatment of worry",
@@ -176,6 +186,8 @@
       "actions": [
         {
           "text": "Write the one next step as \"When ___, I will ___.\" (\"When I finish lunch, I will open the lab report.\")",
+          "title": "Plan your very next step",
+          "steps": ["Pick the one thing you’ll do next. Only one.", "Write it like this: “When ___, I will ___.”", "For example: “When I finish lunch, I will open the lab report.”"],
           "why": "Planning exactly when and where you'll act makes you much more likely to follow through.",
           "source": {
             "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
@@ -184,6 +196,8 @@
         },
         {
           "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "title": "Breathe slowly for 5 minutes",
+          "steps": ["Breathe in through your nose, then take one more short breath in.", "Breathe out once, slowly, for longer than you breathed in.", "Keep going for 5 minutes."],
           "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
           "source": {
             "title": "Balban et al. 2023, Brief structured respiration practices",
@@ -231,6 +245,8 @@
       "actions": [
         {
           "text": "Decide the first small step and when you'll take it: \"At 4pm I'll read the first page.\"",
+          "title": "Plan one small first step",
+          "steps": ["Think of the thing you’re dreading. What’s the smallest way to start it?", "Write down that step and a time.", "For example: “At 4pm I’ll read the first page.”"],
           "why": "A specific when-and-where plan helps you start the thing you're avoiding.",
           "source": {
             "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
@@ -239,6 +255,8 @@
         },
         {
           "text": "Write about it for 15 minutes, just for you, then close the page.",
+          "title": "Write about it for 15 minutes",
+          "steps": ["Open a blank page and set a timer for 15 minutes.", "Write what happened and how you feel. Nobody else will read it, so spelling doesn’t matter.", "When the timer ends, close the page."],
           "why": "Across 146 studies, writing about hard feelings helped a little on average.",
           "source": {
             "title": "Frattaroli 2006, Experimental disclosure and its moderators",
@@ -278,6 +296,8 @@
       "actions": [
         {
           "text": "Write for 10 minutes about a value that matters to you outside of grades.",
+          "title": "Write about something you care about",
+          "steps": ["Pick something that matters to you outside of grades, like family, faith or music.", "Write for 10 minutes about why it matters to you."],
           "why": "Across 144 studies in schools and colleges, writing about personal values helped students a little.",
           "source": {
             "title": "Escobar-Soler et al. 2023, Self-affirmation in educational settings",
@@ -286,6 +306,8 @@
         },
         {
           "text": "Say to yourself what you'd tell a friend in the same spot.",
+          "title": "Talk to yourself like a friend",
+          "steps": ["Imagine a friend told you this had happened to them.", "Think of what you’d say to them.", "Now say the same thing to yourself."],
           "why": "Being kind to yourself after a setback made students try harder to improve, not less.",
           "source": {
             "title": "Breines & Chen 2012, Self-compassion increases self-improvement motivation",
@@ -329,6 +351,8 @@
       "actions": [
         {
           "text": "Take a 10 to 20 minute walk, or any movement you like.",
+          "title": "Go for a 10 to 20 minute walk",
+          "steps": ["Put your shoes on and head outside.", "Walk for 10 to 20 minutes, at any speed.", "Can’t walk right now? Any movement you like works too."],
           "why": "Physical activity reliably lowers depression, anxiety and stress.",
           "source": {
             "title": "Singh et al. 2023, Physical activity for depression, anxiety and distress",
@@ -337,6 +361,8 @@
         },
         {
           "text": "Protect tonight's sleep: aim for a regular bedtime instead of a late scroll.",
+          "title": "Go to bed on time tonight",
+          "steps": ["Pick a bedtime for tonight, close to when you usually go to bed.", "When it’s time, put your phone down and go to bed instead of scrolling."],
           "why": "Across 154 studies, losing sleep left people more anxious and less cheerful.",
           "source": {
             "title": "Palmer et al. 2023, Sleep loss and emotion",
@@ -384,6 +410,8 @@
       "actions": [
         {
           "text": "Do one small thing you used to enjoy, even if you don't feel like it yet.",
+          "title": "Do one small thing you used to enjoy",
+          "steps": ["Think of something small you used to like, such as a song, a show or a snack.", "Do it today, even if you don’t feel like it yet."],
           "why": "Scheduling small, rewarding activities is one of the best-tested ways to lift low mood.",
           "source": {
             "title": "Ekers et al. 2014, Behavioural activation for depression",
@@ -392,6 +420,8 @@
         },
         {
           "text": "Take a 10 to 20 minute walk, or any movement you like.",
+          "title": "Go for a 10 to 20 minute walk",
+          "steps": ["Put your shoes on and head outside.", "Walk for 10 to 20 minutes, at any speed.", "Can’t walk right now? Any movement you like works too."],
           "why": "Physical activity reliably lowers depression, anxiety and stress.",
           "source": {
             "title": "Singh et al. 2023, Physical activity for depression, anxiety and distress",
@@ -439,6 +469,8 @@
       "actions": [
         {
           "text": "Write about it for 15 minutes, just for you, then close the page.",
+          "title": "Write about it for 15 minutes",
+          "steps": ["Open a blank page and set a timer for 15 minutes.", "Write what happened and how you feel. Nobody else will read it, so spelling doesn’t matter.", "When the timer ends, close the page."],
           "why": "Across 146 studies, writing about hard feelings helped a little on average.",
           "source": {
             "title": "Frattaroli 2006, Experimental disclosure and its moderators",
@@ -447,6 +479,8 @@
         },
         {
           "text": "Tell one person you trust what you're sad about, and look at the bigger picture together.",
+          "title": "Talk to one person you trust",
+          "steps": ["Message or call someone you trust, and tell them what you’re sad about.", "Then look at the bigger picture together, instead of only going over what happened."],
           "why": "In a study of online chats about bad experiences, people guided to see the bigger picture felt better than people who went back over the details.",
           "source": {
             "title": "Lee et al. 2019, When chatting about negative experiences helps, and when it hurts",
@@ -494,6 +528,8 @@
       "actions": [
         {
           "text": "Send one message to someone you'd like to hear from.",
+          "title": "Send one message",
+          "steps": ["Think of someone you’d like to hear from.", "Send them a short message, like “Hey, I was thinking of you. How’s your week?”"],
           "why": "People underestimate how much others appreciate hearing from them.",
           "source": {
             "title": "Liu et al. 2022, The surprise of reaching out",
@@ -502,6 +538,8 @@
         },
         {
           "text": "Do something small for someone else: buy a coffee, offer notes.",
+          "title": "Do something small for someone else",
+          "steps": ["Think of someone who could use a hand.", "Do one small thing for them, like buying them a coffee or sharing your notes."],
           "why": "In an experiment with 712 students, those who bought something for a person in need felt happier than those who bought something for themselves.",
           "source": {
             "title": "Aknin et al. 2020, Does spending money on others promote happiness?",
@@ -545,6 +583,8 @@
       "actions": [
         {
           "text": "Plan a regular call home, and one thing to try on campus this week.",
+          "title": "Plan one call home and one thing here",
+          "steps": ["Pick a day and time to call home every week.", "Then pick one thing to try on campus this week, like a club meeting."],
           "why": "In one study, homesick first-years had a harder time with people on campus, so it's worth making room for both places.",
           "source": {
             "title": "English et al. 2017, Homesickness and adjustment across the first year of college",
@@ -553,6 +593,8 @@
         },
         {
           "text": "Send one message to someone you'd like to hear from.",
+          "title": "Send one message",
+          "steps": ["Think of someone you’d like to hear from.", "Send them a short message, like “Hey, I was thinking of you. How’s your week?”"],
           "why": "People underestimate how much others appreciate hearing from them.",
           "source": {
             "title": "Liu et al. 2022, The surprise of reaching out",
@@ -600,6 +642,8 @@
       "actions": [
         {
           "text": "Protect tonight's sleep: aim for a regular bedtime instead of a late scroll.",
+          "title": "Go to bed on time tonight",
+          "steps": ["Pick a bedtime for tonight, close to when you usually go to bed.", "When it’s time, put your phone down and go to bed instead of scrolling."],
           "why": "Sleep experts recommend 7 to 9 hours a night for young adults.",
           "source": {
             "title": "Hirshkowitz et al. 2015, Sleep time duration recommendations",
@@ -608,6 +652,8 @@
         },
         {
           "text": "Take a walk somewhere green, without your phone.",
+          "title": "Walk somewhere green",
+          "steps": ["Pick a place with trees or grass, like a park or a quiet part of campus.", "Leave your phone behind, or keep it in your bag.", "Take a walk there."],
           "why": "A 90-minute nature walk lowered brooding and calmed a brain area linked to it.",
           "source": {
             "title": "Bratman et al. 2015, Nature experience reduces rumination",
@@ -647,6 +693,8 @@
       "actions": [
         {
           "text": "Say to yourself what you'd tell a friend in the same spot.",
+          "title": "Talk to yourself like a friend",
+          "steps": ["Imagine a friend told you this had happened to them.", "Think of what you’d say to them.", "Now say the same thing to yourself."],
           "why": "Being kind to yourself after a setback made students try harder to improve, not less.",
           "source": {
             "title": "Breines & Chen 2012, Self-compassion increases self-improvement motivation",
@@ -655,6 +703,8 @@
         },
         {
           "text": "Ask: \"What's another way to see this?\" and write one answer.",
+          "title": "Find one other way to see it",
+          "steps": ["Think about what happened.", "Ask yourself: “What’s another way to see this?”", "Write down one answer."],
           "why": "Rethinking a situation lowers a feeling without the cost of bottling it up.",
           "source": {
             "title": "Gross 2002, Emotion regulation: affective, cognitive, and social consequences",
@@ -702,6 +752,8 @@
       "actions": [
         {
           "text": "Write the word down: \"Right now I feel ___.\"",
+          "title": "Put the feeling in writing",
+          "steps": ["Get some paper or open your notes.", "Write “Right now I feel ___,” and fill in the word."],
           "why": "In brain scans, putting a feeling into words quieted a part of the brain that reacts to threat.",
           "source": {
             "title": "Lieberman et al. 2007, Putting feelings into words",
@@ -710,6 +762,8 @@
         },
         {
           "text": "Replay it from a fly-on-the-wall view, as if watching someone else.",
+          "title": "Picture it from the outside",
+          "steps": ["Think back to what happened.", "Now picture it as if you were watching someone else, from across the room.", "Notice what you see from there."],
           "why": "Across 48 studies, looking at a hard moment from the outside made feelings a little less intense.",
           "source": {
             "title": "Guo 2022, Reflect on emotional events from an observer's perspective",
@@ -757,6 +811,8 @@
       "actions": [
         {
           "text": "Say to yourself what you'd tell a friend in the same spot.",
+          "title": "Talk to yourself like a friend",
+          "steps": ["Imagine a friend told you this had happened to them.", "Think of what you’d say to them.", "Now say the same thing to yourself."],
           "why": "Being kind to yourself after a setback made students try harder to improve, not less.",
           "source": {
             "title": "Breines & Chen 2012, Self-compassion increases self-improvement motivation",
@@ -765,6 +821,8 @@
         },
         {
           "text": "Replay it from a fly-on-the-wall view, as if watching someone else.",
+          "title": "Picture it from the outside",
+          "steps": ["Think back to what happened.", "Now picture it as if you were watching someone else, from across the room.", "Notice what you see from there."],
           "why": "Across 48 studies, looking at a hard moment from the outside made feelings a little less intense.",
           "source": {
             "title": "Guo 2022, Reflect on emotional events from an observer's perspective",
@@ -812,6 +870,8 @@
       "actions": [
         {
           "text": "Send one message to someone you'd like to hear from.",
+          "title": "Send one message",
+          "steps": ["Think of someone you’d like to hear from.", "Send them a short message, like “Hey, I was thinking of you. How’s your week?”"],
           "why": "People underestimate how much others appreciate hearing from them.",
           "source": {
             "title": "Liu et al. 2022, The surprise of reaching out",
@@ -820,6 +880,8 @@
         },
         {
           "text": "Ask: \"What's another way to see this?\" and write one answer.",
+          "title": "Find one other way to see it",
+          "steps": ["Think about what happened.", "Ask yourself: “What’s another way to see this?”", "Write down one answer."],
           "why": "Rethinking a situation lowers a feeling without the cost of bottling it up.",
           "source": {
             "title": "Gross 2002, Emotion regulation: affective, cognitive, and social consequences",
@@ -863,6 +925,8 @@
       "actions": [
         {
           "text": "Replay it from a fly-on-the-wall view, as if watching someone else.",
+          "title": "Picture it from the outside",
+          "steps": ["Think back to what happened.", "Now picture it as if you were watching someone else, from across the room.", "Notice what you see from there."],
           "why": "Across 48 studies, looking at a hard moment from the outside made feelings a little less intense.",
           "source": {
             "title": "Guo 2022, Reflect on emotional events from an observer's perspective",
@@ -871,6 +935,8 @@
         },
         {
           "text": "Say to yourself what you'd tell a friend in the same spot.",
+          "title": "Talk to yourself like a friend",
+          "steps": ["Imagine a friend told you this had happened to them.", "Think of what you’d say to them.", "Now say the same thing to yourself."],
           "why": "Being kind to yourself after a setback made students try harder to improve, not less.",
           "source": {
             "title": "Breines & Chen 2012, Self-compassion increases self-improvement motivation",
@@ -914,6 +980,8 @@
       "actions": [
         {
           "text": "Separate the act from yourself: write \"I did ___\" instead of \"I am ___.\"",
+          "title": "Write what you did, not who you are",
+          "steps": ["Write down what happened, starting with “I did ___.”", "If you catch yourself writing “I am ___,” change it back to what you did."],
           "why": "Focusing on the action (guilt) leads to repair; focusing on the self (shame) leads to hiding.",
           "source": {
             "title": "Tangney, Stuewig & Mashek 2007, Moral emotions and moral behavior",
@@ -922,6 +990,8 @@
         },
         {
           "text": "Say to yourself what you'd tell a friend in the same spot.",
+          "title": "Talk to yourself like a friend",
+          "steps": ["Imagine a friend told you this had happened to them.", "Think of what you’d say to them.", "Now say the same thing to yourself."],
           "why": "Being kind to yourself after a setback made students try harder to improve, not less.",
           "source": {
             "title": "Breines & Chen 2012, Self-compassion increases self-improvement motivation",
@@ -969,6 +1039,8 @@
       "actions": [
         {
           "text": "Ask: \"What's another way to see this?\" and write one answer.",
+          "title": "Find one other way to see it",
+          "steps": ["Think about what happened.", "Ask yourself: “What’s another way to see this?”", "Write down one answer."],
           "why": "Rethinking a situation lowers a feeling without the cost of bottling it up.",
           "source": {
             "title": "Gross 2002, Emotion regulation: affective, cognitive, and social consequences",
@@ -977,6 +1049,8 @@
         },
         {
           "text": "Write about it for 15 minutes, just for you, then close the page.",
+          "title": "Write about it for 15 minutes",
+          "steps": ["Open a blank page and set a timer for 15 minutes.", "Write what happened and how you feel. Nobody else will read it, so spelling doesn’t matter.", "When the timer ends, close the page."],
           "why": "Across 146 studies, writing about hard feelings helped a little on average.",
           "source": {
             "title": "Frattaroli 2006, Experimental disclosure and its moderators",
@@ -1024,6 +1098,8 @@
       "actions": [
         {
           "text": "Skip punching a pillow. Give it time, or do something that calms the body.",
+          "title": "Give the anger time to cool",
+          "steps": ["Step away from what made you angry, if you can.", "Do something that calms your body, like slow breathing, or just wait it out.", "Skip hitting a pillow. That can keep the anger going."],
           "why": "Hitting a punching bag while thinking about the person kept anger higher than doing nothing at all.",
           "source": {
             "title": "Bushman 2002, Does venting anger feed or extinguish the flame?",
@@ -1032,6 +1108,8 @@
         },
         {
           "text": "Replay it from a fly-on-the-wall view, as if watching someone else.",
+          "title": "Picture it from the outside",
+          "steps": ["Think back to what happened.", "Now picture it as if you were watching someone else, from across the room.", "Notice what you see from there."],
           "why": "Across 48 studies, looking at a hard moment from the outside made feelings a little less intense.",
           "source": {
             "title": "Guo 2022, Reflect on emotional events from an observer's perspective",
@@ -1079,6 +1157,8 @@
       "actions": [
         {
           "text": "Shrink the goal: write the next tiny step and when you'll try it.",
+          "title": "Pick a tiny next step",
+          "steps": ["Think of the thing you’re stuck on, and pick a tiny next step.", "Write down that step and when you’ll try it."],
           "why": "Deciding when and where helps people do what they planned, across 94 tests.",
           "source": {
             "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
@@ -1087,6 +1167,8 @@
         },
         {
           "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "title": "Breathe slowly for 5 minutes",
+          "steps": ["Breathe in through your nose, then take one more short breath in.", "Breathe out once, slowly, for longer than you breathed in.", "Keep going for 5 minutes."],
           "why": "Across 154 studies, calming activities like deep breathing lowered anger. Overall, active ones like jogging or hitting a bag didn't.",
           "source": {
             "title": "Kjærvik & Bushman 2024, What fuels or douses rage?",
@@ -1134,6 +1216,8 @@
       "actions": [
         {
           "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "title": "Breathe slowly for 5 minutes",
+          "steps": ["Breathe in through your nose, then take one more short breath in.", "Breathe out once, slowly, for longer than you breathed in.", "Keep going for 5 minutes."],
           "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
           "source": {
             "title": "Balban et al. 2023, Brief structured respiration practices",
@@ -1142,6 +1226,8 @@
         },
         {
           "text": "Protect tonight's sleep: aim for a regular bedtime instead of a late scroll.",
+          "title": "Go to bed on time tonight",
+          "steps": ["Pick a bedtime for tonight, close to when you usually go to bed.", "When it’s time, put your phone down and go to bed instead of scrolling."],
           "why": "In a study of 142 people, two days of cutting back on sleep made anger stronger.",
           "source": {
             "title": "Krizan & Hisler 2019, Sleepy anger",
@@ -1189,6 +1275,8 @@
       "actions": [
         {
           "text": "Try imagining the other person's side, even if you don't excuse what they did.",
+          "title": "Imagine the other person’s side",
+          "steps": ["Think about what might have been going on for them.", "You don’t have to excuse what they did, or tell them anything."],
           "why": "Thinking in forgiving ways calmed the body compared with rehearsing a grudge.",
           "source": {
             "title": "Witvliet, Ludwig & Vander Laan 2001, Granting forgiveness or harboring grudges",
@@ -1197,6 +1285,8 @@
         },
         {
           "text": "Write about it for 15 minutes, just for you, then close the page.",
+          "title": "Write about it for 15 minutes",
+          "steps": ["Open a blank page and set a timer for 15 minutes.", "Write what happened and how you feel. Nobody else will read it, so spelling doesn’t matter.", "When the timer ends, close the page."],
           "why": "Across 146 studies, writing about hard feelings helped a little on average.",
           "source": {
             "title": "Frattaroli 2006, Experimental disclosure and its moderators",
@@ -1240,6 +1330,8 @@
       "actions": [
         {
           "text": "Write the word down: \"Right now I feel ___.\"",
+          "title": "Put the feeling in writing",
+          "steps": ["Get some paper or open your notes.", "Write “Right now I feel ___,” and fill in the word."],
           "why": "In brain scans, putting a feeling into words quieted a part of the brain that reacts to threat.",
           "source": {
             "title": "Lieberman et al. 2007, Putting feelings into words",
@@ -1248,6 +1340,8 @@
         },
         {
           "text": "If it's really envy, ask: \"What do they have that I want to work toward?\"",
+          "title": "Ask what you’d like to work toward",
+          "steps": ["Ask yourself: “Do they have something I want?”", "If so, write down what it is and one thing you could do to work toward it."],
           "why": "Envy that pushes you to improve yourself can raise motivation more than admiration does.",
           "source": {
             "title": "van de Ven, Zeelenberg & Pieters 2011, Why envy outperforms admiration",
@@ -1291,6 +1385,8 @@
       "actions": [
         {
           "text": "Talk it through with someone you still trust. Try to step back from it, not just replay it.",
+          "title": "Talk to someone you still trust",
+          "steps": ["Pick someone you still trust, and tell them what happened.", "Try to step back and look at the bigger picture, not just replay it."],
           "why": "In a study of online chats about bad experiences, people guided to see the bigger picture felt better than people who went back over the details.",
           "source": {
             "title": "Lee et al. 2019, When chatting about negative experiences helps, and when it hurts",
@@ -1299,6 +1395,8 @@
         },
         {
           "text": "Write about it for 15 minutes, just for you, then close the page.",
+          "title": "Write about it for 15 minutes",
+          "steps": ["Open a blank page and set a timer for 15 minutes.", "Write what happened and how you feel. Nobody else will read it, so spelling doesn’t matter.", "When the timer ends, close the page."],
           "why": "Across 146 studies, writing about hard feelings helped a little on average.",
           "source": {
             "title": "Frattaroli 2006, Experimental disclosure and its moderators",
@@ -1346,6 +1444,8 @@
       "actions": [
         {
           "text": "Pause for 30 seconds and notice what's good right now.",
+          "title": "Pause for 30 seconds",
+          "steps": ["Stop what you’re doing for 30 seconds.", "Notice what’s good right now."],
           "why": "Staying present in good moments was linked with feeling more positive.",
           "source": {
             "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
@@ -1354,6 +1454,8 @@
         },
         {
           "text": "Tell someone about it.",
+          "title": "Tell someone about it",
+          "steps": ["Think of someone who’d like to hear it.", "Text or call them and tell them what’s going well."],
           "why": "Sharing good news lifted people's mood beyond the news itself.",
           "source": {
             "title": "Gable et al. 2004, What do you do when things go right?",
@@ -1397,6 +1499,8 @@
       "actions": [
         {
           "text": "Notice the calm on purpose for a moment, so you can find your way back later.",
+          "title": "Notice the calm",
+          "steps": ["Stop for a moment.", "Notice how calm feels, like how you’re breathing and how your shoulders feel."],
           "why": "Staying present in good moments was linked with feeling more positive.",
           "source": {
             "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
@@ -1405,6 +1509,8 @@
         },
         {
           "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "title": "Breathe slowly for 5 minutes",
+          "steps": ["Breathe in through your nose, then take one more short breath in.", "Breathe out once, slowly, for longer than you breathed in.", "Keep going for 5 minutes."],
           "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
           "source": {
             "title": "Balban et al. 2023, Brief structured respiration practices",
@@ -1448,6 +1554,8 @@
       "actions": [
         {
           "text": "Write down three things that went well this week.",
+          "title": "Write down three good things",
+          "steps": ["Think back over this week.", "Write down three things that went well. Small ones count."],
           "why": "Writing what you're grateful for weekly raised wellbeing in a 10-week study.",
           "source": {
             "title": "Emmons & McCullough 2003, Counting blessings versus burdens",
@@ -1456,6 +1564,8 @@
         },
         {
           "text": "Stay in the moment instead of planning the next thing.",
+          "title": "Stay in this moment",
+          "steps": ["Leave the next thing on your list for now.", "Spend a minute on what’s around you: what you see, hear and feel."],
           "why": "Staying present in good moments was linked with feeling more positive.",
           "source": {
             "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
@@ -1499,6 +1609,8 @@
       "actions": [
         {
           "text": "Tell someone who'll be happy for you.",
+          "title": "Tell someone who’ll be happy for you",
+          "steps": ["Think of someone who’d be glad to hear it.", "Text or call them and tell them what you did."],
           "why": "Sharing good news lifted people's mood beyond the news itself.",
           "source": {
             "title": "Gable et al. 2004, What do you do when things go right?",
@@ -1507,6 +1619,8 @@
         },
         {
           "text": "Take a minute to enjoy it before you start the next thing.",
+          "title": "Take a minute to enjoy it",
+          "steps": ["Before you start the next thing, stop for one minute.", "Think about what you did and how it feels."],
           "why": "Staying present in good moments was linked with feeling more positive.",
           "source": {
             "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
@@ -1550,6 +1664,8 @@
       "actions": [
         {
           "text": "Send a short thank-you message to the person.",
+          "title": "Send a thank-you message",
+          "steps": ["Think of the person you’re grateful to.", "Send them a short message saying what they did and why it mattered to you."],
           "why": "People who write thank-you notes underestimate how good the reader will feel, and overestimate how awkward it will be.",
           "source": {
             "title": "Kumar & Epley 2018, Undervaluing gratitude",
@@ -1558,6 +1674,8 @@
         },
         {
           "text": "Pass it on with a small kindness to someone else.",
+          "title": "Do something kind for someone",
+          "steps": ["Think of someone who could use a small kindness.", "Do it today, like buying them a coffee or helping with something."],
           "why": "In an experiment with 712 students, those who bought something for a person in need felt happier than those who bought something for themselves.",
           "source": {
             "title": "Aknin et al. 2020, Does spending money on others promote happiness?",
@@ -1601,6 +1719,8 @@
       "actions": [
         {
           "text": "Tell a friend and let them be excited with you.",
+          "title": "Tell a friend",
+          "steps": ["Text or call a friend and tell them what you’re excited about.", "Let them be excited with you."],
           "why": "Sharing good news lifted people's mood beyond the news itself.",
           "source": {
             "title": "Gable et al. 2004, What do you do when things go right?",
@@ -1609,6 +1729,8 @@
         },
         {
           "text": "Before a big moment, tell yourself \"I'm excited\" instead of \"calm down.\"",
+          "title": "Tell yourself “I’m excited”",
+          "steps": ["Wait for the moment right before the big thing.", "Say to yourself: “I’m excited.” Say it instead of “calm down.”"],
           "why": "Students who said \"I am excited\" before a speech felt more excited than those who said \"I am calm.\" One study found they spoke better too, but a 2025 repeat didn't.",
           "source": {
             "title": "Poynter & Smith Pasqualini 2025, Getting excited about public speaking: a replication",
@@ -1656,6 +1778,8 @@
       "actions": [
         {
           "text": "Say \"I'm excited\" out loud before you start.",
+          "title": "Say “I’m excited” out loud",
+          "steps": ["Wait until right before the thing you’re nervous about, like a presentation.", "Say out loud: “I’m excited.” Say it instead of telling yourself to calm down."],
           "why": "Students who said \"I am excited\" before a speech felt more excited than those who said \"I am calm.\" One study found they spoke better too, but a 2025 repeat didn't.",
           "source": {
             "title": "Poynter & Smith Pasqualini 2025, Getting excited about public speaking: a replication",
@@ -1664,6 +1788,8 @@
         },
         {
           "text": "Make one if-then plan: \"If my mind goes blank, then I'll look at my notes.\"",
+          "title": "Plan for the part that worries you",
+          "steps": ["Think of one thing that could go wrong.", "Write down what you’ll do if it happens: “If ___, then I’ll ___.”", "For example: “If my mind goes blank, then I’ll look at my notes.”"],
           "why": "Plans like this helped people follow through, across 94 tests.",
           "source": {
             "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
@@ -1707,6 +1833,8 @@
       "actions": [
         {
           "text": "Write the worry down as a prediction. Later, check if it came true.",
+          "title": "Check if your worry comes true",
+          "steps": ["Write down what you’re worried will happen.", "Next to it, write the day you’ll know.", "On that day, look back. Did it come true?"],
           "why": "In a small study of people with an anxiety disorder, noticing which worries didn't come true was linked with worrying less.",
           "source": {
             "title": "LaFreniere & Newman 2020, Exposing worry's deceit",
@@ -1715,6 +1843,8 @@
         },
         {
           "text": "Pick a 30-minute \"worry time\" later today. When a worry pops up, park it until then.",
+          "title": "Save your worries for a set time",
+          "steps": ["Pick 30 minutes later today, like 5:00 to 5:30. That’s your worry time.", "If a worry comes up before then, write it down and go back to what you were doing.", "At your worry time, go through the list."],
           "why": "People who worried a lot had less daily worry after four weeks of limiting when and where they worried.",
           "source": {
             "title": "Borkovec et al. 1983, Stimulus control applications to the treatment of worry",
@@ -1758,6 +1888,8 @@
       "actions": [
         {
           "text": "Take 10 minutes to write about something you value, like family, faith or music, and why.",
+          "title": "Write about something you value",
+          "steps": ["Pick something you value, like family, faith or music.", "Write for 10 minutes about why it matters to you."],
           "why": "Across 144 studies in schools and colleges, writing about personal values helped students a little.",
           "source": {
             "title": "Escobar-Soler et al. 2023, Self-affirmation in educational settings",
@@ -1766,6 +1898,8 @@
         },
         {
           "text": "Talk to yourself the way you'd talk to a friend who messed up.",
+          "title": "Talk to yourself like a friend",
+          "steps": ["Imagine a friend messed up in the same way.", "Think of what you’d say to them.", "Now say the same thing to yourself."],
           "why": "After a failed test, students who did this spent more time studying for the next one.",
           "source": {
             "title": "Breines & Chen 2012, Self-compassion increases self-improvement motivation",
@@ -1809,6 +1943,8 @@
       "actions": [
         {
           "text": "Walk, stretch or dance for 10 minutes before you sit down again.",
+          "title": "Move for 10 minutes",
+          "steps": ["Stand up.", "Walk, stretch or dance for 10 minutes.", "Then sit back down."],
           "why": "Physical activity lowers anxiety and stress.",
           "source": {
             "title": "Singh et al. 2023, Physical activity for depression, anxiety and distress",
@@ -1817,6 +1953,8 @@
         },
         {
           "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "title": "Breathe slowly for 5 minutes",
+          "steps": ["Breathe in through your nose, then take one more short breath in.", "Breathe out once, slowly, for longer than you breathed in.", "Keep going for 5 minutes."],
           "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
           "source": {
             "title": "Balban et al. 2023, Brief structured respiration practices",
@@ -1860,6 +1998,8 @@
       "actions": [
         {
           "text": "Get somewhere safe first. If you're in danger, call 911. Then ask someone you trust to stay with you.",
+          "title": "Get somewhere safe first",
+          "steps": ["If you’re in danger, call 911.", "Go somewhere you feel safe.", "Ask someone you trust to stay with you."],
           "why": "Someone close can help. In a brain-scan study of 110 people, holding a partner's hand calmed the response to a threat. A stranger's hand didn't.",
           "source": {
             "title": "Coan et al. 2017, Relationship status and perceived support",
@@ -1868,6 +2008,8 @@
         },
         {
           "text": "Once you're safe, say it in plain words: \"I'm scared of ___.\"",
+          "title": "Say what you’re scared of",
+          "steps": ["Make sure you’re somewhere safe.", "Say it in plain words: “I’m scared of ___.”"],
           "why": "People with a fear of spiders who said their fear out loud had a calmer body response a week later.",
           "source": {
             "title": "Kircanski et al. 2012, Feelings into words",
@@ -1915,6 +2057,8 @@
       "actions": [
         {
           "text": "Tell one person who cares about you how today has been. A counselor or a grief support group can help too.",
+          "title": "Tell someone how today has been",
+          "steps": ["Pick one person who cares about you.", "Tell them how today has been.", "A counselor or a grief support group can help too."],
           "why": "Support from friends, family, grief groups and counselors is what the US mental health agency SAMHSA lists for coping with loss.",
           "source": {
             "title": "SAMHSA, Coping with bereavement and grief",
@@ -1923,6 +2067,8 @@
         },
         {
           "text": "Let yourself take breaks from it. It's okay to laugh, rest or do homework for a while.",
+          "title": "Let yourself take a break from it",
+          "steps": ["Pick something ordinary, like a show, homework or a nap.", "Do it for a while. It’s okay to laugh or rest."],
           "why": "Grief researchers describe healthy grieving as moving back and forth between facing the loss and resting from it.",
           "source": {
             "title": "Stroebe & Schut 1999, The dual process model of coping with bereavement",
@@ -1966,6 +2112,8 @@
       "actions": [
         {
           "text": "Do something absorbing while you wait, like a game or a workout that challenges you a little.",
+          "title": "Get absorbed in something else",
+          "steps": ["Pick something that challenges you a little, like a game or a workout.", "Do it while you wait."],
           "why": "Students waiting for news about themselves felt better when a game fully held their attention.",
           "source": {
             "title": "UC Riverside on Rankin, Walsh & Sweeny, A better distraction",
@@ -1974,6 +2122,8 @@
         },
         {
           "text": "While you wait, think of one thing you're grateful for, in detail.",
+          "title": "Think of one thing you’re grateful for",
+          "steps": ["Think of one thing you’re grateful for.", "Go into detail: who was there, what happened, and why it matters to you."],
           "why": "In a study about money, people who felt grateful were more willing to wait for a bigger reward.",
           "source": {
             "title": "DeSteno et al. 2014, Gratitude: a tool for reducing economic impatience",
@@ -2017,6 +2167,8 @@
       "actions": [
         {
           "text": "Pick one small thing that's yours to decide today, like what you eat or when you'll call home.",
+          "title": "Decide one small thing today",
+          "steps": ["Think of something that’s yours to decide today, like what you eat or when you’ll call home.", "Make that choice."],
           "why": "Researchers find that feeling some control over your life matters a lot for wellbeing.",
           "source": {
             "title": "Leotti, Iyengar & Ochsner 2010, Born to choose",
@@ -2025,6 +2177,8 @@
         },
         {
           "text": "Tell someone you trust what's going on. If feeling hopeless lasts two weeks or more, talk to a counselor or doctor.",
+          "title": "Tell someone you trust",
+          "steps": ["Pick someone you trust, and tell them what’s going on.", "If feeling hopeless lasts two weeks or more, talk to a counselor or doctor."],
           "why": "The National Institute of Mental Health says to get professional help when feeling hopeless is severe and lasts that long. If you think about hurting yourself, call or text 988 right away.",
           "source": {
             "title": "National Institute of Mental Health, Do I need help?",
@@ -2068,6 +2222,8 @@
       "actions": [
         {
           "text": "Write down every task, then give each one a day and a first step.",
+          "title": "Get every task out of your head",
+          "steps": ["Write down everything you have to do.", "Give each task a day.", "Next to each one, write the first step."],
           "why": "In one set of studies, unfinished tasks kept popping into people's minds until they made a specific plan for them.",
           "source": {
             "title": "Masicampo & Baumeister 2011, Consider it done!",
@@ -2076,6 +2232,8 @@
         },
         {
           "text": "Take a few minutes off between tasks, away from the work.",
+          "title": "Take a short break between tasks",
+          "steps": ["Finish the task you’re on.", "Before the next one, step away from your work for a few minutes."],
           "why": "Across many studies, short breaks gave people a little more energy and less fatigue.",
           "source": {
             "title": "Albulescu et al. 2022, Give me a break!",
@@ -2119,6 +2277,8 @@
       "actions": [
         {
           "text": "Turn off your phone's internet for the next hour.",
+          "title": "Turn off your phone’s internet for an hour",
+          "steps": ["On your phone, turn off Wi-Fi and mobile data.", "Work on one thing for the next hour.", "Turn them back on when the hour is up."],
           "why": "In a study of 467 people, two weeks with no internet on their phones helped them stay focused, by a small amount.",
           "source": {
             "title": "Castelo et al. 2025, Blocking mobile internet",
@@ -2127,6 +2287,8 @@
         },
         {
           "text": "Before you switch tasks, write down where you stopped and what comes next.",
+          "title": "Leave yourself a note before you switch",
+          "steps": ["Before you change to another task, stop.", "Write down where you stopped and what comes next."],
           "why": "In one set of studies, a specific plan for unfinished work kept it from popping back into people's minds.",
           "source": {
             "title": "Masicampo & Baumeister 2011, Consider it done!",
@@ -2170,6 +2332,8 @@
       "actions": [
         {
           "text": "Put it down for a bit and do something easy, like dishes.",
+          "title": "Take a break from the problem",
+          "steps": ["Put the problem down for a bit.", "Do something easy, like the dishes.", "Then come back to it."],
           "why": "Setting a problem aside helps people solve it, especially with a light task in between.",
           "source": {
             "title": "Sio & Ormerod 2009, Does incubation enhance problem solving?",
@@ -2178,6 +2342,8 @@
         },
         {
           "text": "Go for a short walk and let the problem come with you.",
+          "title": "Take the problem for a walk",
+          "steps": ["Go for a short walk.", "Let your mind wander around the problem while you walk."],
           "why": "Walking helped people come up with more ideas than sitting did. It helped less with problems that have one right answer.",
           "source": {
             "title": "Oppezzo & Schwartz 2014, Give your ideas some legs",
@@ -2221,6 +2387,8 @@
       "actions": [
         {
           "text": "Forgive yourself for the time you lost. Say it out loud if that helps.",
+          "title": "Forgive yourself for the lost time",
+          "steps": ["Think about the time you lost.", "Say, out loud or in your head: “I forgive myself for that.”"],
           "why": "First-year students who forgave themselves for putting off studying tended to put it off less before the next exam.",
           "source": {
             "title": "Wohl et al. 2010, I forgive myself, now I can study",
@@ -2229,6 +2397,8 @@
         },
         {
           "text": "Choose one thing to catch up on first, and decide when and where you'll do it.",
+          "title": "Pick one thing to catch up on",
+          "steps": ["Look at what you’re behind on, and choose one thing to do first.", "Decide when and where you’ll do it, and write that down."],
           "why": "Deciding when and where helps people do what they planned, across 94 tests.",
           "source": {
             "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
@@ -2272,6 +2442,8 @@
       "actions": [
         {
           "text": "Pick a step so small it feels silly, and tie it to a moment: \"When I sit up, I'll open the file.\"",
+          "title": "Pick a step so small it feels silly",
+          "steps": ["Think of the tiniest way to start.", "Tie it to a moment: “When ___, I’ll ___.”", "For example: “When I sit up, I’ll open the file.”"],
           "why": "Plans with a clear \"when\" helped people get started, across 94 tests.",
           "source": {
             "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
@@ -2280,6 +2452,8 @@
         },
         {
           "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "title": "Breathe slowly for 5 minutes",
+          "steps": ["Breathe in through your nose, then take one more short breath in.", "Breathe out once, slowly, for longer than you breathed in.", "Keep going for 5 minutes."],
           "why": "Five minutes a day of slow breathing with long exhales improved mood in a month-long study.",
           "source": {
             "title": "Balban et al. 2023, Brief structured respiration practices",
@@ -2323,6 +2497,8 @@
       "actions": [
         {
           "text": "Keep a little of this time just for you, because you want it.",
+          "title": "Keep some time just for you",
+          "steps": ["Choose a bit of time today to spend on your own.", "Use it for something you want to do, not something you have to do."],
           "why": "Time alone that people chose left them more relaxed and less stressed.",
           "source": {
             "title": "Nguyen, Ryan & Deci 2018, Solitude as an approach to affective self-regulation",
@@ -2331,6 +2507,8 @@
         },
         {
           "text": "Put your phone down and notice one thing that feels good right now.",
+          "title": "Notice one good thing",
+          "steps": ["Put your phone down.", "Notice one thing that feels good right now."],
           "why": "Staying present in good moments was linked with feeling more positive.",
           "source": {
             "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
@@ -2374,6 +2552,8 @@
       "actions": [
         {
           "text": "Keep one small routine going, like the same coffee spot each morning.",
+          "title": "Keep one small routine going",
+          "steps": ["Pick one small thing you do most days, like getting coffee at the same spot.", "Do it again tomorrow."],
           "why": "Following routines was linked with feeling that life has more meaning.",
           "source": {
             "title": "Heintzelman & King 2019, Routines and meaning in life",
@@ -2382,6 +2562,8 @@
         },
         {
           "text": "Tell someone back home what's going well.",
+          "title": "Tell someone back home",
+          "steps": ["Think of someone back home.", "Text or call them and tell them what’s going well."],
           "why": "People who tell others about good things tend to be more satisfied with life.",
           "source": {
             "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
@@ -2425,6 +2607,8 @@
       "actions": [
         {
           "text": "Spend two minutes noticing your feet, your breath and the sounds around you.",
+          "title": "Notice what’s around you for two minutes",
+          "steps": ["Set a timer for two minutes.", "Notice your feet on the floor.", "Then notice your breath, and the sounds around you."],
           "why": "Practicing this kind of attention, called mindfulness, has helped people in many well-run studies.",
           "source": {
             "title": "Creswell 2017, Mindfulness interventions",
@@ -2433,6 +2617,8 @@
         },
         {
           "text": "Protect what keeps you steady, starting with your sleep tonight.",
+          "title": "Get enough sleep tonight",
+          "steps": ["Count back 7 to 9 hours from when you need to wake up.", "Go to bed at that time tonight."],
           "why": "Sleep experts recommend 7 to 9 hours a night for young adults.",
           "source": {
             "title": "Hirshkowitz et al. 2015, Sleep time duration recommendations",
@@ -2476,6 +2662,8 @@
       "actions": [
         {
           "text": "Tell someone the good news.",
+          "title": "Tell someone the good news",
+          "steps": ["Think of someone who’d be glad to hear it.", "Text or call them and tell them."],
           "why": "Sharing good news lifted people's mood beyond the news itself.",
           "source": {
             "title": "Gable et al. 2004, What do you do when things go right?",
@@ -2484,6 +2672,8 @@
         },
         {
           "text": "Take a real break before you start on the next thing.",
+          "title": "Take a real break first",
+          "steps": ["Don’t start the next thing yet.", "Do something that isn’t work, and leave work alone while you do it."],
           "why": "People who switch off from work in their free time tend to sleep better and feel less exhausted.",
           "source": {
             "title": "Wendsche & Lohmann-Haislah 2017, A meta-analysis on detachment from work",
@@ -2527,6 +2717,8 @@
       "actions": [
         {
           "text": "Take a slow walk somewhere with trees, with nowhere to get to.",
+          "title": "Take a slow walk near trees",
+          "steps": ["Pick somewhere with trees.", "Walk slowly, with nowhere to get to."],
           "why": "After a 90-minute walk in nature, people dwelled less on negative thoughts.",
           "source": {
             "title": "Bratman et al. 2015, Nature experience reduces rumination",
@@ -2535,6 +2727,8 @@
         },
         {
           "text": "Stay in this moment a little longer before you pick up your phone.",
+          "title": "Stay here a little longer",
+          "steps": ["Leave your phone where it is.", "Stay in this moment a little longer, and notice what feels good about it."],
           "why": "Staying present in good moments was linked with feeling more positive.",
           "source": {
             "title": "Quoidbach et al. 2010, Positive emotion regulation and well-being",
@@ -2578,6 +2772,8 @@
       "actions": [
         {
           "text": "Write for 20 minutes about your life going as well as it could.",
+          "title": "Write about your best future",
+          "steps": ["Imagine your life has gone as well as it could.", "Set a timer for 20 minutes and write about what that looks like."],
           "why": "People who did this four days in a row felt better.",
           "source": {
             "title": "King 2001, The health benefits of writing about life goals",
@@ -2586,6 +2782,8 @@
         },
         {
           "text": "Turn the hope into one step: what you'll do, when and where.",
+          "title": "Turn the hope into one step",
+          "steps": ["Think of one thing you could do toward what you’re hoping for.", "Write down what you’ll do, when and where."],
           "why": "Deciding when and where helps people do what they planned, across 94 tests.",
           "source": {
             "title": "Gollwitzer & Sheeran 2006, Implementation intentions and goal achievement",
@@ -2629,6 +2827,8 @@
       "actions": [
         {
           "text": "Send someone from today a short \"that was fun\" message.",
+          "title": "Send a “that was fun” message",
+          "steps": ["Think of someone you spent time with today.", "Send them a short message, like “That was fun.”"],
           "why": "People underestimate how much others appreciate hearing from them.",
           "source": {
             "title": "Liu et al. 2022, The surprise of reaching out",
@@ -2637,6 +2837,8 @@
         },
         {
           "text": "Tomorrow, say hello to one more classmate you half know.",
+          "title": "Say hello to one more classmate",
+          "steps": ["Think of a classmate you half know.", "When you see them tomorrow, say hello."],
           "why": "Students felt happier, and more like they belonged, on days they talked with more classmates.",
           "source": {
             "title": "Sandstrom & Dunn 2014, Social interactions and well-being",
@@ -2680,6 +2882,8 @@
       "actions": [
         {
           "text": "Tonight, write down three playful moments from today.",
+          "title": "Write down three playful moments",
+          "steps": ["Tonight, think back over your day.", "Write down three moments that were playful or funny."],
           "why": "People who did a small playfulness exercise like this for a week felt better for a while after.",
           "source": {
             "title": "Proyer et al. 2020, Can playfulness be stimulated?",
@@ -2688,6 +2892,8 @@
         },
         {
           "text": "Ask someone to join in.",
+          "title": "Ask someone to join in",
+          "steps": ["Think of someone who might enjoy this too.", "Ask them: “Want to join?”"],
           "why": "People really want to share experiences with others, and the main reason they give is to feel connected.",
           "source": {
             "title": "Jolly et al. 2019, Wanting without enjoying",
@@ -2731,6 +2937,8 @@
       "actions": [
         {
           "text": "Do one small thing you used to enjoy, even if you don't feel like it yet.",
+          "title": "Do one small thing you used to enjoy",
+          "steps": ["Think of something small you used to like, such as a song, a show or a snack.", "Do it today, even if you don’t feel like it yet."],
           "why": "Doing more of what matters to you, bit by bit, is a treatment for depression that works.",
           "source": {
             "title": "Ekers et al. 2014, Behavioural activation for depression",
@@ -2739,6 +2947,8 @@
         },
         {
           "text": "Tell someone you trust. If you've lost interest in things for two weeks or more, talk to a counselor or doctor.",
+          "title": "Tell someone you trust",
+          "steps": ["Pick someone you trust, and tell them you’ve been feeling numb.", "If you’ve lost interest in things for two weeks or more, talk to a counselor or doctor."],
           "why": "The National Institute of Mental Health says to get professional help when losing interest is severe and lasts that long. If you think about hurting yourself, call or text 988 right away.",
           "source": {
             "title": "National Institute of Mental Health, Do I need help?",
@@ -2782,6 +2992,8 @@
       "actions": [
         {
           "text": "Stay with one video or one task instead of skipping around.",
+          "title": "Stick with one thing",
+          "steps": ["Pick one video or one task.", "Stay with it to the end instead of skipping around."],
           "why": "Switching between videos made people more bored, not less.",
           "source": {
             "title": "Tam & Inzlicht 2024, Fast-forward to boredom",
@@ -2790,6 +3002,8 @@
         },
         {
           "text": "Make it a little harder: set a timer, or explain the last point from memory.",
+          "title": "Make it a little harder",
+          "steps": ["Take the thing you’re bored with.", "Set a timer for it, or try to explain the last point from memory."],
           "why": "Being absorbed takes a bit of challenge. When something is too easy, people get bored.",
           "source": {
             "title": "UC Riverside on Rankin, Walsh & Sweeny, A better distraction",
@@ -2833,6 +3047,8 @@
       "actions": [
         {
           "text": "If you have to choose, flip a coin and notice which side you hope for.",
+          "title": "Flip a coin",
+          "steps": ["If you’re choosing between two things, give each one a side of a coin.", "Flip it.", "Notice which side you hoped for."],
           "why": "A coin flip made people's feelings about their options stronger.",
           "source": {
             "title": "Jaffé et al. 2019, Catalyzing decisions: how a coin flip strengthens affective reactions",
@@ -2841,6 +3057,8 @@
         },
         {
           "text": "If you've stopped caring about things you used to love, and it lasts two weeks or more, talk to a counselor or doctor.",
+          "title": "Check how long this has lasted",
+          "steps": ["Ask yourself: “Have I stopped caring about things I used to love?”", "If that has lasted two weeks or more, talk to a counselor or doctor."],
           "why": "The National Institute of Mental Health says to get professional help when losing interest is severe and lasts that long.",
           "source": {
             "title": "National Institute of Mental Health, Do I need help?",
@@ -2884,6 +3102,8 @@
       "actions": [
         {
           "text": "Send a short message to someone you've lost touch with.",
+          "title": "Message someone you’ve lost touch with",
+          "steps": ["Think of someone you haven’t talked to in a while.", "Send them a short message, like “It’s been a while. How are you?”"],
           "why": "People underestimate how much others appreciate hearing from them.",
           "source": {
             "title": "Liu et al. 2022, The surprise of reaching out",
@@ -2892,6 +3112,8 @@
         },
         {
           "text": "If you often feel cut off from yourself or the world around you, tell a doctor or counselor.",
+          "title": "Tell someone if this happens often",
+          "steps": ["Ask yourself: “Do I often feel cut off from myself or the world around me?”", "If so, tell a doctor or counselor."],
           "why": "It can be how the mind copes with too much stress, and getting help is an important part of feeling better.",
           "source": {
             "title": "NHS, Dissociative disorders",
@@ -2935,6 +3157,8 @@
       "actions": [
         {
           "text": "Notice where you feel it: chest, stomach, throat or hands.",
+          "title": "Find the feeling in your body",
+          "steps": ["Stop for a moment.", "Notice where you feel it: your chest, stomach, throat or hands."],
           "why": "Different emotions come with different body sensations, so your body can be a clue.",
           "source": {
             "title": "Nummenmaa et al. 2014, Bodily maps of emotions",
@@ -2943,6 +3167,8 @@
         },
         {
           "text": "Try two or three words and keep the one that fits best. It's fine if none do yet.",
+          "title": "Try a few words",
+          "steps": ["Pick two or three words that might fit.", "Say each one: “I feel ___.”", "Keep the one that fits best. It’s fine if none do yet."],
           "why": "People who can tell their feelings apart tend to cope better with hard moments.",
           "source": {
             "title": "Kashdan et al. 2015, Unpacking emotion differentiation",
@@ -2986,6 +3212,8 @@
       "actions": [
         {
           "text": "Name one small thing that went right today.",
+          "title": "Name one thing that went right",
+          "steps": ["Think back over today.", "Name one small thing that went right."],
           "why": "People who regularly listed things they were grateful for felt more positive.",
           "source": {
             "title": "Emmons & McCullough 2003, Counting blessings versus burdens",
@@ -2994,6 +3222,8 @@
         },
         {
           "text": "Say hello to one more classmate than usual.",
+          "title": "Say hello to one more classmate",
+          "steps": ["In your next class, look for someone you don’t usually talk to.", "Say hello."],
           "why": "Students felt happier on days they talked with more classmates.",
           "source": {
             "title": "Sandstrom & Dunn 2014, Social interactions and well-being",
@@ -3037,6 +3267,8 @@
       "actions": [
         {
           "text": "Take a 10-minute nap this afternoon, with an alarm on.",
+          "title": "Take a 10-minute nap",
+          "steps": ["This afternoon, find somewhere to lie down.", "Set an alarm for 10 minutes.", "Get up when it rings."],
           "why": "In one study, a 10-minute nap helped right away, for up to two and a half hours. After 30 minutes, people woke up groggy.",
           "source": {
             "title": "Brooks & Lack 2006, A brief afternoon nap following nocturnal sleep restriction",
@@ -3045,6 +3277,8 @@
         },
         {
           "text": "Skip caffeine in the six hours before bed.",
+          "title": "Stop caffeine 6 hours before bed",
+          "steps": ["Count back 6 hours from your bedtime. If you go to bed at midnight, that’s 6pm.", "After that time, skip coffee, energy drinks and other caffeine."],
           "why": "A big dose of caffeine still disturbed people's sleep six hours later.",
           "source": {
             "title": "Drake et al. 2013, Caffeine effects on sleep",
@@ -3088,6 +3322,8 @@
       "actions": [
         {
           "text": "Tell someone who can lighten the load, like an adviser. If it's been two weeks or more, talk to a counselor or doctor too.",
+          "title": "Ask someone to lighten your load",
+          "steps": ["Think of someone who can take something off your plate, like an adviser.", "Tell them how much you’re carrying, and ask what can change.", "If it’s been two weeks or more, talk to a counselor or doctor too."],
           "why": "The National Institute of Mental Health says to get professional help when low energy or trouble finishing things is severe and lasts that long.",
           "source": {
             "title": "National Institute of Mental Health, Do I need help?",
@@ -3096,6 +3332,8 @@
         },
         {
           "text": "Block off one evening this week with no coursework, and put the laptop away.",
+          "title": "Take one evening off this week",
+          "steps": ["Pick one evening this week.", "Put it in your calendar as “no coursework.”", "When it comes, put the laptop away."],
           "why": "People who switch off from work in their free time tend to sleep better and feel less exhausted.",
           "source": {
             "title": "Wendsche & Lohmann-Haislah 2017, A meta-analysis on detachment from work",
@@ -3139,6 +3377,8 @@
       "actions": [
         {
           "text": "Pair it with something you love, like a playlist you only play while you work.",
+          "title": "Pair it with something you love",
+          "steps": ["Pick something you love, like a playlist or a podcast.", "Only play it while you do the task you’ve been putting off."],
           "why": "People went to the gym more often at first when that was where their favorite audiobooks were.",
           "source": {
             "title": "Milkman, Minson & Volpp 2014, Holding the Hunger Games hostage at the gym",
@@ -3147,6 +3387,8 @@
         },
         {
           "text": "Start before you feel like it, and do just five minutes.",
+          "title": "Do just five minutes",
+          "steps": ["Pick the task, and set a timer for five minutes.", "Start now, even if you don’t feel like it."],
           "why": "Getting active first can lift your mood. That idea is behind a treatment for depression that works.",
           "source": {
             "title": "Ekers et al. 2014, Behavioural activation for depression",
@@ -3190,6 +3432,8 @@
       "actions": [
         {
           "text": "Walk up and down the stairs for 10 minutes.",
+          "title": "Walk the stairs for 10 minutes",
+          "steps": ["Find some stairs.", "Walk up and down them for 10 minutes, at your own pace."],
           "why": "In a small study, this gave tired college women more energy than the caffeine in about one can of soda.",
           "source": {
             "title": "Randolph & O'Connor 2017, Stair walking is more energizing than low dose caffeine",
@@ -3198,6 +3442,8 @@
         },
         {
           "text": "Start with something easy while the fog clears.",
+          "title": "Start with something easy",
+          "steps": ["Pick an easy task, like answering a message or tidying your desk.", "Do that first. Save the hard work for when the fog clears."],
           "why": "Grogginess after waking fades the longer you're up.",
           "source": {
             "title": "Hilditch & McHill 2019, Sleep inertia: current insights",
@@ -3241,6 +3487,8 @@
       "actions": [
         {
           "text": "Give yourself 7 to 9 hours in bed tonight.",
+          "title": "Get 7 to 9 hours in bed tonight",
+          "steps": ["Count back 7 to 9 hours from when you need to wake up.", "Go to bed at that time tonight."],
           "why": "That's how much sleep experts recommend for young adults.",
           "source": {
             "title": "Hirshkowitz et al. 2015, Sleep time duration recommendations",
@@ -3249,6 +3497,8 @@
         },
         {
           "text": "On your next long day, stop for a few minutes between tasks.",
+          "title": "Plan short breaks for your next long day",
+          "steps": ["Think of your next long day.", "On that day, stop for a few minutes between tasks."],
           "why": "Across many studies, short breaks gave people a little more energy and less fatigue.",
           "source": {
             "title": "Albulescu et al. 2022, Give me a break!",
@@ -3292,6 +3542,8 @@
       "actions": [
         {
           "text": "Tell someone what happened.",
+          "title": "Tell someone what happened",
+          "steps": ["Think of someone who’d be glad to hear it.", "Text or call them and tell them what happened."],
           "why": "Sharing good news lifted people's mood beyond the news itself.",
           "source": {
             "title": "Gable et al. 2004, What do you do when things go right?",
@@ -3300,6 +3552,8 @@
         },
         {
           "text": "Pass some of it on: buy a friend a coffee.",
+          "title": "Buy a friend a coffee",
+          "steps": ["Think of a friend you’ll see soon.", "Buy them a coffee, or something else small."],
           "why": "In an experiment with 712 students, those who bought something for a person in need felt happier than those who bought something for themselves.",
           "source": {
             "title": "Aknin et al. 2020, Does spending money on others promote happiness?",
@@ -3347,6 +3601,8 @@
       "actions": [
         {
           "text": "Plan one thing you usually enjoy for tomorrow, and put a time on it.",
+          "title": "Plan one thing you enjoy for tomorrow",
+          "steps": ["Think of something you usually enjoy.", "Pick a time for it tomorrow, and put it in your calendar."],
           "why": "Doing more of what matters to you, bit by bit, is a treatment for depression that works.",
           "source": {
             "title": "Ekers et al. 2014, Behavioural activation for depression",
@@ -3355,6 +3611,8 @@
         },
         {
           "text": "Take a 10 to 20 minute walk, or any movement you like.",
+          "title": "Go for a 10 to 20 minute walk",
+          "steps": ["Put your shoes on and head outside.", "Walk for 10 to 20 minutes, at any speed.", "Can’t walk right now? Any movement you like works too."],
           "why": "Physical activity reliably lowers depression, anxiety and stress.",
           "source": {
             "title": "Singh et al. 2023, Physical activity for depression, anxiety and distress",
@@ -3398,6 +3656,8 @@
       "actions": [
         {
           "text": "Pick a bedtime tonight that gives you 7 to 9 hours.",
+          "title": "Pick a bedtime for tonight",
+          "steps": ["Count back 7 to 9 hours from when you need to wake up.", "Go to bed at that time tonight."],
           "why": "That's how much sleep experts recommend for young adults.",
           "source": {
             "title": "Hirshkowitz et al. 2015, Sleep time duration recommendations",
@@ -3406,6 +3666,8 @@
         },
         {
           "text": "Step away from the screen for a few minutes.",
+          "title": "Step away from the screen",
+          "steps": ["Look up from your screen and stand up.", "Spend a few minutes doing something else, like getting some water."],
           "why": "Across many studies, short breaks gave people a little more energy and less fatigue.",
           "source": {
             "title": "Albulescu et al. 2022, Give me a break!",

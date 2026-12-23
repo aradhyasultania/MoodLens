@@ -18,7 +18,7 @@
         window.MoodLensAsk.askLater($('later'), (answered) => {
             if (answered) thanks = ' Thanks, that’s saved in your patterns.';
             welcomeBack();
-            $('startButton').focus({ preventScroll: true });
+            ($('later').querySelector('.chip') && !$('later').hidden ? $('later').querySelector('.chip') : $('startButton')).focus({ preventScroll: true });
         });
         // The question already names the last word.
         const named = last && last.chosen_word && $('later').hidden && !thanks;
@@ -51,16 +51,22 @@
     let frame = 0;
     let timer = 0;
     let playing = !still;
+    let turning = null; // while the ring turns back for the next feeling
 
-    const heroShape = Shape.live($('heroShape'), FEELINGS[0].shape, { follow: hero, soft: 5.7 });
+    const heroShape = Shape.live($('heroShape'), FEELINGS[0].shape, { follow: hero, soft: 5.7, pace: 2 });
 
-    // Keep "I'm ..." on one line: longer words are set smaller.
+    // Keep "I'm ..." on one line. One size that fits the longest word, so the
+    // line doesn't change size as the words do.
     const line = document.querySelector('.hero-line');
     function fitLine() {
         line.style.fontSize = '';
+        const word = $('heroWord');
+        const shown = word.textContent;
+        word.textContent = 'overwhelmed';
         const room = line.clientWidth;
         const size = parseFloat(getComputedStyle(line).fontSize);
         if (line.scrollWidth > room) line.style.fontSize = `${Math.floor(size * room / line.scrollWidth * 0.98)}px`;
+        word.textContent = shown;
     }
     window.addEventListener('resize', fitLine);
     document.fonts.ready.then(fitLine);
@@ -68,28 +74,47 @@
     function render() {
         const v = Number(ring.value);
         const feeling = FEELINGS[current];
-        const now = v < SWAPS[0] ? 0 : v < SWAPS[1] ? 1 : 2;
-        const near = Math.max(...SWAPS.map(s => Math.exp(-(((v - s) / 7) ** 2))));
-        const blur = 0.035 * (1 - v / 100) + (v < 100 ? 0.09 * near : 0);
-        if (now !== stage) heroShape.pulse(now > stage ? 1.6 : -1);
+        const now = turning ? turning.stage : v < SWAPS[0] ? 0 : v < SWAPS[1] ? 1 : 2;
+        // 1 where one word turns into the next: it fades and blurs there, so nothing pops.
+        const near = turning ? turning.veil : Math.max(...SWAPS.map(s => Math.exp(-(((v - s) / 10) ** 2))));
+        const blur = 0.03 * (1 - v / 100) + 0.06 * near;
+        if (now !== stage) heroShape.pulse(now > stage ? 0.5 : -0.4);
         stage = now;
         if ($('heroWord').textContent !== feeling.words[stage]) {
             $('heroWord').textContent = feeling.words[stage];
-            fitLine();
         }
         ring.setAttribute('aria-valuetext', feeling.words[stage]);
         const wide = innerWidth > 860;
         Shape.bloom(hero, feeling.moods[stage], wide ? '74% 42%' : '70% 40%');
         hero.style.setProperty('--word-blur', `${blur.toFixed(4)}em`);
-        heroShape.soften((1 - v / 100) * 5.7, 20);
+        hero.style.setProperty('--word-shown', (1 - 0.96 * near).toFixed(3));
+        heroShape.soften((1 - v / 100) * 5.7, 6);
         $('ringScale').style.setProperty('--turn', `${(-v * 2.4).toFixed(1)}px`);
     }
 
     function hold() {
         cancelAnimationFrame(frame);
         clearTimeout(timer);
+        turning = null;
     }
 
+    // Turn the ring there slowly, then do what comes next.
+    function glide(to, ms, then, each) {
+        const from = Number(ring.value);
+        const start = performance.now();
+        const tick = (now) => {
+            const p = Math.min(1, Math.max(0, (now - start) / ms));
+            if (each) each(p);
+            ring.value = from + (to - from) * p * p * p * (p * (p * 6 - 15) + 10);
+            render();
+            if (p < 1) frame = requestAnimationFrame(tick);
+            else then();
+        };
+        frame = requestAnimationFrame(tick);
+    }
+    const rest = (ms, then) => { timer = setTimeout(then, ms); };
+
+    // One unhurried breath per word: rest on it, then drift to a closer one.
     function rack() {
         hold();
         if (still) {
@@ -97,22 +122,29 @@
             render();
             return;
         }
-        const start = performance.now();
-        const tick = (now) => {
-            const p = Math.min(1, Math.max(0, (now - start) / 3400));
-            // Rest on each word before moving to the next.
-            ring.value = (p - Math.sin(p * Math.PI * 6) / (Math.PI * 6)) * 100;
-            render();
-            if (p < 1) frame = requestAnimationFrame(tick);
-            else if (playing) timer = setTimeout(next, 2400);
-        };
-        frame = requestAnimationFrame(tick);
+        rest(1700, () => glide(54, 2600, () => rest(1700, () => glide(100, 2600, () => {
+            if (playing) rest(4500, next);
+        }))));
     }
 
-    function next() {
-        current = (current + 1) % FEELINGS.length;
-        heroShape.set(FEELINGS[current].shape);
-        rack();
+    // The last word fades out while the ring turns back, and a new vague one fades in.
+    function next(ms = 2600, once = false) {
+        hold();
+        const shown = stage;
+        turning = { stage: shown, veil: 0 };
+        glide(0, ms, () => {
+            hold();
+            render();
+            if (playing || once) rack();
+        }, (p) => {
+            if (p >= 0.5 && !turning.changed) {
+                turning.changed = true;
+                turning.stage = 0;
+                current = (current + 1) % FEELINGS.length;
+                heroShape.set(FEELINGS[current].shape);
+            }
+            turning.veil = Math.sin(p * Math.PI) ** 2;
+        });
     }
 
     ring.addEventListener('input', () => {
@@ -122,15 +154,19 @@
     });
     ring.addEventListener('change', () => {
         hold();
-        if (playing) timer = setTimeout(next, 4000);
+        if (playing) rest(4000, next);
     });
-    $('nextFeeling').addEventListener('click', next);
+    $('nextFeeling').addEventListener('click', () => { if (!turning) next(1300, true); });
     $('pauseHero').addEventListener('click', () => {
         playing = !playing;
         $('pauseHero').textContent = playing ? 'Pause' : 'Play';
         heroShape.pause(!playing);
-        if (playing) next();
-        else hold();
+        if (playing) return turning || next(1300);
+        // Come to rest on a readable word, not between two.
+        if (turning) return;
+        hold();
+        const v = Number(ring.value);
+        glide(v < SWAPS[0] ? 0 : v < SWAPS[1] ? 54 : 100, 500, () => {});
     });
     $('pauseHero').hidden = still;
 

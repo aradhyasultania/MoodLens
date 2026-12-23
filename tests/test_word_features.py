@@ -47,6 +47,7 @@ def test_every_word_has_a_complete_card():
         assert near and word not in near and set(near) <= set(WORDS)
         assert card["definition"] and card["body"] and card["fact"] and len(card["situations"]) == 2
         assert len(card["actions"]) == 2
+        assert all(a["title"] and a["steps"] for a in card["actions"])
         assert all(s["title"] and s["url"].startswith("https://") for s in [card["factSource"], *(a["source"] for a in card["actions"])])
 
 

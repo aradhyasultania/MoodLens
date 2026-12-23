@@ -98,6 +98,9 @@
 #resultHelp .help-panel, #sayHelp .help-panel { margin: 0 0 28px; }
 .act { padding: 26px; background: var(--surface); border-radius: var(--radius); }
 .act + .act { margin-top: 14px; }
+.act ol { margin: 0 0 18px; padding-left: 1.3em; }
+.act li { margin-bottom: 6px; padding-left: 4px; }
+.act li::marker { font-weight: 700; }
 .act-title { margin-bottom: 10px; font-size: 1.4rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.025em; }
 #aiWords { margin-top: 16px; }
 #aiWords q { color: var(--muted); }
@@ -123,13 +126,13 @@
     overflow: hidden;
     cursor: pointer;
 }
-.tile::before { content: ""; position: absolute; inset: 0; background: var(--mood); clip-path: circle(var(--bloom) at var(--x, 44px) var(--y, 50%)); transition: --bloom 0.6s cubic-bezier(.4, .2, .2, 1); }
+.tile::before { content: ""; position: absolute; inset: 0; background: var(--mood); clip-path: circle(var(--tint-r) at var(--tx, 44px) var(--ty, 50%)); }
 .tile > * { position: relative; }
 .tile i { flex: none; width: 56px; color: var(--mood); transition: color 0.25s, transform 0.7s cubic-bezier(.2, .8, .2, 1), filter 0.4s; }
 .tile.unused i { color: #B4B3C0; filter: blur(3px); }
 .tile b { display: block; font-size: 1.35rem; line-height: 1.1; letter-spacing: -0.04em; }
 .tile small { font-size: 0.95rem; color: var(--muted); transition: color 0.2s; }
-.tile:hover::before, .tile:focus-visible::before { --bloom: 150%; }
+.tile:hover, .tile:focus-visible { --tint-r: var(--reach, 600px); }
 .tile:hover i, .tile:focus-visible i { color: #fff; filter: none; transform: scale(1.08); }
 .tile:hover small, .tile:focus-visible small { color: var(--ink); }
 

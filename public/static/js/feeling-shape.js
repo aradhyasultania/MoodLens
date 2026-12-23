@@ -206,9 +206,10 @@
             swell += speed * dt;
             soft += (softTo - soft) * (1 - Math.exp(-dt * softPace));
             const to = rings(target, clock, lean);
+            const morph = 1 - Math.exp(-dt * (opts.pace || 8));
             layers = layers.map(({ points, alpha }, i) => ({
-                points: points.map(([x, y], n) => [x + (to[i].points[n][0] - x) * ease, y + (to[i].points[n][1] - y) * ease]),
-                alpha: alpha + (to[i].alpha - alpha) * ease,
+                points: points.map(([x, y], n) => [x + (to[i].points[n][0] - x) * morph, y + (to[i].points[n][1] - y) * morph]),
+                alpha: alpha + (to[i].alpha - alpha) * morph,
                 line: to[i].line
             }));
             draw();

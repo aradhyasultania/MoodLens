@@ -65,7 +65,7 @@
                 ['Check-ins rated', t.clarity.all, `${t.clarity.up} went up, ${t.clarity.same} stayed the same, ${t.clarity.down} went down.`]
             ]],
             ['Is it helping?', 'Each percentage is the share of answers that were “Yes” or “A little”. People can skip these questions.', [
-                question('Did the action help?', t.action, 'Asked after someone tries a suggested action.'),
+                question('Did the action help?', t.action, 'Asked once someone has done a suggested action, or on their next visit if they said they’d try it.'),
                 question('Did naming it help?', t.later, 'Asked about their last word, the next time they visit.'),
                 // Only there if someone answered it.
                 ...(t.clearer.all ? [['Earlier question: Is this a clearer word than you’d have come up with on your own?', percent(t.clearer.good, t.clearer.all),

@@ -82,7 +82,8 @@
     // ---- The word card ----
     const sourceHTML = (source) => `<a class="small" href="${escapeHTML(source.url)}" target="_blank" rel="noopener">${escapeHTML(source.title)}</a>`;
     const actionHTML = (action) => `
-        <p class="act-title">${escapeHTML(action.text)}</p>
+        <p class="act-title">${escapeHTML(action.title)}</p>
+        <ol>${action.steps.map(s => `<li>${escapeHTML(s)}</li>`).join('')}</ol>
         <p>${escapeHTML(action.why)} ${sourceHTML(action.source)}</p>`;
     const nearHTML = (items) => `<div class="near">${items.map(({ word, text, attr }) => `
         <button type="button" ${attr}="${word}" class="mood-${colourOf(word)}"><i>${shapeSVG(WORDS[word].shape)}</i><span><b>${word}</b>${text}</span></button>`).join('')}</div>`;

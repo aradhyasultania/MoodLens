@@ -278,7 +278,7 @@
             stopBreathing();
             $('#action').innerHTML = actionHTML(actions[shownAction]);
             const name = Ask.actionName(actions[shownAction].text);
-            Ask.askTried($('#tried'), (saved.actions_feedback || {})[name], (value) => {
+            Ask.askTry($('#tried'), actions[shownAction], saved.timestamp, (saved.actions_feedback || {})[name], (name, value) => {
                 Ask.rateAction(saved, name, value);
                 Store.updateCheckIn(saved.timestamp, r => { r.actions_feedback = saved.actions_feedback; });
             });

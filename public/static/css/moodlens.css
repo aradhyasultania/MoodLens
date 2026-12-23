@@ -431,13 +431,12 @@ main { overflow-x: clip; }
    Pointing at a button blooms its colour from where the pointer came in
    (touch.js sets --x, --y and --reach). Pressing gives a little, letting go
    springs back. Chosen answers and words fill the same way. */
-@property --bloom { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 @property --ink-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --tint-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
 .btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .switch, .sheet-close, .link, .week-word {
     -webkit-tap-highlight-color: transparent;
-    transition: transform 0.35s var(--settle), scale 0.35s var(--spring), --ink-r 0.5s cubic-bezier(.4, .2, .2, 1), --tint-r 0.5s cubic-bezier(.4, .2, .2, 1), border-color 0.2s, opacity 0.25s, text-underline-offset 0.25s, outline-offset 0.2s;
+    transition: transform 0.35s var(--settle), scale 0.35s var(--spring), --ink-r 0.26s cubic-bezier(.15, .5, .3, 1), --tint-r 0.3s cubic-bezier(.3, .4, .3, 1), border-color 0.2s, opacity 0.25s, text-underline-offset 0.25s, outline-offset 0.2s;
 }
 :is(.btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .sheet-close, .link, .week-word):active:not(:disabled) { scale: 0.96; }
 
@@ -448,7 +447,7 @@ main { overflow-x: clip; }
     --at: var(--x, 50%) var(--y, 50%);
     --letters: radial-gradient(circle at var(--at), var(--on-fill, #fff) calc(var(--ink-r) - 1px), currentColor var(--ink-r));
     --ink-fill: radial-gradient(circle at var(--at), var(--fill, var(--ink)) calc(var(--ink-r) - 1px), transparent var(--ink-r));
-    --tint-fill: radial-gradient(circle at var(--at), var(--tint, #E3E4EB) calc(var(--tint-r) - 1px), transparent var(--tint-r));
+    --tint-fill: radial-gradient(circle at var(--tx, 50%) var(--ty, 50%), var(--tint, #E3E4EB) calc(var(--tint-r) - 1px), transparent var(--tint-r));
     background-origin: border-box !important;
 }
 .btn:not(.quiet, :disabled), .help-link, .choice, .chip {
@@ -463,6 +462,8 @@ main { overflow-x: clip; }
 }
 
 .btn:active, .help-link:active, .choice[aria-checked="true"], .chip[aria-pressed="true"], .word-chip[aria-pressed="true"] { --ink-r: var(--reach, 600px); }
+/* The ink starts under the finger on the way down, so a press registers at once. */
+:is(.choice, .chip, .word-chip):active:not([aria-checked="true"], [aria-pressed="true"]) { --ink-r: 22px; }
 .choice:active, .chip:active, .word-chip:active, .option-card:active, .mood-grid button:active, .near button:active { --tint-r: var(--reach, 600px); }
 
 @media (hover: hover) {
@@ -529,7 +530,10 @@ dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s v
 .ask { margin: 24px 0; }
 .ask-title { margin-bottom: 12px; font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
 .sheet .ask .chip { --tint: #D9DAE4; background: var(--ground); }
-#tried .chips { animation: rise-in 0.4s var(--settle); }
+.try-note { margin-bottom: 4px; font-weight: 600; }
+.try-note:focus { outline: none; }
+.try-note + .btn { margin-left: -6px; }
+#tried .chips, .try-note { animation: rise-in 0.4s var(--settle); }
 #clarityDone:not(:disabled) { animation: ready 0.4s ease-out; }
 /* Two ratings read like a small table: what's asked on the left, the same five
    numbers lined up on the right. On a phone, each label sits above its row. */

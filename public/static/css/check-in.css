@@ -37,7 +37,10 @@
     letter-spacing: -0.065em;
     white-space: nowrap;
 }
-.hero-line span { display: inline-block; filter: blur(var(--word-blur, 0)); will-change: filter; }
+.hero-line span { display: inline-block; filter: blur(var(--word-blur, 0)); opacity: var(--word-shown, 1); will-change: filter, opacity; }
+/* The home page's colour washes in with a soft edge. */
+#hero > .bloom { background: radial-gradient(closest-side, var(--mood) 60%, transparent); animation: wash 2.8s cubic-bezier(.4, .1, .4, 1) both; }
+@keyframes wash { from { transform: scale(0.15); opacity: 0; } to { transform: scale(1.7); opacity: 1; } }
 
 .ring { position: relative; }
 .ring-scale {
@@ -294,7 +297,12 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
 .next-step h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
 .next-step h3 { margin-bottom: 4px; font-size: 1rem; font-weight: 700; }
 .next-source { margin-top: 10px; font-size: 0.9rem; }
-.next-action { margin: 14px 0 22px; font-size: 1.35rem; font-weight: 600; line-height: 1.3; }
+.next-action { margin: 18px 0 22px; padding: clamp(18px, 2vw, 24px); background: var(--surface); border-radius: var(--radius); }
+.next-action h3 { margin-bottom: 12px; font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.03em; text-wrap: balance; }
+.next-action ol { margin: 0; padding-left: 1.3em; font-size: 1.1rem; line-height: 1.4; }
+.next-action li { padding-left: 6px; }
+.next-action li + li { margin-top: 10px; }
+.next-action li::marker { font-weight: 700; }
 .next-step .ask { margin: 24px 0 0; }
 .next-step .btn { margin-top: 0; }
 .saved-note { margin: 20px 0 32px; }
