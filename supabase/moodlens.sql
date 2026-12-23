@@ -98,10 +98,10 @@ declare
   visitor_code text;
 begin
   if step_name is null or step_name not in ('started', 'finished', 'locked_in', 'named', 'first_check_in',
-                                  'returned', 'came_back', 'fit_yes', 'fit_little', 'fit_no',
+                                  'returned', 'came_back', 'clearer_yes', 'clearer_same', 'clearer_no',
                                   'action_yes', 'action_little', 'action_no', 'later_yes', 'later_little', 'later_no',
-                                  -- Asked right after locking in, until the three questions above replaced it.
-                                  'helped_yes', 'helped_little', 'helped_no') then
+                                  -- Earlier questions asked right after locking in. Kept so nothing is lost.
+                                  'fit_yes', 'fit_little', 'fit_no', 'helped_yes', 'helped_little', 'helped_no') then
     return;
   end if;
   delete from public.count_limits l where l.day < today;

@@ -9,7 +9,9 @@
     const VOICE_KEY = 'moodlens_voice_baseline_v2';
     // Besides check-ins, these are saved to the account. Each holds JSON.
     const WELLBEING_KEY = 'moodlens_wellbeing';
-    const ITEM_KEYS = [VOICE_KEY, WELLBEING_KEY];
+    // Whether AI may read what they write, as { on: true or false }.
+    const AI_KEY = 'moodlens_ai';
+    const ITEM_KEYS = [VOICE_KEY, WELLBEING_KEY, AI_KEY];
     // These stay in this browser: lessons can hold what a student wrote.
     const LESSONS_KEY = 'moodlens_lessons';
     const SETTINGS_KEY = 'moodlens_settings';
@@ -129,6 +131,10 @@
             lessons: () => read(scoped(LESSONS_KEY)),
             settings: () => parse(storage.getItem(scoped(SETTINGS_KEY)), {}),
             saveSettings: (change) => store.setItem(SETTINGS_KEY, JSON.stringify({ ...store.settings(), ...change })),
+            // True, false, or undefined before they've been asked. Answers from before
+            // December 23, 2026 are in the settings.
+            ai: () => parse(store.getItem(AI_KEY), { on: store.settings().ai }).on,
+            saveAi: (on) => store.setItem(AI_KEY, JSON.stringify({ on })),
             addCheckIn: (record) => store.setItem(HISTORY_KEY, JSON.stringify([...store.history(), record].slice(-MAX_CHECK_INS))),
             // Change one check-in, found by its timestamp.
             updateCheckIn(timestamp, change) {
@@ -190,6 +196,7 @@
             receive(checkIns, items) {
                 const waiting = unsaved();
                 const before = storage.getItem(scoped(HISTORY_KEY)) || '[]';
+                const aiBefore = store.ai();
                 const after = JSON.stringify(mergeHistory(checkIns, store.history(), waiting.check_ins));
                 storage.setItem(scoped(HISTORY_KEY), after);
                 ITEM_KEYS.filter(name => !waiting.items.includes(name)).forEach(name => {
@@ -203,7 +210,7 @@
                     const held = store.history().filter(r => r.topic && sent.has(r.timestamp) && !sent.get(r.timestamp).topic);
                     if (held.length) markUnsaved(held.map(r => r.timestamp), []);
                 }
-                return before !== after;
+                return before !== after || store.ai() !== aiBefore;
             },
             // Move check-ins made without an account into the signed-in account.
             adoptDeviceHistory() {
@@ -224,7 +231,7 @@
         return store;
     }
 
-    const api = { create, mergeHistory, wordCounts, usualWord, milestones, helpfulActions, HISTORY_KEY, VOICE_KEY, WELLBEING_KEY, LESSONS_KEY, SETTINGS_KEY };
+    const api = { create, mergeHistory, wordCounts, usualWord, milestones, helpfulActions, HISTORY_KEY, VOICE_KEY, WELLBEING_KEY, AI_KEY, LESSONS_KEY, SETTINGS_KEY };
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
     } else {
