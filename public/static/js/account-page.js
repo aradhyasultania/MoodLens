@@ -43,6 +43,7 @@
         $(account ? 'inShape' : waiting ? 'consentShape' : 'outShape').innerHTML = shape;
         if (!account) return;
         $('ownerNumbers').hidden = !account.owner;
+        $('topicsAsk').hidden = account.topics;
         $('hello').textContent = account.name ? `Hi, ${account.name}` : 'You’re signed in';
         const total = Store.history().length;
         $('savedCount').textContent = `${total ? checkIns(total) : 'No check-ins yet'}. Signed in as ${account.email}.`;
@@ -167,6 +168,12 @@
         await Account.saveAll();
         say('Added to your account.');
     }, 'They’re in your history here, and will save to your account when you’re back online.'));
+
+    $('topicsButton').addEventListener('click', () => attempt($('topicsButton'), async () => {
+        await Account.agree();
+        await Account.sync();
+        say('Topics will be saved to your account from now on.');
+    }, 'Couldn’t save your choice. Check your connection and try again.'));
 
     $('nameForm').addEventListener('submit', (event) => {
         event.preventDefault();

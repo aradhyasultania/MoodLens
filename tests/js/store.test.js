@@ -104,7 +104,7 @@ test('personal touches come from the student\'s own history', () => {
 test('topics and scores go to the account; notes, typed words, lessons and settings stay here', () => {
     const storage = memory();
     const store = create(storage);
-    store.setAccount(MAYA);
+    store.setAccount({ ...MAYA, topics: true });
     save(store, [
         rec('2026-12-01T10:00:00', { chosen_word: 'homesick', topic: 'Home', naming_helped: 1, note: 'private' }),
         rec('2026-12-02T10:00:00', { chosen_word: 'blergh', own_word: true })
@@ -158,4 +158,23 @@ test('a milestone is the first check-in, or the first one a week later', () => {
     assert.strictEqual(milestone(weekLater), 'came_back');
     assert.strictEqual(milestone([...weekLater, rec('2026-12-20T10:00:00')]), null);
     assert.strictEqual(milestone([]), null);
+});
+
+test('topics wait in this browser until their owner agrees to save them', () => {
+    const store = create(memory());
+    store.setAccount(MAYA);
+    save(store, [rec('2026-12-01T10:00:00', { topic: 'Family' }), rec('2026-12-02T10:00:00')]);
+    const sent = store.outgoing();
+    assert.ok(!JSON.stringify(sent).includes('Family'));
+    store.markSaved(sent);
+    store.receive(sent.checkIns, []);
+    assert.strictEqual(store.history()[0].topic, 'Family');
+    assert.deepStrictEqual(store.unsaved().check_ins, []);
+
+    store.setAccount({ ...MAYA, topics: true });
+    store.receive(sent.checkIns, []);
+    assert.deepStrictEqual(store.outgoing().checkIns.map(r => r.topic), ['Family']);
+    store.markSaved(store.outgoing());
+    store.receive([rec('2026-12-01T10:00:00', { topic: 'Family' }), rec('2026-12-02T10:00:00')], []);
+    assert.deepStrictEqual(store.unsaved().check_ins, []);
 });

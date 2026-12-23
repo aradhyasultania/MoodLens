@@ -10,6 +10,9 @@
 //                    laughing = deeper petals, staying = a small open centre,
 //                    hiding = drawn in, resting = lies flatter, nothing = hollow
 //
+// Those were the questions until December 2026, and check-ins saved then still
+// hold them. Newer answers are drawn with the same features (see LOOKS).
+//
 // Every shape is balanced left to right, rounded and slow, even for the hardest
 // feelings: it should comfort, not alarm. Keep it that way, and never draw long
 // points all round, which read as a logo.
@@ -28,6 +31,30 @@
     const DEPTH = { tense: 0.11, heavy: 0.13, neutral: 0.15, relaxed: 0.19 };
     const CENTRE = { tense: 0.6, heavy: 0.57, neutral: 0.54, relaxed: 0.5 };
 
+    // What each newer answer looks like, in the terms above. A line from the last
+    // question is drawn over the overall answer.
+    const LOOKS = {
+        overall: { good: { physical: 'relaxed' }, okay: { physical: 'neutral' }, bad: { physical: 'tense' }, mixed: { physical: 'neutral' } },
+        okay_thought: {
+            nothing_wrong: { feeling_like: 'staying' }, normal_day: { thoughts: 'flowing' }, need_rest: { feeling_like: 'resting' },
+            bugging: { thoughts: 'racing' }, going_well: { feeling_like: 'laughing' }
+        },
+        good_thought: {
+            looking_forward: { feeling_like: 'laughing', thoughts: 'racing' }, proud: { feeling_like: 'laughing' },
+            made_my_day: { feeling_like: 'laughing', thoughts: 'foggy' }, fun: { feeling_like: 'laughing', physical: 'neutral' },
+            relaxed: { feeling_like: 'staying' }
+        },
+        bad_thought: {
+            go_wrong: { thoughts: 'racing' }, too_much: { thoughts: 'stuck' }, unfair: { feeling_like: 'screaming' },
+            loss: { feeling_like: 'crying' }, exhausted: { feeling_like: 'resting', physical: 'heavy' }, flat: { feeling_like: 'nothing' }
+        }
+    };
+
+    function drawn(answers) {
+        const a = answers || {};
+        return Object.assign({}, a, ...Object.keys(LOOKS).map(question => LOOKS[question][a[question]]));
+    }
+
     // A rounded square's radius at angle u, for "stuck" thoughts.
     function box(u) {
         const n = 3.4;
@@ -41,7 +68,7 @@
     // `time` (seconds) sets it breathing. `lean` moves the centre toward the
     // cursor: { x, y }.
     function rings(answers, time, lean) {
-        const a = answers || {};
+        const a = drawn(answers);
         const petals = PETALS[a.energy_level] || 6;
         const ripples = RIPPLES[a.energy_level] || 2;
         const like = a.feeling_like;
@@ -84,7 +111,7 @@
     }
 
     function isHollow(answers) {
-        return Boolean(answers && answers.feeling_like === 'nothing');
+        return drawn(answers).feeling_like === 'nothing';
     }
 
     // Markup for one shape. Colour comes from CSS (currentColor).

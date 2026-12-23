@@ -9,7 +9,7 @@ from src.core.emotion_detector import UnifiedEmotionDetector
 from src.core.safety import detect_crisis_language
 from src.text_model import rank_words, read_moods, sounds_like_crisis
 
-MIXED_ANSWERS = {"energy_level": "moderate", "thoughts": "stuck", "physical": "neutral", "feeling_like": "nothing"}
+MIXED_ANSWERS = {"overall": "bad", "energy_level": "moderate", "bad_thought": "unsure"}
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def client():
 
 def analyze(client, text):
     return client.post("/api/analyze", json={
-        "initial_responses": MIXED_ANSWERS, "journaling_responses": {"neutral_1": text},
+        "initial_responses": MIXED_ANSWERS, "journaling_responses": {"happened": text},
     }).get_json()
 
 
@@ -60,7 +60,7 @@ def test_closest_words_follow_the_writing(client):
 
 def test_named_feelings_come_before_the_model():
     text = "I'm excited, my high school friends have a new group chat without me"
-    scores = UnifiedEmotionDetector().detect_emotion({}, {"neutral_1": text})["analysis_details"]["journaling_scores"]
+    scores = UnifiedEmotionDetector().detect_emotion({}, {"happened": text})["analysis_details"]["journaling_scores"]
     assert scores["happy"] > 0
     assert scores["sad"] == 0
 

@@ -7,7 +7,7 @@ from src.core import voice_signals as voice
 
 USUAL = {"pitch_hz": 180, "pitch_variability_st": 3.0, "loudness_db": -25, "pause_ratio": 0.2, "syllable_rate": 4.0}
 LOW_FLAT_SLOW = {"pitch_hz": 160, "pitch_variability_st": 1.5, "loudness_db": -33, "pause_ratio": 0.4, "syllable_rate": 3.0}
-HAPPY_INITIAL = {"energy_level": "high", "thoughts": "flowing", "physical": "relaxed", "feeling_like": "laughing"}
+HAPPY_INITIAL = {"overall": "good", "energy_level": "high", "good_thought": "proud"}
 
 
 def signals(features, baseline=None, seconds=6):

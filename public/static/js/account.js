@@ -54,7 +54,10 @@
     // The site totals, or null unless this account owns the site.
     const siteNumbers = async () => ask((await client()).rpc('site_numbers'));
 
-    const hasAgreed = (user) => Boolean((user.user_metadata || {}).agreed);
+    const agreement = (user) => (user.user_metadata || {}).agreed;
+    const hasAgreed = (user) => Boolean(agreement(user));
+    // Asked for separately from anyone who agreed before every check-in had a topic.
+    const agreedToTopics = (user) => Boolean((agreement(user) || {}).topics);
 
     // Match this browser to whoever is signed in. Returns the user, or null.
     // Until they agree, the browser carries on as if there were no account.
@@ -69,7 +72,7 @@
         }
         let { user } = session;
         // They may have agreed on another device since this session began.
-        if (!hasAgreed(user)) ({ user } = await ask(supabase.auth.getUser()));
+        if (!agreedToTopics(user)) ({ user } = await ask(supabase.auth.getUser()));
         const before = Store.account();
         if (!hasAgreed(user)) {
             if (before) Store.pauseAccount();
@@ -84,7 +87,7 @@
         const same = before && before.id === user.id;
         const owner = same && before.owner !== undefined ? before.owner
             : await siteNumbers().then(Boolean).catch(() => undefined);
-        Store.setAccount({ id: user.id, name: nameOf(user), email: user.email, owner });
+        Store.setAccount({ id: user.id, name: nameOf(user), email: user.email, owner, topics: agreedToTopics(user) });
         if (owner) window.MoodLensSettings.setCounted(false);
         changed();
         return user;
@@ -165,7 +168,7 @@
         // Signed in, but hasn't agreed to saving yet.
         waitingToAgree: () => waitingToAgree,
         async agree() {
-            await ask((await client()).auth.updateUser({ data: { agreed: { policy: POLICY_DATE, at: new Date().toISOString() } } }));
+            await ask((await client()).auth.updateUser({ data: { agreed: { policy: POLICY_DATE, topics: true, at: new Date().toISOString() } } }));
             return start();
         },
 

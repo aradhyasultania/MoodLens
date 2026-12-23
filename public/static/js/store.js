@@ -35,9 +35,11 @@
         }
     }
 
-    function forAccount(record) {
+    function forAccount(record, topics) {
         // A word the student typed themselves is their writing, so it stays here.
-        const fields = SAVED_FIELDS.filter(f => record[f] !== undefined && !(f === 'chosen_word' && record.own_word));
+        // What it was about stays here too, until they've agreed to save that.
+        const fields = SAVED_FIELDS.filter(f => record[f] !== undefined
+            && !(f === 'chosen_word' && record.own_word) && !(f === 'topic' && !topics));
         return Object.fromEntries(fields.map(f => [f, record[f]]));
     }
 
@@ -150,7 +152,7 @@
             outgoing() {
                 const waiting = unsaved();
                 return {
-                    checkIns: store.history().filter(r => waiting.check_ins.includes(r.timestamp)).map(forAccount),
+                    checkIns: store.history().filter(r => waiting.check_ins.includes(r.timestamp)).map(r => forAccount(r, account().topics)),
                     items: waiting.items.map(name => ({ name, value: read(scoped(name)) }))
                 };
             },
@@ -174,6 +176,12 @@
                     if (item) storage.setItem(scoped(name), JSON.stringify(item.value));
                     else storage.removeItem(scoped(name));
                 });
+                // Topics kept here from before they agreed to save them.
+                if (account().topics) {
+                    const sent = new Map(checkIns.map(r => [r.timestamp, r]));
+                    const held = store.history().filter(r => r.topic && sent.has(r.timestamp) && !sent.get(r.timestamp).topic);
+                    if (held.length) markUnsaved(held.map(r => r.timestamp), []);
+                }
                 return before !== after;
             },
             // Move check-ins made without an account into the signed-in account.

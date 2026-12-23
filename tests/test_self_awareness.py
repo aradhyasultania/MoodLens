@@ -79,7 +79,7 @@ def test_self_awareness_summary(client):
 
 def test_check_in_records_face_mood(client):
     data = client.post("/api/analyze", json={
-        "initial_responses": {"feeling_like": "laughing"},
+        "initial_responses": {"good_thought": "fun"},
         "face_signals": SMILE,
     }).get_json()
     assert data["check_in"]["face_mood"] == "happy"

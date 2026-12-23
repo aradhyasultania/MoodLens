@@ -5,8 +5,9 @@ import itertools
 import pytest
 
 from moodlens_simplified import app
-from src.core.mood_scoring import ANSWER_POINTS, MOODS, find_feelings
-from src.core.question_prompts import QuestionPrompts
+from src.core.emotion_words import EMOTION_WORDS
+from src.core.mood_scoring import ANSWER_POINTS, ANSWER_WORDS, MOODS, find_feelings
+from src.core.question_prompts import THOUGHTS, QuestionPrompts
 from src.core.safety import detect_crisis_language
 
 
@@ -17,13 +18,33 @@ def client():
         yield client
 
 
-def answers(energy, thoughts, body, like):
-    return {"energy_level": energy, "thoughts": thoughts, "physical": body, "feeling_like": like}
+def answers(overall, energy, *lines, topic="unsure"):
+    """Answers as the page sends them. `lines` are the values picked in question 4."""
+    picked = {q: line for line in lines for q, options in THOUGHTS.items() if line in ANSWER_POINTS[q]}
+    return {"overall": overall, "energy_level": energy, "topic": topic, **picked}
+
+
+def lines_after(overall):
+    """Every way to answer question 4 after this answer to question 1."""
+    question = QuestionPrompts().get_initial_questions()[-1]
+    lists = question["lists_after"][overall]
+    for combo in itertools.product(*(question["lists"][q] for q in lists)):
+        picked = dict(zip(lists, (option["value"] for option in combo)))
+        opened = [option["opens"] for option in combo if "opens" in option]
+        if any(option.get("only_for", overall) != overall for option in combo):
+            continue
+        if opened:
+            for option in question["lists"][opened[0]]:
+                yield {**picked, opened[0]: option["value"]}
+        else:
+            yield picked
 
 
 ALL_ANSWERS = [
-    dict(zip(ANSWER_POINTS, combo))
-    for combo in itertools.product(*(options for options in ANSWER_POINTS.values()))
+    {"overall": overall, "energy_level": energy, **picked}
+    for overall in ("good", "okay", "bad", "mixed", "unsure")
+    for energy in ("high", "moderate", "low", "unsure")
+    for picked in lines_after(overall)
 ]
 
 
@@ -41,44 +62,86 @@ def test_every_mood_can_be_reached_from_the_questions(client):
     assert {analyze(client, a)["emotion"] for a in ALL_ANSWERS} == set(MOODS)
 
 
-def test_journaling_prompts_match_the_mood_the_answers_give(client):
+def test_the_mood_colour_while_writing_matches_the_result(client):
     for initial in ALL_ANSWERS:
         prompts = client.post("/api/journaling-prompts", json={"responses": initial}).get_json()
         assert prompts["emotion_category"] == analyze(client, initial)["emotion"]
 
 
 def test_the_page_and_the_scores_offer_the_same_answers():
-    asked = {q["id"]: {o["value"] for o in q["options"]} for q in QuestionPrompts().get_initial_questions()}
-    assert asked == {question: set(options) for question, options in ANSWER_POINTS.items()}
+    offered = QuestionPrompts().answer_options
+    for question, scored in ANSWER_POINTS.items():
+        unscored = {option["value"] for option in offered[question]} - set(scored)
+        assert unscored <= {"unsure", "mixed", "moderate"}
+        assert set(scored) <= {option["value"] for option in offered[question]}
 
 
-def test_answers_saved_before_the_new_questions_still_count():
-    old = {"energy_level": {"high", "moderate", "low"}, "thoughts": {"racing", "flowing", "stuck"},
-           "physical": {"tense", "neutral", "relaxed"}, "feeling_like": {"crying", "screaming", "laughing", "nothing"}}
-    for question, values in old.items():
-        assert values <= set(ANSWER_POINTS[question])
-
-
-@pytest.mark.parametrize("initial,mood", [
-    (("moderate", "racing", "tense", "hiding"), "anxious"),
-    (("low", "foggy", "heavy", "resting"), "tired"),
-    (("moderate", "flowing", "relaxed", "staying"), "calm"),
+@pytest.mark.parametrize("lines,mood", [
+    (("bad", "go_wrong"), "anxious"), (("bad", "too_much"), "overwhelmed"), (("bad", "unfair"), "frustrated"),
+    (("bad", "loss"), "sad"), (("bad", "exhausted"), "tired"), (("bad", "flat"), "neutral"),
+    (("good", "proud"), "happy"), (("good", "relaxed"), "calm"),
+    (("okay", "nothing_wrong"), "calm"), (("okay", "need_rest"), "tired"),
+    (("okay", "bugging", "loss"), "sad"), (("unsure", "going_well", "fun"), "happy"),
 ])
-def test_new_answers_reach_moods_the_old_ones_missed(client, initial, mood):
-    assert analyze(client, answers(*initial))["emotion"] == mood
-
-
-def test_clear_answers_are_not_called_mixed(client):
-    data = analyze(client, answers("high", "flowing", "relaxed", "laughing"))
-    assert data["emotion"] == "happy"
-    assert data["analysis_details"]["confidence_level"] == "high"
+@pytest.mark.parametrize("energy", ["high", "moderate", "low", "unsure"])
+def test_the_line_they_pick_decides_the_mood(client, lines, mood, energy):
+    data = analyze(client, answers(lines[0], energy, *lines[1:]))
+    assert data["emotion"] == mood
     assert data["also_possible"] is None
+    assert data["analysis_details"]["confidence_level"] == "high"
 
 
-def test_near_tie_offers_both_moods(client):
-    data = analyze(client, answers("moderate", "racing", "neutral", "hiding"))
+def test_mixed_offers_both_moods(client):
+    for energy in ("high", "moderate", "low", "unsure"):
+        data = analyze(client, answers("mixed", energy, "proud", "exhausted"))
+        assert {data["emotion"], data["also_possible"]} == {"happy", "tired"}
+
+
+def test_not_sure_about_everything_is_a_first_guess(client):
+    data = analyze(client, {"overall": "unsure", "energy_level": "unsure", "topic": "unsure", "okay_thought": "unsure"})
     assert data["analysis_details"]["confidence_level"] == "low"
-    assert {data["emotion"], data["also_possible"]} == {"anxious", "overwhelmed"}
+    assert data["indicators"] == []
+    assert data["closest_words"] == []
+
+
+def test_what_it_is_about_moves_the_words_not_the_mood(client):
+    family = analyze(client, answers("bad", "low", "loss", topic="family"))
+    people = analyze(client, answers("bad", "low", "loss", topic="people"))
+    assert family["emotion"] == people["emotion"] == "sad"
+    assert family["closest_words"][0] == "homesick"
+    assert people["closest_words"][0] == "lonely"
+
+
+def test_every_line_leads_to_words_of_its_own_mood():
+    moods = {value: max(points, key=points.get) for q in THOUGHTS for value, points in ANSWER_POINTS[q].items()}
+    for line, by_topic in ANSWER_WORDS.items():
+        for words in by_topic.values():
+            assert set(words) <= {w["word"] for w in EMOTION_WORDS[moods[line]]}, line
+
+
+# --- what it's about ---
+
+def test_the_topic_is_saved_once_and_only_when_named(client):
+    check_in = analyze(client, answers("bad", "low", "loss", topic="family"))["check_in"]
+    assert check_in["topic"] == "Family"
+    assert check_in["user_responses"] == {"overall": "bad", "energy_level": "low", "bad_thought": "loss"}
+    for topic in ("nothing", "unsure"):
+        assert "topic" not in analyze(client, answers("bad", "low", "loss", topic=topic))["check_in"]
+
+
+# --- writing prompts ---
+
+@pytest.mark.parametrize("initial,questions", [
+    (answers("bad", "high", "go_wrong", topic="classes"), ["What happened with your classes?", "What are you worried will happen?"]),
+    (answers("bad", "low", "loss", topic="career"), ["What happened with your career plans?", "What do you wish was different?"]),
+    (answers("mixed", "high", "proud", "loss", topic="nothing"), ["What happened?", "What do you wish was different?"]),
+    (answers("okay", "low", "need_rest"), ["What happened?", "What’s been taking your energy?"]),
+    (answers("good", "high", "relaxed"), ["What happened?", "What was the best part?"]),
+    ({"overall": "bad", "bad_thought": "unsure"}, ["What happened?", "How did that leave you feeling?"]),
+])
+def test_writing_prompts_follow_the_topic_and_the_line(client, initial, questions):
+    data = client.post("/api/journaling-prompts", json={"responses": initial}).get_json()
+    assert [p["question"] for p in data["journaling_prompts"]] == questions
 
 
 def test_no_input_does_not_invent_a_feeling(client):
@@ -120,9 +183,9 @@ def test_ignores_negated_wished_past_and_unrelated_words(text):
 
 
 def test_writing_can_change_the_result_and_is_quoted_back(client):
-    initial = answers("moderate", "stuck", "neutral", "nothing")
+    initial = answers("bad", "moderate", "too_much")
     before = analyze(client, initial)["emotion"]
-    data = analyze(client, initial, "I feel so lonely, I ate by myself again")
+    data = analyze(client, initial, "I feel so lonely, I ate by myself again, I just want to cry")
     assert before != "sad"
     assert data["emotion"] == "sad"
     assert "you wrote “lonely”" in data["indicators"]
@@ -131,15 +194,17 @@ def test_writing_can_change_the_result_and_is_quoted_back(client):
 
 
 def test_what_they_wish_to_feel_is_not_what_they_feel(client):
-    initial = answers("low", "stuck", "neutral", "nothing")
-    assert analyze(client, initial, "happy and excited", prompt="neutral_3")["emotion"] != "happy"
+    initial = answers("bad", "low", "loss")
+    data = analyze(client, initial, "to be happy, excited and proud again", prompt="wish")
+    assert data["emotion"] == "sad" and data["also_possible"] is None
+    assert analyze(client, initial, "I wish I could kill myself", prompt="wish")["crisis_detected"]
 
 
 # --- face and voice are clues, not judges ---
 
 @pytest.mark.parametrize("cue", ["smile", "brows_raised", "brows_lowered"])
 def test_face_cannot_overrule_clear_answers(client, cue):
-    initial = answers("high", "racing", "tense", "screaming")
+    initial = answers("bad", "high", "unfair")
     assert analyze(client, initial, face_signals={cue: 1.0})["emotion"] == "frustrated"
 
 
@@ -168,7 +233,7 @@ def test_everyday_exaggeration_is_not_flagged(text):
 
 def record(day, mood, hour=10, feedback=None):
     return {"timestamp": f"2026-12-{day:02d}T{hour:02d}:00:00", "emotion": mood,
-            "user_responses": answers("low", "racing", "tense", "crying"),
+            "user_responses": answers("bad", "low", "loss"),
             "actions_feedback": feedback or {}}
 
 
