@@ -20,23 +20,31 @@
                 <button type="button" class="chip" data-days="30" aria-pressed="false">Last 30 days</button>
                 <button type="button" class="chip" data-days="7" aria-pressed="false">Last 7 days</button>
             </div>
-            <dl class="figures" id="figures"></dl>
-
-            <h2 class="section-title">For your resume</h2>
-            <p id="resume"></p>
-
-            <h2 class="section-title">Visitors</h2>
-            <p>Vercel counts these separately. <a href="https://vercel.com/d?to=%2F%5Bteam%5D%2F%5Bproject%5D%2Fanalytics&amp;title=Open+Web+Analytics" target="_blank" rel="noopener">Open Web Analytics</a> and choose mood-lens. The free plan shows only the last month, so write the number down each month. Someone who visits on two days counts as two visitors.</p>
-
-            <h2 class="section-title">What these can and can’t tell you</h2>
-            <ul class="notes">
-                <li>“People” means browsers. Someone who uses a phone and a laptop counts twice.</li>
-                <li>One network adds at most 50 to each number a day, so a busy campus network may be undercounted.</li>
-                <li>You’re never counted while you’re signed in, or later in a browser you’ve signed in on. A check-in in a new or private window before you sign in still counts.</li>
-            </ul>
+            <div id="figures"></div>
 
             <h2 class="section-title">Day by day</h2>
+            <p>Days start at midnight, New York time.</p>
+            <h3>Check-ins</h3>
             <div class="table-scroll"><table id="days"></table></div>
+            <h3>Answers</h3>
+            <p>“3 of 4” means 3 of the 4 answers were “Yes”, “Mostly” or “A little”.</p>
+            <div class="table-scroll"><table id="dayAnswers"></table></div>
+
+            <h2 class="section-title">For your resume</h2>
+            <p>From all your numbers so far, whichever dates you pick above.</p>
+            <p id="resume"></p>
+
+            <h2 class="section-title">Page visits</h2>
+            <p>Vercel counts everyone who opens the site, even if they never check in. <a href="https://vercel.com/d?to=%2F%5Bteam%5D%2F%5Bproject%5D%2Fanalytics&amp;title=Open+Web+Analytics" target="_blank" rel="noopener">Open Web Analytics</a> and choose mood-lens. It keeps only the last month, so write the number down each month. Someone who visits on two days counts as two visitors.</p>
+
+            <h2 class="section-title">Good to know</h2>
+            <ul class="notes">
+                <li>Counting began on December 22, 2026. “Came back” and the three new questions began on December 23.</li>
+                <li>A person here is really one browser. Someone who uses a phone and a laptop counts as two people.</li>
+                <li>Your own check-ins aren’t counted in any browser you’ve signed in on. They are counted in a new or private window until you sign in.</li>
+                <li>For each question, only someone’s first answer in a check-in counts, even if they change it.</li>
+                <li>Real numbers can be a little higher. Some ad blockers stop the counting, and each Wi-Fi network can add at most 500 a day to each number.</li>
+            </ul>
         </div>
     </main>
     {% include "_footer.html" %}

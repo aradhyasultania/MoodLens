@@ -8,19 +8,29 @@
     const shape = (energy_level, thoughts, physical, feeling_like) => ({ energy_level, thoughts, physical, feeling_like });
 
     // ---- Someone who has checked in before ----
+    let asking = false;
+    let thanks = '';
     function welcomeBack() {
         const last = window.MoodLensStore.history().slice(-1)[0];
         const account = window.MoodLensStore.account();
         const name = account && account.name;
         $('welcomeBack').hidden = !last && !name;
-        window.MoodLensAsk.askLater($('later'));
+        window.MoodLensAsk.askLater($('later'), (answered) => {
+            if (answered) thanks = ' Thanks, that’s saved in your patterns.';
+            welcomeBack();
+            $('startButton').focus({ preventScroll: true });
+        });
         // The question already names the last word.
-        const named = last && last.chosen_word && $('later').hidden;
+        const named = last && last.chosen_word && $('later').hidden && !thanks;
         $('welcomeBack').textContent = `Welcome back${name ? `, ${name}` : ''}.`
-            + (named ? ` Last time, you felt ${last.chosen_word}.` : '');
+            + (named ? ` Last time, you felt ${last.chosen_word}.` : '') + thanks;
+        // A waiting question has the page to itself; the rest comes after it.
+        const wasAsking = asking;
+        asking = !$('later').hidden;
+        $('welcomeStep').classList.toggle('asking', asking);
+        if (asking && !wasAsking) showAsking(last);
+        if (!asking && wasAsking) showHero();
     }
-    window.addEventListener('moodlens:account', welcomeBack);
-    welcomeBack();
 
     // ---- Hero: turning the ring takes a feeling from vague to exact ----
     const FEELINGS = [
@@ -189,6 +199,24 @@
         el.addEventListener('pointerenter', () => live.pulse(3));
     });
 
-    render();
-    rack();
+    // Behind the question: the colour and shape of the feeling it asks about.
+    function showAsking(last) {
+        hold();
+        const { words, moods } = window.MOODLENS_WORDS;
+        const mood = (!last.own_word && words[last.chosen_word] || {}).mood || last.emotion;
+        heroShape.set(MOOD_SHAPES[mood]);
+        heroShape.soften(0);
+        Shape.bloom(hero, moods.find(m => m.mood === mood).colour, '50% 50%');
+    }
+
+    function showHero() {
+        heroShape.set(FEELINGS[current].shape);
+        fitLine();
+        render();
+        rack();
+    }
+
+    window.addEventListener('moodlens:account', welcomeBack);
+    welcomeBack();
+    if (!asking) showHero();
 })();

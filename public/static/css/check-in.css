@@ -79,7 +79,17 @@
 .ring-labels { display: flex; justify-content: space-between; margin-top: 12px; font-weight: 600; }
 
 .welcome-back { position: relative; margin-top: clamp(20px, 4vh, 40px); font-weight: 600; font-size: 1.2rem; }
-#later { position: relative; }
+
+/* A question about last time has the page to itself until it's answered or skipped. */
+.asking > :not(.hero), .asking .hero-line, .asking .ring, .asking .hero-foot { display: none; }
+.asking .hero { justify-content: center; align-items: center; text-align: center; }
+.asking .hero-shape { right: auto; left: 50%; width: min(118vh, 150vw); transform: translate(-50%, -50%); }
+.asking .welcome-back { margin: 0; }
+#later { position: relative; max-width: 17em; font-size: clamp(2rem, 4.4vw, 3.75rem); }
+#later .ask-title { margin-bottom: 32px; font-size: 1em; font-weight: 700; line-height: 1.08; letter-spacing: -0.04em; text-wrap: balance; }
+#later .chips { justify-content: center; gap: clamp(8px, 1vw, 12px); margin-bottom: 16px; }
+#later .chip { min-height: 60px; padding-inline: clamp(18px, 2vw, 28px); border-color: var(--ink); font-size: 1.2rem; font-weight: 600; }
+#later .btn { font-size: 1.1rem; }
 .hero-foot {
     position: relative;
     display: flex;

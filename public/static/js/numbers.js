@@ -11,37 +11,48 @@
         rows.forEach(({ step, total }) => { sum[step] = (sum[step] || 0) + total; });
         const n = (step) => sum[step] || 0;
         const answers = (question) => {
-            const good = n(`${question}_yes`) + n(`${question}_little`);
-            return { good, all: good + n(`${question}_no`) };
+            const [yes, partly, no] = ['yes', 'little', 'no'].map(answer => n(`${question}_${answer}`));
+            return { yes, partly, no, good: yes + partly, all: yes + partly + no };
         };
         return {
             people: n('first_check_in'), returned: n('returned'), cameBack: n('came_back'),
-            started: n('started'), finished: n('finished'), named: n('named'),
-            checkIns: n('finished') + n('named'), words: n('locked_in') + n('named'),
+            started: n('started'), finished: n('finished'), lockedIn: n('locked_in'), named: n('named'),
+            checkIns: n('finished') + n('named'),
             fit: answers('fit'), action: answers('action'), later: answers('later'),
-            // Asked right after locking in, before December 23, 2026.
-            earlier: answers('helped')
+            // "Did naming it help?" right after locking in, before December 23, 2026.
+            old: answers('helped')
         };
     }
 
-    function figures(t) {
+    // The figures in the order they answer: who came, how far they got, did it help.
+    function groups(t, accounts) {
+        const question = (text, answers, when, partly = 'a little') => [text, percent(answers.good, answers.all),
+            `${answers.all ? `${answers.yes} yes, ${answers.partly} ${partly}, ${answers.no} not really.` : 'No answers yet.'} ${when}`];
         return [
-            ['People who checked in', t.people, 'Browsers with a first check-in'],
-            ['Check-ins finished', t.checkIns, `${t.finished} guided, ${t.named} by naming a feeling`],
-            ['Completion rate', percent(t.finished, t.started), `${t.finished} of ${t.started} guided check-ins started`],
-            ['Words locked in', t.words, 'Feelings people settled on a word for'],
-            ['Said the word fit', percent(t.fit.good, t.fit.all), `${t.fit.good} of ${t.fit.all} answered yes or mostly, right after locking in`],
-            ['Said an action helped', percent(t.action.good, t.action.all), `${t.action.good} of ${t.action.all} answered yes or a little, after trying one`],
-            ['Said naming it helped', percent(t.later.good, t.later.all), `${t.later.good} of ${t.later.all} answered yes or a little, on a later visit`],
-            ['Came back', t.returned, 'Checked in again an hour or more after their last one'],
-            ['Came back a week later', t.cameBack, 'Checked in again 7 or more days after their first'],
-            ['Earlier question: naming it helped', percent(t.earlier.good, t.earlier.all), `${t.earlier.good} of ${t.earlier.all}, asked right after locking in. Replaced by the three above.`]
+            ['Who is using MoodLens', 'Everyone who finished a check-in, with or without an account.', [
+                ['New people', t.people, 'Finished their first check-in.'],
+                ['Check-ins finished', t.checkIns, `${t.finished} by answering the questions, ${t.named} through “I have a word”.`],
+                ['Came back', t.returned, 'Checked in again an hour or more after their last time. Each person counts once.'],
+                ['Came back after a week', t.cameBack, 'Checked in again 7 or more days after their first time. Each person counts once.'],
+                ['Accounts', accounts, 'Signed up, not counting you. This one is always all time.']
+            ]],
+            ['How far people get', 'The check-in with questions, from start to end. A big drop shows where people leave.', [
+                ['1. Started', t.started, 'Opened the first question.'],
+                ['2. Finished', t.finished, `Answered the questions and saw their words. That’s ${percent(t.finished, t.started)} of check-ins started.`],
+                ['3. Locked in a word', t.lockedIn, `Chose the word that fits. That’s ${percent(t.lockedIn, t.finished)} of check-ins finished.`]
+            ]],
+            ['Is it helping?', 'Each percentage is the share of answers that were “Yes”, “Mostly” or “A little”. People can skip these questions.', [
+                question('Does this word fit how you feel?', t.fit, 'Asked right after someone locks in a word.', 'mostly'),
+                question('Did the action help?', t.action, 'Asked after someone tries a suggested action.'),
+                question('Did naming it help?', t.later, 'Asked about their last word, the next time they visit.'),
+                question('Old question: Did naming it help?', t.old, 'Asked right after locking in, until December 23, 2026. Kept apart from the new answers.')
+            ]]
         ];
     }
 
     // One line that is true as written, or why it's too early for one.
     function resumeLine(t) {
-        if (t.people < ENOUGH) return `Too early to quote. This fills in once ${ENOUGH} people have checked in; so far it’s ${t.people}.`;
+        if (t.people < ENOUGH) return `Not enough people to quote yet. A line you can copy shows up here at ${ENOUGH} people, and you have ${t.people}.`;
         const parts = [`${t.people} people completed ${t.checkIns} emotional check-ins`];
         if (t.started >= ENOUGH) parts.push(`${percent(t.finished, t.started)} of guided check-ins were finished`);
         if (t.fit.all >= ENOUGH) parts.push(`${percent(t.fit.good, t.fit.all)} of ${t.fit.all} answers said the word fit how they felt`);
@@ -51,33 +62,50 @@
     }
 
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = { addUp, figures, resumeLine };
+        module.exports = { addUp, groups, resumeLine };
         return;
     }
 
     const $ = (id) => document.getElementById(id);
     const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
-    const share = ({ good, all }) => `${good} of ${all}`;
+    const share = ({ good, all }) => all ? `${good} of ${all}` : '–';
+    const dayName = (day) => new Date(`${day}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+    function fill(table, byDay, columns) {
+        const row = (tag, cells) => {
+            const tr = document.createElement('tr');
+            tr.append(...cells.map(cell => make(tag, cell)));
+            return tr;
+        };
+        table.replaceChildren(row('th', ['Day', ...Object.keys(columns)]),
+            ...byDay.map(([day, t]) => row('td', [day, ...Object.values(columns).map(value => value(t))])));
+    }
+
     let data = null;
 
     function show(days) {
         // The database's days are New York days.
         const from = new Date(Date.now() - (days - 1) * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
         const rows = days ? data.days.filter(r => r.day >= from) : data.days;
-        $('figures').replaceChildren(...[...figures(addUp(rows)), ['Accounts, all time', data.accounts, 'Not counting yours']].map(([name, value, note]) => {
-            const box = document.createElement('div');
-            box.append(make('dt', name), make('dd', value), make('p', note));
-            return box;
+        $('figures').replaceChildren(...groups(addUp(rows), data.accounts).flatMap(([title, about, figures]) => {
+            const list = document.createElement('dl');
+            list.className = 'figures';
+            list.append(...figures.map(([name, value, note]) => {
+                const box = document.createElement('div');
+                box.append(make('dt', name), make('dd', value), make('p', note));
+                return box;
+            }));
+            return [Object.assign(make('h2', title), { className: 'section-title' }), make('p', about), list];
         }));
 
-        const head = document.createElement('tr');
-        head.append(...['Day', 'New people', 'Started', 'Finished', 'Named', 'Words', 'Word fit', 'Action helped', 'Naming helped', 'Came back', 'A week later', 'Earlier question'].map(t => make('th', t)));
-        $('days').replaceChildren(head, ...[...new Set(rows.map(r => r.day))].map(day => {
-            const t = addUp(rows.filter(r => r.day === day));
-            const row = document.createElement('tr');
-            row.append(...[day, t.people, t.started, t.finished, t.named, t.words, share(t.fit), share(t.action), share(t.later), t.returned, t.cameBack, share(t.earlier)].map(v => make('td', v)));
-            return row;
-        }));
+        const byDay = [...new Set(rows.map(r => r.day))].map(day => [dayName(day), addUp(rows.filter(r => r.day === day))]);
+        fill($('days'), byDay, {
+            'New people': t => t.people, 'Started': t => t.started, 'Finished': t => t.finished, 'Locked in a word': t => t.lockedIn,
+            '“I have a word”': t => t.named, 'Came back': t => t.returned, 'After a week': t => t.cameBack
+        });
+        fill($('dayAnswers'), byDay, {
+            'Word fits': t => share(t.fit), 'Action helped': t => share(t.action), 'Naming helped': t => share(t.later), 'Old question': t => share(t.old)
+        });
         document.querySelectorAll('#ranges .chip').forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.days) === days)));
     }
 
@@ -91,7 +119,7 @@
             return;
         }
         $('resume').textContent = resumeLine(addUp(data.days));
-        $('status').textContent = 'Whether MoodLens is working, in totals. Only you can see this.';
+        $('status').textContent = 'How many people use MoodLens, and whether it helps them. Only you can see this page.';
         $('numbers').hidden = false;
         show(0);
     }
