@@ -7,23 +7,30 @@ Training data:
 - `mood_examples.txt` and `crisis_examples.txt`: sentences written for MoodLens by Claude, not by students. Add lines and rerun `train.py` to improve it. **Never add a real student's writing without their permission.**
 - [GoEmotions](https://github.com/google-research/google-research/tree/master/goemotions) (Apache-2.0), downloaded by the script.
 
-## Measured on 2026-12-22
+## Measured on 2026-12-23
 
-None of these texts were used for training. The student notes were also written by Claude, so only the EmpatheticDialogues rows are independent. EmpatheticDialogues is licensed for non-commercial use, so it is used here for checking only.
+None of these texts were used for training or for choosing settings. The student notes were written by Claude, so only the first two rows are independent. EmpatheticDialogues is for non-commercial use and the ISEAR copy has no clear license, so both are used here for checking only.
 
-| Mood suggested from writing alone | Word lists only | Word lists, then model |
-| --- | --- | --- |
-| 1,286 situations by real people (EmpatheticDialogues test) | 432 right (34%) | 811 right (63%) |
-| 40 student notes from Granule | 6 right | 24 right |
-| 36 newer student notes | 1 right | 18 right |
+| Mood suggested from writing alone | Before | First suggestion now | One of the moods shown now |
+| --- | --- | --- | --- |
+| 1,286 situations by real people (EmpatheticDialogues test) | 815 right (63%) | 880 (68%) | 955 (74%) |
+| 1,000 situations by real people (ISEAR) | 509 right (51%) | 579 (58%) | 663 (66%) |
+| 124 student notes | 67 right (54%) | 83 (67%) | 97 (78%) |
 
-| Crisis check | Phrase list only | Phrase list or model |
-| --- | --- | --- |
-| 400 posts from a suicide support forum | 27% flagged | 37% flagged |
-| 400 posts from other forums | 1.0% flagged | 1.5% flagged |
-| 700 emotional but ordinary situations | 0.3% flagged | 3.0% flagged |
+The page now shows a second mood when it is nearly as likely, which happens for about one text in four. That is a hint, not better reading, so compare "Before" with "First suggestion now" to see what the new examples gave. Writing about frustration improved most (41% to 50%, and 37% to 48%, on the first suggestion). Calm writing got worse (41% to 34% of 76), and it is mostly mistaken for happy.
 
-The crisis check still misses most of those forum posts, and no counselor has reviewed it. "Get help now" stays on every page for that reason.
+Two extra emotion models were tried on top (68 MB and 30 MB). The better one added about 3 points on development texts, which wasn't worth tripling the download.
+
+| Crisis check | Phrase list only | Before | Now |
+| --- | --- | --- | --- |
+| 300 posts from a suicide support forum | 86 flagged (29%) | 123 (41%) | 149 (50%) |
+| 300 posts from other forums | 6 flagged | 6 | 7 (2.3%) |
+| 500 emotional but ordinary situations (EmpatheticDialogues) | 1 flagged | 17 | 18 (3.6%) |
+| 500 emotional but ordinary situations (ISEAR) | 2 flagged | 16 | 22 (4.4%) |
+
+The crisis check still misses half of those forum posts, and no counselor has reviewed it. "Get help now" stays on every page for that reason.
+
+The word marked "Maybe closest to what you wrote" was the right one of six for 56% of 520 situations, and in the first two for 78%. In the fixed order used before, those were 31% and 54%.
 
 ## Face cues
 

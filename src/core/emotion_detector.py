@@ -13,14 +13,13 @@ from src.core.mood_scoring import (
     score_answers,
     score_feelings,
 )
-from src.text_model import read_mood
+from src.core.emotion_words import EMOTION_WORDS
+from src.text_model import rank_words, read_moods
 
-# These prompts ask what would help or what the student would rather feel, so
-# "calm" in the answer isn't how they feel now. They still get the crisis check.
-PROMPTS_NOT_ABOUT_NOW = {
-    'anxious_4', 'sad_4', 'frustrated_3', 'overwhelmed_3', 'overwhelmed_4',
-    'calm_3', 'calm_4', 'happy_3', 'happy_4', 'neutral_3', 'neutral_4', 'tired_3',
-}
+# The third prompt for every mood looks ahead ("Who or what could make the next
+# hour easier?"), so "calm" in the answer isn't how they feel now. It still gets
+# the crisis check.
+PROMPTS_NOT_ABOUT_NOW = {f'{mood}_3' for mood in MOODS}
 
 # With a lead this small, the second mood is offered as well.
 CLOSE_CALL_POINTS = 1
@@ -28,15 +27,20 @@ CLOSE_CALL_POINTS = 1
 ANSWER_REASONS = {
     ('energy_level', 'high'): 'your energy is high',
     ('energy_level', 'low'): 'your energy is low',
-    ('thoughts', 'racing'): 'your thoughts are racing',
-    ('thoughts', 'flowing'): 'your thoughts are flowing',
-    ('thoughts', 'stuck'): 'your thoughts feel stuck',
+    ('thoughts', 'racing'): 'your mind keeps jumping around',
+    ('thoughts', 'flowing'): 'your mind feels clear',
+    ('thoughts', 'stuck'): 'your mind feels stuck',
+    ('thoughts', 'foggy'): 'your mind feels slow or foggy',
     ('physical', 'tense'): 'your body feels tense',
-    ('physical', 'relaxed'): 'your body feels relaxed',
-    ('feeling_like', 'crying'): 'you feel like crying',
-    ('feeling_like', 'screaming'): 'you feel like screaming',
-    ('feeling_like', 'laughing'): 'you feel like laughing',
-    ('feeling_like', 'nothing'): 'you picked “nothing” for what you feel like',
+    ('physical', 'heavy'): 'your body feels heavy',
+    ('physical', 'relaxed'): 'your body feels comfortable',
+    ('feeling_like', 'crying'): 'you feel like crying or being comforted',
+    ('feeling_like', 'screaming'): 'you feel like snapping or shouting',
+    ('feeling_like', 'laughing'): 'you feel like laughing or sharing good news',
+    ('feeling_like', 'staying'): 'you want to stay right where you are',
+    ('feeling_like', 'hiding'): 'you feel like avoiding it all',
+    ('feeling_like', 'resting'): 'you feel like lying down',
+    ('feeling_like', 'nothing'): 'you don’t feel like doing anything in particular',
 }
 
 class UnifiedEmotionDetector:
@@ -120,12 +124,13 @@ class UnifiedEmotionDetector:
         ]
         feelings = find_feelings(" \n ".join(answers))
         # Feelings the student named come first. The model reads the writing
-        # only when they named none, and counts as much as one named feeling.
-        read_between_lines = None if feelings else read_mood(answers)
+        # only when they named none. Its first guess counts as much as one named
+        # feeling, and a close second counts a little less.
+        read_between_lines = [] if feelings else read_moods(answers)
         answer_scores = score_answers(initial_responses)
         writing_scores = score_feelings(feelings)
-        if read_between_lines:
-            writing_scores[read_between_lines] = POINTS_PER_PHRASE
+        for place, mood in enumerate(read_between_lines):
+            writing_scores[mood] = POINTS_PER_PHRASE - place
         face_scores = self._score_signal(face_data)
         voice_scores = self._score_signal(voice_data)
         final_scores = {
@@ -149,9 +154,10 @@ class UnifiedEmotionDetector:
             'also_possible': runner_up if close else None,
             'description': self.emotions[emotion]['description'],
             'indicators': (
-                (['what you wrote about often goes with this feeling'] if read_between_lines == emotion else [])
+                (['what you wrote about often goes with this feeling'] if emotion in read_between_lines else [])
                 + self._get_indicators(initial_responses, feelings, emotion)
             )[:4],
+            'closest_words': rank_words(answers, [w['word'] for words in EMOTION_WORDS.values() for w in words]),
             'answer_indicators': self._get_indicators(initial_responses, {}, emotion),
             'immediate_actions': actions['immediate'],
             'short_term_actions': actions['short_term'],
@@ -210,9 +216,9 @@ class UnifiedEmotionDetector:
             },
             'frustrated': {
                 'immediate': [
-                    {'action': '10 Jumping Jacks', 'type': 'movement', 'duration': '1 min'},
-                    {'action': 'Scream into Pillow', 'type': 'release', 'duration': '30 sec'},
-                    {'action': 'Write Frustrations Down', 'type': 'journaling', 'duration': '3 min'}
+                    {'action': 'Take 5 Deep Breaths', 'type': 'breathing', 'duration': '2 min'},
+                    {'action': 'Write Frustrations Down', 'type': 'journaling', 'duration': '3 min'},
+                    {'action': '10 Jumping Jacks', 'type': 'movement', 'duration': '1 min'}
                 ],
                 'short_term': [
                     {'action': 'Go for a run or workout', 'type': 'movement', 'duration': '30 min'},

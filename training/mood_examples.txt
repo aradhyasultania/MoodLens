@@ -21,6 +21,27 @@ My professor emailed "see me after class" with no explanation
 I'm about to walk into a party where I don't know anyone
 The plane was shaking and I gripped the seat the whole time
 I found a lump and the appointment isn't until next week
+The professor said the final is nothing like the practice exam
+My name is on the list to present first
+The bank flagged my card and rent is due
+I have to have a hard conversation with my roommate tonight
+Mom said she'd explain when I get home
+I can hear my heart when I lie down
+I've rewritten this email nine times and still haven't sent it
+Everyone else seems to have a plan for next year
+I'm meeting his parents tonight
+The biopsy is on Thursday
+I've been checking the tracking number every ten minutes
+I might not have enough credits to graduate
+I don't know anyone at this orientation
+There was a weird noise outside my door last night
+They said they'll let us know by the end of the week
+I left the stove on, or maybe I didn't
+Tomorrow is the interview I've been preparing for
+I'm waiting outside the doctor's office
+What if they realize I don't belong in this program
+My sister's flight was supposed to land an hour ago
+
 # sad
 My dog had to be put down on Sunday
 He said he doesn't want to be with me anymore
@@ -44,6 +65,27 @@ I stayed in my room all weekend and no one noticed
 I gave it everything and still came in last
 The friend group sort of fell apart after freshman year
 I keep starting to text him and then remember
+My grandmother doesn't remember my name anymore
+I still set two cups out in the morning
+The people I used to eat lunch with sit somewhere else now
+I got the letter and it said unfortunately
+My parents told me they're separating
+I saw him with someone else today
+It's my first new year's without her
+No one came to my show
+I found his old sweatshirt in the back of my closet
+The group picture from last night has everyone but me
+I haven't had a real conversation in days
+My coach said I won't be playing this season
+We said we'd stay in touch and we didn't
+I'm spending the holiday in the dorm because the flight costs too much
+They're closing the shop where I grew up working
+My best friend is moving to another country
+She said she only thinks of me as a friend
+I worked on it for a year and they picked someone else
+I heard our song in the grocery store
+I walked home by myself again after class
+
 # frustrated
 My roommate ate my food again and denied it
 My groupmate hasn't done a single thing and the project is due
@@ -67,6 +109,37 @@ They keep making jokes about my accent
 My code was working yesterday and now it isn't and I changed nothing
 I'm so done with how this department treats people
 My brother never helps and I always end up doing it
+I got sent to three different offices and none of them could help
+My partner turned in our project without my section
+Someone took my laundry out and dumped it on the floor
+The bus left early and I was standing right there
+I paid for the parking permit and still got a ticket
+He promised he'd pay me back last month
+The app deleted my answers when I hit next
+My roommate leaves dirty dishes for me every single day
+The professor changed the rubric after we handed it in
+They gave my shift away and didn't tell me
+I asked nicely twice and she did it again anyway
+The wifi dropped in the middle of my timed quiz
+My group voted without me while I was in the bathroom
+The advisor cancelled on me for the third time
+I followed every step and it still doesn't work
+Someone copied my work and we both got in trouble
+My brother broke my headphones and said it wasn't a big deal
+The people upstairs were stomping around all night before my test
+I held the door and he walked through like I wasn't there
+They lost my application and want me to start over
+The store won't take it back even though I have the receipt
+I was next in line and they closed the window
+My manager blamed me for something I wasn't even there for
+She talks over me in every meeting
+My ex keeps showing up where I work
+The answer key was wrong and they won't regrade it
+Every time I fix one bug another one shows up
+He made a joke about me in front of everyone and then told me to relax
+The package says delivered and it isn't here
+I'm always the one who has to clean up
+
 # overwhelmed
 Three midterms, a paper and work all in the same week
 I have so many tabs open and I can't start any of them
@@ -90,6 +163,23 @@ It all piled on at once and my brain just shut off
 I haven't started the paper, the reading or the problem set
 Taking care of my little brother on top of school is a lot
 Each email is another thing I have to deal with
+Finals, moving out and my last shifts are all in the same three days
+I have twelve things due and I've done none of them
+I open one assignment, then another, then close them all
+My phone hasn't stopped buzzing with things people need
+I don't have an hour free until next Thursday
+I'm in five group chats for five different projects
+I tried to make a schedule and there isn't enough week
+I'm behind on readings, laundry, emails and sleep
+My advisor added another requirement I didn't know about
+I'm covering for two coworkers and still have class
+I keep saying I'll deal with it later and later is now
+Everything on my list is marked urgent
+I started crying at my desk because I didn't know where to begin
+Three people asked me for help before I'd even had breakfast
+There are forty slides per lecture and four lectures to learn by tomorrow
+I just stood in the kitchen trying to remember which thing I was doing
+
 # calm
 I sat by the lake and listened to the water
 Finished everything early so tonight is just tea and a movie
@@ -113,6 +203,21 @@ A slow Sunday, laundry and a podcast
 The results came back clear, what a weight off
 Sat in the garden with the cat on my lap
 I feel ready for tomorrow
+I drank my tea on the balcony before anyone was up
+I handed in the last paper and closed my laptop
+Just me, a blanket and an old movie
+I finished my chores early and sat outside
+We floated on the lake and barely talked
+I watched the snow come down for a while
+I baked something and let the dough take its time
+The house smells like laundry and coffee
+Long bath, clean sheets, early night
+I listened to a whole album start to finish
+I sorted my desk and lit a candle
+We walked the dog around the neighborhood at sunset
+Nothing on the calendar until Monday
+I know what I need to do tomorrow and it's manageable
+
 # happy
 I got the internship
 My friends threw me a surprise party
@@ -136,6 +241,23 @@ My parents said they're proud of me
 Someone paid for my coffee this morning
 We just adopted a kitten
 I'm going home for the holidays and mom is making my favorite dinner
+I got a ninety-eight on my chem exam
+She said yes
+My team clapped when I finished
+I got picked for study abroad
+We danced in the kitchen while dinner cooked
+My professor nominated me for an award
+My grandpa came to my game
+I got the lead in the play
+The surprise worked and she cried laughing
+I beat my personal best today
+They want to hire me full time after graduation
+My friends drove four hours to see me
+I booked the trip I've been saving for
+Someone told me my advice changed their mind about quitting
+My code passed every test on the first try
+We found out it's a girl
+
 # neutral
 Had class, then lunch, then the library
 Just a regular day
@@ -159,6 +281,21 @@ Everyone was cheering and I just sat there
 Going through the motions
 Had a sandwich and did the reading
 I have a dentist appointment and then class
+Went to work, came home, made pasta
+It was a day
+I took notes and then had a sandwich
+Same schedule as last week
+I answered a few messages and watched some tv
+I'm not sure how I'd describe it
+I went along with what everyone else was doing
+Errands mostly
+The lecture was about cells and then we had discussion
+I was there but not really there
+Got gas, went to class, picked up groceries
+Nothing stands out
+I filled out some forms and mailed a letter
+I ate because it was lunchtime
+
 # tired
 I slept three hours and had an eight a.m. class
 My eyes keep closing in lecture
@@ -182,3 +319,19 @@ I dozed off on the bus and missed my stop
 Finals are done and I have no energy to celebrate
 Two weeks without a day off
 I can barely keep my head up
+I nodded off in the front row
+Been on my feet since five this morning
+The newborn upstairs cried all night and so I was up too
+I can't keep my eyes open past eight
+I read the sentence and it just doesn't go in
+I took the elevator for one floor
+I slept through two alarms
+Third double shift this week
+I got back from the red-eye and went straight to class
+I sat in the shower because standing was too much
+I've been yawning through every meeting
+Practice ran late and I still have to be up at five
+I came home and lay on the floor for a while
+My brain feels like it's wrapped in cotton
+Even after ten hours in bed I could go right back
+I drove home and don't really remember the drive

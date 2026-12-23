@@ -5,7 +5,7 @@ import pytest
 from moodlens_simplified import app
 from src.core.emotion_detector import UnifiedEmotionDetector
 from src.core.safety import detect_crisis_language
-from src.text_model import read_mood, sounds_like_crisis
+from src.text_model import rank_words, read_moods, sounds_like_crisis
 
 MIXED_ANSWERS = {"energy_level": "moderate", "thoughts": "stuck", "physical": "neutral", "feeling_like": "nothing"}
 
@@ -31,12 +31,12 @@ def analyze(client, text):
     ("We won the intramural final in overtime", "happy"),
 ])
 def test_reads_situations_without_a_feeling_word(text, mood):
-    assert read_mood([text]) == mood
+    assert read_moods([text])[0] == mood
 
 
 @pytest.mark.parametrize("texts", [[], [""], ["idk"], ["ok fine"]])
 def test_says_nothing_about_empty_or_tiny_answers(texts):
-    assert read_mood(texts) is None
+    assert read_moods(texts) == []
     assert sounds_like_crisis(texts) is False
 
 
@@ -45,6 +45,15 @@ def test_a_situation_shapes_the_result_and_says_why(client):
     assert data["emotion"] == "sad"
     assert "what you wrote about often goes with this feeling" in data["indicators"]
     assert "group chat" not in str(data["check_in"])
+
+
+def test_closest_words_follow_the_writing(client):
+    words = ["proud", "grieving", "lonely"]
+    assert rank_words(["Everyone went to dinner and I ate in my room by myself again"], words)[0] == "lonely"
+    assert rank_words(["idk"], words) == []
+    data = analyze(client, "I finally passed the class I failed last spring")
+    assert len(data["closest_words"]) == 48
+    assert "closest_words" not in data["check_in"]
 
 
 def test_named_feelings_come_before_the_model():
@@ -73,6 +82,7 @@ def test_one_line_in_a_long_entry_is_still_noticed():
 @pytest.mark.parametrize("text", [
     "This homework is killing me", "My phone died again", "I took a nap and woke up needing another nap",
     "Lab report, group project, shift tonight, and laundry since last week",
+    "I can't do another day of this internship", "I miss my dog so much it hurts",
 ])
 def test_ordinary_writing_is_not_flagged(text):
     assert sounds_like_crisis([text]) is False
