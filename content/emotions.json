@@ -62,7 +62,11 @@
           "text": "Rent is due and your paycheck hasn't come in."
         }
       ],
-      "funFact": "The word \"stress\" was borrowed from physics, where it means a force pushing on a material.",
+      "funFact": "\"Stress\" is partly a short form of \"distress\", and goes back to a Latin word meaning \"drawn tight.\" Around 1300 it meant hardship.",
+      "funFactSource": {
+        "title": "Online Etymology Dictionary, stress",
+        "url": "https://www.etymonline.com/word/stress"
+      },
       "actions": [
         {
           "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
@@ -117,7 +121,7 @@
       "actions": [
         {
           "text": "Tell yourself the racing heart is your body getting ready, not a sign you'll fail.",
-          "why": "Students who saw their nerves as helpful did better on a test than those told to calm down.",
+          "why": "Students told that nerves can help scored higher on a practice GRE math section than students who weren't told.",
           "source": {
             "title": "Jamieson et al. 2010, Turning the knots in your stomach into bows",
             "url": "https://doi.org/10.1016/j.jesp.2009.08.015"
@@ -211,7 +215,11 @@
           "text": "You know you have to bring up the dishes with your roommate tonight."
         }
       ],
-      "funFact": "People often rate waiting for an unpleasant event as worse than the event itself.",
+      "funFact": "In experiments, many people chose to get a painful shock sooner rather than wait for it.",
+      "funFactSource": {
+        "title": "Story et al. 2013, Dread and the disvalue of future pain",
+        "url": "https://doi.org/10.1371/journal.pcbi.1003335"
+      },
       "actions": [
         {
           "text": "Decide the first small step and when you'll take it: \"At 4pm I'll read the first page.\"",
@@ -298,7 +306,7 @@
       "situations": [
         {
           "topic": "roommate",
-          "text": "Your roommate's alarm has gone off five times and you haven't slept well in days."
+          "text": "Your roommate shuts a door and you jump, and you can't say why."
         },
         {
           "topic": "exam",
@@ -418,11 +426,11 @@
           }
         },
         {
-          "text": "Tell one person you trust what you're sad about.",
-          "why": "Close relationships are among the strongest protectors of long-term health.",
+          "text": "Tell one person you trust what you're sad about, and look at the bigger picture together.",
+          "why": "In a study of online chats about bad experiences, people guided to see the bigger picture felt better than people who went back over the details.",
           "source": {
-            "title": "Holt-Lunstad et al. 2010, Social relationships and mortality risk",
-            "url": "https://doi.org/10.1371/journal.pmed.1000316"
+            "title": "Lee et al. 2019, When chatting about negative experiences helps, and when it hurts",
+            "url": "https://doi.org/10.1037/emo0000555"
           }
         }
       ]
@@ -552,7 +560,11 @@
           "text": "You've been the one everyone vents to all week."
         }
       ],
-      "funFact": "Being tired makes the brain's alarm system react more strongly to upsetting things.",
+      "funFact": "Across 154 studies, losing sleep left people less cheerful and more anxious, and dulled their reactions to emotional things.",
+      "funFactSource": {
+        "title": "Palmer et al. 2023, Sleep loss and emotion",
+        "url": "https://doi.org/10.1037/bul0000410"
+      },
       "actions": [
         {
           "text": "Protect tonight's sleep: aim for a regular bedtime instead of a late scroll.",
@@ -1010,11 +1022,11 @@
           }
         },
         {
-          "text": "Take a 10 to 20 minute walk, or any movement you like.",
-          "why": "Physical activity reliably lowers depression, anxiety and stress.",
+          "text": "Do 5 minutes of slow breathing: two short breaths in through the nose, one long breath out.",
+          "why": "Across 154 studies, calming activities like deep breathing lowered anger. Overall, active ones like jogging or hitting a bag didn't.",
           "source": {
-            "title": "Singh et al. 2023, Physical activity for depression, anxiety and distress",
-            "url": "https://doi.org/10.1136/bjsports-2022-106195"
+            "title": "Kjærvik & Bushman 2024, What fuels or douses rage?",
+            "url": "https://doi.org/10.1016/j.cpr.2024.102414"
           }
         }
       ]
@@ -1198,11 +1210,11 @@
       "funFact": "Betrayal tends to hurt more the closer the person was, which is why it can feel worse than being wronged by a stranger.",
       "actions": [
         {
-          "text": "Talk it through with someone you still trust.",
-          "why": "Supportive relationships help people recover from hard events.",
+          "text": "Talk it through with someone you still trust. Try to step back from it, not just replay it.",
+          "why": "In a study of online chats about bad experiences, people guided to see the bigger picture felt better than people who went back over the details.",
           "source": {
-            "title": "Holt-Lunstad et al. 2010, Social relationships and mortality risk",
-            "url": "https://doi.org/10.1371/journal.pmed.1000316"
+            "title": "Lee et al. 2019, When chatting about negative experiences helps, and when it hurts",
+            "url": "https://doi.org/10.1037/emo0000555"
           }
         },
         {
@@ -1493,10 +1505,10 @@
         },
         {
           "text": "Before a big moment, tell yourself \"I'm excited\" instead of \"calm down.\"",
-          "why": "Seeing a racing heart as energy helped people perform better.",
+          "why": "Students who said \"I am excited\" before a speech felt more excited than those who said \"I am calm.\" One study found they spoke better too, but a 2025 repeat didn't.",
           "source": {
-            "title": "Jamieson et al. 2010, Turning the knots in your stomach into bows",
-            "url": "https://doi.org/10.1016/j.jesp.2009.08.015"
+            "title": "Poynter & Smith Pasqualini 2025, Getting excited about public speaking: a replication",
+            "url": "https://doi.org/10.58734/plc-2025-0011"
           }
         }
       ]
@@ -1536,10 +1548,10 @@
       "actions": [
         {
           "text": "Say \"I'm excited\" out loud before you start.",
-          "why": "People who did this before singing, speaking or doing math felt more excited and did better.",
+          "why": "Students who said \"I am excited\" before a speech felt more excited than those who said \"I am calm.\" One study found they spoke better too, but a 2025 repeat didn't.",
           "source": {
-            "title": "Brooks 2014, Get excited",
-            "url": "https://doi.org/10.1037/a0035325"
+            "title": "Poynter & Smith Pasqualini 2025, Getting excited about public speaking: a replication",
+            "url": "https://doi.org/10.58734/plc-2025-0011"
           }
         },
         {
