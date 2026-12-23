@@ -19,7 +19,9 @@ def test_accounts_off_without_settings(client):
         page = client.get(path).get_data(as_text=True)
         assert "window.MOODLENS_ACCOUNTS = null" in page
         assert ">Account</a>" not in page
-    assert "There’s no account" in client.get("/").get_data(as_text=True)
+    home = client.get("/").get_data(as_text=True)
+    assert "There’s no account" in home
+    assert 'id="signInSheet"' not in home
 
 
 def test_accounts_on(client, monkeypatch):
@@ -32,6 +34,8 @@ def test_accounts_on(client, monkeypatch):
     home = client.get("/").get_data(as_text=True)
     assert "There’s no account" not in home
     assert "Your account never includes what you write" in home
+    assert 'id="signInSheet"' in home
+    assert "Continue without signing in" in home
 
 
 @pytest.mark.parametrize("key", ["sb_secret_abc", "eyJhbGciOi.service.role"])

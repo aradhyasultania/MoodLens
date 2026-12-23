@@ -145,6 +145,7 @@ button.day { cursor: pointer; }
 .sign-in, .account form, .adopt { max-width: 460px; }
 .sign-in, .sign-in form { display: grid; gap: 14px; }
 .sign-in form { margin-top: 10px; }
+[data-check-in-next] { margin-top: 14px; }
 .adopt { margin-bottom: 36px; }
 .adopt p { margin-bottom: 14px; }
 #consentForm { margin-bottom: 24px; }
