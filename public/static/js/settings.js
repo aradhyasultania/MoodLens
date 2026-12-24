@@ -60,6 +60,25 @@
         }
     }
 
+    // An answer to "What's one thing you'd change?". Only the text is sent, never who is signed
+    // in: see send_feedback in supabase/moodlens.sql. Returns whether it was saved.
+    async function sendFeedback(note) {
+        // Previews and local copies don't add to the real list.
+        if (!window.MOODLENS_COUNTING) return true;
+        const config = window.MOODLENS_ACCOUNTS;
+        try {
+            const response = await fetch(`${config.url}/rest/v1/rpc/send_feedback`, {
+                method: 'POST',
+                headers: { apikey: config.key, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ note })
+            });
+            return response.ok && await response.json() === true;
+        } catch (error) {
+            console.error('Could not send feedback:', error);
+            return false;
+        }
+    }
+
     // A check-in was just saved: count it, and whether it's someone's first or a return.
     function countCheckIn(step) {
         countStep(step);
@@ -93,7 +112,7 @@
         document.head.append(script);
     }
 
-    window.MoodLensSettings = { showCampus, sendCounts, isCounted, setCounted, countStep, countCheckIn, countAnswer, askAi };
+    window.MoodLensSettings = { showCampus, sendCounts, isCounted, setCounted, countStep, sendFeedback, countCheckIn, countAnswer, askAi };
     window.addEventListener('moodlens:account', showCampus);
     showCampus();
     sendCounts();

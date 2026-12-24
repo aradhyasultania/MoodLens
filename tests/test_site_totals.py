@@ -26,3 +26,15 @@ def test_privacy_page_explains_site_totals():
     page = app.test_client().get("/privacy").get_data(as_text=True)
     assert 'id="totals"' in page
     assert "Leave me out of site totals" in page
+
+
+def test_privacy_page_explains_feedback():
+    page = app.test_client().get("/privacy").get_data(as_text=True)
+    assert 'id="feedback"' in page
+
+
+@pytest.mark.parametrize("path", ["/", "/name"])
+def test_feedback_question_can_check_for_crisis(path):
+    page = app.test_client().get(path).get_data(as_text=True)
+    assert 'id="feedbackText"' in page
+    assert "js/crisis-check.js" in page

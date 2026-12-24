@@ -79,6 +79,8 @@ button.day { cursor: pointer; }
 .notes li { padding: 14px 0; border-bottom: 1px solid var(--line); }
 .notes .small { display: block; }
 .notes + .small { margin-top: 14px; }
+.feedback { list-style: none; margin-top: 16px; padding: 0; }
+.feedback li { padding: 14px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .pt-delete { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; }
 
 .empty { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 48px; min-height: min(68vh, 700px); }

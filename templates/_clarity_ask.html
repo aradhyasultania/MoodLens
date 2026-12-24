@@ -1,10 +1,22 @@
-{# Asked once a word is locked in. ask.js fills in the choices and counts them. #}
+{# Asked once a word is locked in: two ratings, then one optional question. ask.js runs both. #}
 <dialog class="sheet" id="claritySheet" aria-labelledby="clarityTitle">
-    <div class="sheet-head">
-        <h2 class="section-title" id="clarityTitle">How well did you know what you were feeling?</h2>
-        <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
+    <div id="clarityStep">
+        <div class="sheet-head">
+            <h2 class="section-title" id="clarityTitle">How well did you know what you were feeling?</h2>
+            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
+        </div>
+        <div class="ask scale" id="clarityBefore"></div>
+        <div class="ask scale" id="clarityNow"></div>
+        <button type="button" class="btn primary block" id="clarityDone">Done</button>
     </div>
-    <div class="ask scale" id="clarityBefore"></div>
-    <div class="ask scale" id="clarityNow"></div>
-    <button type="button" class="btn primary block" id="clarityDone">Done</button>
+    <form id="feedbackStep" hidden>
+        <div class="sheet-head">
+            <h2 class="section-title" id="feedbackTitle" tabindex="-1">What’s one thing you’d change about this check-in?</h2>
+        </div>
+        <textarea class="textarea" id="feedbackText" rows="3" maxlength="500" placeholder="A question, a word or a step that felt off" aria-labelledby="feedbackTitle" aria-describedby="feedbackNote"></textarea>
+        <p class="small" id="feedbackNote">The person who runs MoodLens reads this, without your name or check-in. Please leave out personal details.</p>
+        <div id="feedbackHelp"></div>
+        <p class="small" id="feedbackStatus" role="status"></p>
+        <div class="buttons"><button type="submit" class="btn primary" id="feedbackSend">Send</button><button type="button" class="btn" id="feedbackSkip">Skip</button></div>
+    </form>
 </dialog>

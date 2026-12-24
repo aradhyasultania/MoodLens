@@ -581,6 +581,11 @@ dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s v
 #clarityBefore { margin-top: 28px; }
 #clarityNow { margin-top: 6px; }
 #clarityDone { margin-top: 32px; }
+#feedbackTitle:focus { outline: none; }
+#feedbackText { min-height: 0; margin: 20px 0 12px; padding: 16px 18px; font-size: 1.15rem; background: var(--ground); }
+#feedbackStatus:empty { display: none; }
+#feedbackStatus, #feedbackHelp:not(:empty) { margin-top: 12px; }
+#feedbackStep .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 @media (max-width: 519px) {
     .scale { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .scale > * { grid-area: auto !important; }
