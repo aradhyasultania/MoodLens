@@ -11,11 +11,12 @@
     ];
     let used = {};
     let filter = FILTERS[0];
+    let gliding = null;
 
     function tile(word) {
         const n = used[word];
         const times = !n ? 'Not used yet' : n === 1 ? 'Used once' : `Used ${n} times`;
-        return `<button type="button" class="tile mood-${colourOf(word)}${n ? '' : ' unused'}" data-card="${word}" style="view-transition-name: word-${word.replace(/ /g, '-')}">
+        return `<button type="button" class="tile mood-${colourOf(word)}${n ? '' : ' unused'}" data-card="${word}" style="--glide: word-${word.replace(/ /g, '-')}">
             <i>${shapeSVG(WORDS[word].shape)}</i><span><b>${word}</b><small>${times}</small></span></button>`;
     }
 
@@ -44,8 +45,12 @@
             row.scrollTo({ left: chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
         };
         // Tiles that stay glide to their new place, where the browser can do it.
-        if (document.startViewTransition && !still && !matchMedia('(pointer: coarse)').matches) document.startViewTransition(update);
-        else update();
+        if (document.startViewTransition && !still && !matchMedia('(pointer: coarse)').matches) {
+            const tiles = $('#tiles');
+            tiles.classList.add('gliding');
+            const glide = gliding = document.startViewTransition(update);
+            glide.finished.finally(() => { if (glide === gliding) tiles.classList.remove('gliding'); });
+        } else update();
     });
     window.addEventListener('moodlens:account', render);
     render();
