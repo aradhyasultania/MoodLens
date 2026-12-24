@@ -79,6 +79,17 @@ create table if not exists public.count_limits (
   primary key (day, code)
 );
 
+-- Answers to "What's one thing you'd change?". Only the text and the day: no account,
+-- word, mood or check-in. The site can only add to them, through send_feedback;
+-- only people in site_owners can read them, through site_numbers.
+create table if not exists public.feedback (
+  id bigint generated always as identity primary key,
+  day date not null,
+  message text not null check (char_length(message) between 1 and 500)
+);
+alter table public.feedback enable row level security;
+revoke all on public.feedback from anon, authenticated;
+
 create table if not exists public.site_owners (
   user_id uuid primary key references auth.users (id) on delete cascade
 );
@@ -123,13 +134,42 @@ $$;
 revoke execute on function public.count_step(text) from public;
 grant execute on function public.count_step(text) to anon, authenticated;
 
+-- Saves one answer, and says whether it did. Against spam, each network can send
+-- 20 a day, remembered the same way as for count_step, and everyone together 300.
+create or replace function public.send_feedback(note text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare
+  today date := (now() at time zone 'America/New_York')::date;
+  address text := coalesce(current_setting('request.headers', true)::json ->> 'cf-connecting-ip', 'unknown');
+  visitor_code text;
+begin
+  note := btrim(note, E' \t\r\n');
+  if note is null or char_length(note) not between 1 and 500 then return false; end if;
+  if (select count(*) from public.feedback f where f.day = today) >= 300 then return false; end if;
+  delete from public.count_limits l where l.day < today;
+  delete from public.count_keys k where k.day < today;
+  insert into public.count_keys (day) values (today) on conflict do nothing;
+  select encode(sha256(convert_to(k.key || 'feedback' || address, 'UTF8')), 'hex') into visitor_code
+    from public.count_keys k where k.day = today;
+  insert into public.count_limits as l (day, code) values (today, visitor_code)
+    on conflict (day, code) do update set times = l.times + 1 where l.times < 20;
+  if not found then return false; end if;
+  insert into public.feedback (day, message) values (today, note);
+  return true;
+end;
+$$;
+revoke execute on function public.send_feedback(text) from public;
+grant execute on function public.send_feedback(text) to anon, authenticated;
+
 -- Everything the private /numbers page shows, or null for anyone but an owner.
 create or replace function public.site_numbers() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
     'accounts', (select count(*) from auth.users u where not exists (select 1 from public.site_owners o where o.user_id = u.id)),
     'days', coalesce((select jsonb_agg(jsonb_build_object('day', t.day, 'step', t.step, 'total', t.total) order by t.day desc)
-                      from public.daily_totals t), '[]'::jsonb))
+                      from public.daily_totals t), '[]'::jsonb),
+    'feedback', coalesce((select jsonb_agg(jsonb_build_object('day', f.day, 'message', f.message) order by f.id desc)
+                          from (select * from public.feedback order by id desc limit 200) f), '[]'::jsonb))
   where exists (select 1 from public.site_owners o where o.user_id = (select auth.uid()));
 $$;
 revoke execute on function public.site_numbers() from public, anon;

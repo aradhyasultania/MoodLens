@@ -128,6 +128,14 @@
             return [Object.assign(make('h2', title), { className: 'section-title' }), make('p', about), list];
         }));
 
+        const notes = data.feedback.filter(f => !days || f.day >= from);
+        $('feedback').replaceChildren(...notes.map(({ day, message }) => {
+            const item = document.createElement('li');
+            item.append(make('p', message), Object.assign(make('p', dayName(day)), { className: 'small' }));
+            return item;
+        }));
+        $('noFeedback').hidden = notes.length > 0;
+
         const byDay = [...new Set(rows.map(r => r.day))].map(day => [dayName(day), addUp(rows.filter(r => r.day === day))]);
         fill($('days'), byDay, {
             'New people': t => t.people, 'Started': t => t.started, 'Finished': t => t.finished, 'Locked in a word': t => t.lockedIn,

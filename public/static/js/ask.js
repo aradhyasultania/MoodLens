@@ -2,11 +2,12 @@
 // how well did they know their feeling before and now (right away), did an action help
 // (after trying it), and did
 // naming the feeling help (on the next visit, once there's been time to tell).
-// Each page counts only the first answer.
+// Each page counts only the first answer. After the ratings, people are also asked,
+// one time, what they’d change.
 
 (function () {
     const Store = window.MoodLensStore;
-    const { countAnswer, countStep } = window.MoodLensSettings;
+    const { countAnswer, countStep, sendFeedback } = window.MoodLensSettings;
     const HELPED = [['Yes', 1], ['A little', 0.5], ['Not really', 0]];
     const CLARITY = [1, 2, 3, 4, 5].map(n => [String(n), n]);
     const HOUR = 60 * 60 * 1000;
@@ -44,6 +45,7 @@
         if (state.clarityCounted) return;
         const sheet = document.getElementById('claritySheet');
         const done = document.getElementById('clarityDone');
+        showStep('clarity');
         const rating = {};
         done.disabled = true;
         [['clarityBefore', 'Before this check-in'], ['clarityNow', 'Now']].forEach(([id, when]) => {
@@ -65,10 +67,69 @@
         done.onclick = () => {
             countStep(`clarity_${rating.clarityBefore}_${rating.clarityNow}`);
             state.clarityCounted = true;
-            sheet.close();
+            if (window.MOODLENS_ACCOUNTS && !Store.settings().feedback_asked) askFeedback(sheet);
+            else sheet.close();
         };
         sheet.showModal();
         sheet.querySelector('.chip').focus();
+    }
+
+    function showStep(name) {
+        ['clarity', 'feedback'].forEach(step => { document.getElementById(`${step}Step`).hidden = step !== name; });
+        document.getElementById('claritySheet').setAttribute('aria-labelledby', `${name}Title`);
+    }
+
+    // Asked once in each browser, so later check-ins end sooner.
+    function askFeedback(sheet) {
+        const form = document.getElementById('feedbackStep');
+        const text = document.getElementById('feedbackText');
+        const send = document.getElementById('feedbackSend');
+        const status = document.getElementById('feedbackStatus');
+        Store.saveSettings({ feedback_asked: true });
+        // Nobody watches these messages, so one that sounds like a crisis gets support
+        // lines and isn't sent.
+        const check = () => {
+            const crisis = window.MoodLensCrisisHelp.watchForCrisis(document.getElementById('feedbackHelp'), text.value) !== 'none';
+            status.textContent = crisis ? 'This hasn’t been sent. Nobody can reply to messages here.' : '';
+            send.disabled = crisis || !text.value.trim();
+        };
+        text.oninput = check;
+        document.getElementById('feedbackSkip').onclick = () => sheet.close();
+        form.onsubmit = async (event) => {
+            event.preventDefault();
+            send.disabled = true;
+            status.textContent = 'Sending…';
+            if (!await sendFeedback(text.value.trim())) {
+                status.textContent = 'That didn’t send. You can try again or skip.';
+                send.disabled = false;
+                return;
+            }
+            sheet.close();
+        };
+        check();
+        showStep('feedback');
+        aboveKeyboard(sheet);
+        // Not the text box: on a phone that would open the keyboard before they've read the question.
+        document.getElementById('feedbackTitle').focus();
+    }
+
+    // A phone's keyboard covers the bottom of the page, where sheets sit. Keep this one above it.
+    function aboveKeyboard(sheet) {
+        const view = window.visualViewport;
+        if (!view) return;
+        const fit = () => {
+            const covered = innerHeight - view.height - view.offsetTop;
+            const open = innerWidth < 640 && view.scale === 1 && covered > 100;
+            sheet.style.marginBottom = open ? `${covered}px` : '';
+            sheet.style.maxHeight = open ? `${view.height}px` : '';
+        };
+        view.addEventListener('resize', fit);
+        view.addEventListener('scroll', fit);
+        sheet.addEventListener('close', () => {
+            view.removeEventListener('resize', fit);
+            view.removeEventListener('scroll', fit);
+            sheet.style.marginBottom = sheet.style.maxHeight = '';
+        }, { once: true });
     }
 
     // Actions are remembered by name; one from a word card goes by its text.
