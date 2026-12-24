@@ -126,6 +126,9 @@
     overflow: hidden;
     cursor: pointer;
 }
+/* Only while filtering. Named tiles are drawn on top of everything when the page
+   changes, so they'd slide over the tab bar. */
+.gliding .tile { view-transition-name: var(--glide); }
 .tile::before { content: ""; position: absolute; inset: 0; background: var(--mood); clip-path: circle(var(--tint-r) at var(--tx, 44px) var(--ty, 50%)); }
 .tile > * { position: relative; }
 .tile i { flex: none; width: 56px; color: var(--mood); transition: color 0.25s, transform 0.7s cubic-bezier(.2, .8, .2, 1), filter 0.4s; }

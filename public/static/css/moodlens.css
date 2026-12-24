@@ -545,6 +545,10 @@ dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s v
     @view-transition { navigation: auto; }
     .tabs a[aria-current="page"] { view-transition-name: tab; }
     ::view-transition { pointer-events: none; }
+    /* Only the new tab's name rides along, so two names never blur together. The
+       animations stay on: without them Safari's engine never ends the change. */
+    ::view-transition-old(tab) { opacity: 0 !important; }
+    ::view-transition-new(tab) { width: 100%; height: 100%; opacity: 1 !important; }
     ::view-transition-group(*) { animation-duration: 0.28s; animation-timing-function: var(--settle); }
     ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
 }

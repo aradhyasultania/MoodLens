@@ -39,3 +39,10 @@ def test_nothing_is_kept_while_developing(client, monkeypatch):
     page = client.get("/")
     assert "Cache-Control" not in page.headers
     assert "?v=" not in "".join(re.findall(r'src="/static/[^"]+"', page.text))
+
+
+def test_word_tiles_stay_under_the_tab_bar_when_the_page_changes(client):
+    # A named tile is drawn on top of everything during a page change.
+    assert "view-transition-name" not in client.get("/static/js/words-page.js").text
+    named = re.findall(r"^(.*)\{ view-transition-name", client.get("/static/css/words.css").text, re.M)
+    assert named == [".gliding .tile "]
