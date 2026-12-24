@@ -435,14 +435,19 @@ main { overflow-x: clip; }
 /* ---- How things respond ----
    Pointing at a button blooms its colour from where the pointer came in
    (touch.js sets --x, --y and --reach). Pressing gives a little, letting go
-   springs back. Chosen answers and words fill the same way. */
+   springs back. Chosen answers and words fill the same way.
+   Colour spreads in (the -r radius) but never shrinks back: it stays where it is
+   and fades (the -a opacity), so moving across a list doesn't leave shrinking
+   circles behind. A cursor only passing through doesn't start it. */
 @property --ink-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --tint-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
-:root { --ink-r: 0px; --tint-r: 0px; } /* for browsers without @property */
+@property --ink-a { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --tint-a { syntax: "<number>"; inherits: true; initial-value: 0; }
+:root { --ink-r: 0px; --tint-r: 0px; --ink-a: 0; --tint-a: 0; } /* for browsers without @property */
 
 .btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .switch, .sheet-close, .link, .week-word {
     -webkit-tap-highlight-color: transparent;
-    transition: transform 0.35s var(--settle), scale 0.35s var(--spring), --ink-r 0.26s cubic-bezier(.15, .5, .3, 1), --tint-r 0.3s cubic-bezier(.3, .4, .3, 1), border-color 0.2s, opacity 0.25s, text-underline-offset 0.25s, outline-offset 0.2s;
+    transition: transform 0.35s var(--wait, 0s) var(--settle), scale 0.35s var(--spring), --ink-r var(--ink-spread, 0s 0.16s), --ink-a var(--ink-fade, 0.16s linear), --tint-r var(--tint-spread, 0s 0.16s), --tint-a var(--tint-fade, 0.16s linear), border-color 0.2s var(--wait, 0s), opacity 0.25s, text-underline-offset 0.25s, outline-offset 0.2s;
 }
 :is(.btn, .help-link, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .tile, .day, .sheet-close, .link, .week-word):active:not(:disabled) { scale: 0.96; }
 
@@ -482,9 +487,14 @@ html:not(.inks) .word-chip[aria-pressed="true"] > :not(.closest) { color: var(--
    crosses them, so they can always be read. */
 .inks :is(.btn:not(.quiet, :disabled), .choice, .chip, .word-chip, .word-chip > :not(.closest), .option-card, .mood-grid button, .near button) {
     --at: var(--x, 50%) var(--y, 50%);
-    --letters: radial-gradient(circle at var(--at), var(--on-fill, #fff) calc(var(--ink-r) - 1px), currentColor var(--ink-r));
-    --ink-fill: radial-gradient(circle at var(--at), var(--fill, var(--ink)) calc(var(--ink-r) - 1px), transparent var(--ink-r));
-    --tint-fill: radial-gradient(circle at var(--tx, 50%) var(--ty, 50%), var(--tint, #E3E4EB) calc(var(--tint-r) - 1px), transparent var(--tint-r));
+    /* While the ink fades the letters switch halfway, when both colours can be read on it. */
+    --letter: color-mix(in srgb, var(--on-fill, #fff) clamp(0%, (var(--ink-a) - 0.5) * 100000%, 100%), currentColor);
+    --letters: radial-gradient(circle at var(--at), var(--letter) calc(var(--ink-r) - 1px), currentColor var(--ink-r));
+    --ink-now: color-mix(in srgb, var(--fill, var(--ink)) calc(var(--ink-a) * 100%), transparent);
+    --ink-fill: radial-gradient(circle at var(--at), var(--ink-now) calc(var(--ink-r) - 1px), transparent var(--ink-r));
+    /* The light tint has a wide soft edge, so it washes in rather than rolling across. */
+    --tint-now: color-mix(in srgb, var(--tint, #E3E4EB) calc(var(--tint-a) * 100%), transparent);
+    --tint-fill: radial-gradient(circle at var(--tx, 50%) var(--ty, 50%), var(--tint-now) calc(var(--tint-r) * 0.55), transparent var(--tint-r));
     background-origin: border-box !important;
 }
 .inks :is(.btn:not(.quiet, :disabled), .choice, .chip) {
@@ -498,14 +508,15 @@ html:not(.inks) .word-chip[aria-pressed="true"] > :not(.closest) { color: var(--
     .inks :is(.btn, .choice, .chip, .word-chip > *) { -webkit-text-fill-color: currentColor !important; }
 }
 
-.btn:active, .choice[aria-checked="true"], .chip[aria-pressed="true"], .word-chip[aria-pressed="true"] { --ink-r: var(--reach, 600px); }
+.btn:active, .choice[aria-checked="true"], .chip[aria-pressed="true"], .word-chip[aria-pressed="true"] { --ink-r: var(--reach, 600px); --ink-a: 1; --ink-spread: 0.26s cubic-bezier(.15, .5, .3, 1); --ink-fade: 0.08s linear; }
 /* The ink starts under the finger on the way down, so a press registers at once. */
-:is(.choice, .chip, .word-chip):active:not([aria-checked="true"], [aria-pressed="true"]) { --ink-r: 22px; }
-.choice:active, .chip:active, .word-chip:active, .option-card:active, .mood-grid button:active, .near button:active { --tint-r: var(--reach, 600px); }
+:is(.choice, .chip, .word-chip):active:not([aria-checked="true"], [aria-pressed="true"]) { --ink-r: 22px; --ink-a: 1; --ink-spread: 0.26s cubic-bezier(.15, .5, .3, 1); --ink-fade: 0.08s linear; }
+.choice:active, .chip:active, .word-chip:active, .option-card:active, .mood-grid button:active, .near button:active { --tint-r: calc(var(--reach, 600px) * 1.9); --tint-a: 1; --tint-spread: 0.4s cubic-bezier(.3, .4, .3, 1); --tint-fade: 0.08s linear; }
 
 @media (hover: hover) {
-    .btn:hover { --ink-r: var(--reach, 600px); }
-    .choice:hover, .chip:hover, .word-chip:hover, .option-card:hover, .mood-grid button:hover, .near button:hover { --tint-r: var(--reach, 600px); }
+    :is(.btn, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button):hover { --wait: 0.05s; }
+    .btn:hover { --ink-r: var(--reach, 600px); --ink-a: 1; --ink-spread: 0.26s 0.05s cubic-bezier(.15, .5, .3, 1); --ink-fade: 0.08s 0.05s linear; }
+    .choice:hover, .chip:hover, .word-chip:hover, .option-card:hover, .mood-grid button:hover, .near button:hover { --tint-r: calc(var(--reach, 600px) * 1.9); --tint-a: 1; --tint-spread: 0.4s 0.05s cubic-bezier(.3, .4, .3, 1); --tint-fade: 0.08s 0.05s linear; }
     .btn:not(.quiet):hover:not(:disabled) { transform: translateY(-2px); }
     .btn.quiet:hover:not(:disabled), .link:hover, .sheet-close:hover { text-underline-offset: 7px; }
     .choice:hover { border-color: var(--ink); transform: translateX(10px); }
@@ -513,6 +524,11 @@ html:not(.inks) .word-chip[aria-pressed="true"] > :not(.closest) { color: var(--
     .word-chip:hover { border-color: var(--ink); transform: translateY(-4px); }
     .tabs a:not([aria-current]):hover, .settings-link:not([aria-current]):hover { background: rgba(23, 19, 31, 0.1); }
     .switch:hover::after { scale: 1.12; }
+    /* A button that moves away from the cursor would lose it at the edge and flicker.
+       This keeps hold of the place the button came from. */
+    :where(.btn, .choice, .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .ground button, .pt-words button, .week-word) { position: relative; }
+    :is(.btn:not(.quiet), .chip, .word-chip, .option-card, .mood-grid button, .near button, .suggestions button, .ground button, .pt-words button):hover::after { content: ""; position: absolute; inset: 0 0 -12px; }
+    :is(.choice, .week-word):hover::after { content: ""; position: absolute; inset: -2px 0 -2px -12px; }
 }
 .tabs a, .settings-link { transition: background-color 0.25s, scale 0.35s var(--spring); }
 .tabs a:active, .settings-link:active { scale: 0.95; }

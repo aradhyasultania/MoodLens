@@ -219,16 +219,29 @@
         ? `<div class="mood-${DAYS[word][0]}" data-word="${word}">${Shape.shapeSVG(DAYS[word][1])}</div>`
         : `<div class="none"></div>`).join('');
     // The word shows only while a shape is pointed at. A tapped one stays until the next tap.
+    // Between two shapes it waits a moment, so the word doesn't blink on the way across.
+    let shown = null;
+    let leaving = 0;
     function showDay(day) {
+        clearTimeout(leaving);
+        leaving = 0;
+        if (day === shown) return;
         const word = $('monthWord');
+        if (shown) shown.classList.remove('on');
+        if (day) day.classList.add('on');
+        shown = day;
         word.textContent = day ? day.dataset.word : '';
-        word.classList.remove('refocus');
-        if (!day) return;
+        word.classList.remove('swap');
         void word.offsetWidth;
-        word.classList.add('refocus');
+        word.classList.toggle('swap', Boolean(day));
     }
-    grid.addEventListener('pointerover', (event) => showDay(event.target.closest('[data-word]')));
-    grid.addEventListener('pointerleave', (event) => { if (event.pointerType !== 'touch') showDay(null); });
+    const leaveDay = () => { leaving = leaving || setTimeout(() => showDay(null), 320); };
+    grid.addEventListener('pointerover', (event) => {
+        const day = event.target.closest('[data-word]');
+        if (day) showDay(day);
+        else leaveDay();
+    });
+    grid.addEventListener('pointerleave', (event) => { if (event.pointerType !== 'touch') leaveDay(); });
     document.addEventListener('pointerdown', (event) => { if (!grid.contains(event.target)) showDay(null); });
 
     // ---- Closing crowd: five feelings that turn toward the cursor ----
