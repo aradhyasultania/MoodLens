@@ -75,7 +75,7 @@
 .option-card:hover, .option-card:focus-visible,
 .near button:hover, .near button:focus-visible { border-color: var(--ink); }
 .mood-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
-.mood-grid button { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 14px 16px 12px; font-weight: 600; font-size: 1.15rem; letter-spacing: -0.02em; overflow: hidden; }
+.mood-grid button { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 14px 16px 12px; font-weight: 600; font-size: 1.15rem; letter-spacing: -0.02em; }
 .mood-grid i { width: 54px; color: var(--mood); transition: transform 0.6s cubic-bezier(.2, .8, .2, 1); }
 @media (hover: hover) {
     .mood-grid button:hover { transform: translateY(-6px); }
@@ -129,13 +129,13 @@
 /* Only while filtering. Named tiles are drawn on top of everything when the page
    changes, so they'd slide over the tab bar. */
 .gliding .tile { view-transition-name: var(--glide); }
-.tile::before { content: ""; position: absolute; inset: 0; background: var(--mood); clip-path: circle(var(--tint-r) at var(--tx, 44px) var(--ty, 50%)); }
+.tile::before { content: ""; position: absolute; inset: 0; background: var(--mood); opacity: var(--tint-a); clip-path: circle(var(--tint-r) at var(--tx, 44px) var(--ty, 50%)); }
 .tile > * { position: relative; }
 .tile i { flex: none; width: 56px; color: var(--mood); transition: color 0.25s, transform 0.7s cubic-bezier(.2, .8, .2, 1), filter 0.4s; }
 .tile.unused i { color: #B4B3C0; filter: blur(3px); }
 .tile b { display: block; font-size: 1.35rem; line-height: 1.1; letter-spacing: -0.04em; }
 .tile small { font-size: 0.95rem; color: var(--muted); transition: color 0.2s; }
-.tile:hover, .tile:focus-visible { --tint-r: var(--reach, 600px); }
+.tile:hover, .tile:focus-visible { --tint-r: var(--reach, 600px); --tint-a: 1; --tint-spread: 0.3s 0.05s cubic-bezier(.3, .4, .3, 1); --tint-fade: 0.08s 0.05s linear; }
 .tile:hover i, .tile:focus-visible i { color: #fff; filter: none; transform: scale(1.08); }
 .tile:hover small, .tile:focus-visible small { color: var(--ink); }
 

@@ -175,7 +175,11 @@
 .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(8px, 1.3vw, 20px); }
 .month-grid > div { aspect-ratio: 1; color: var(--mood); }
 .month-grid svg { transition: transform 0.5s cubic-bezier(.3, 1.5, .5, 1); }
-.month-grid > div:hover svg { transform: scale(1.35); }
+.month-grid > .on svg { transform: scale(1.35); }
+/* The square under each shape is what's pointed at, so a grown shape can't cover its neighbours. */
+.month-grid svg { pointer-events: none; }
+.month-word.swap { animation: word-in 0.22s ease-out; }
+@keyframes word-in { from { opacity: 0; filter: blur(4px); } }
 .month-grid .none { display: grid; place-items: center; }
 .month-grid .none::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #C6C7D1; }
 
