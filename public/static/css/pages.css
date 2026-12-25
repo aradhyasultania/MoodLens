@@ -214,10 +214,11 @@ button.week-word { cursor: pointer; }
 .pt-panel > p { max-width: 24em; }
 .pt-panel .btn { margin-top: auto; }
 .lesson-shape { position: absolute; z-index: -1; right: -8%; bottom: -30%; width: min(46%, 260px); color: #fff; }
-.scores { display: flex; align-items: flex-end; gap: 16px; width: 100%; height: 130px; margin-bottom: 14px; }
+.scores { display: grid; gap: 12px; width: 100%; margin-bottom: 14px; }
 .scores[hidden] { display: none; }
-.scores > div { display: flex; flex-direction: column; justify-content: flex-end; flex: 1; max-width: 160px; height: 100%; font-weight: 600; }
-.scores i { flex-shrink: 1; background: var(--ink); border-radius: 12px; }
+.scores > div { display: grid; grid-template-columns: 4rem minmax(0, 1fr) 2.2rem; align-items: center; gap: 12px; font-weight: 600; }
+.scores i { height: 14px; overflow: hidden; background: var(--line); border-radius: 7px; }
+.scores b { display: block; height: 100%; background: var(--ink); border-radius: 7px; }
 .scores .due i { background: none; border: 2px dashed var(--muted); }
 
 .helped-mix { display: flex; min-height: 64px; margin-top: 18px; overflow: hidden; border-radius: var(--radius); }

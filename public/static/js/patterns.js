@@ -187,11 +187,13 @@
         const done = window.MoodLensStore.wellbeing();
         const due = Insights.wellbeingDue(checkIns, done, Date.now());
         $('wellbeingText').textContent = done.length
-            ? (due ? 'It’s time for the next one.' : 'Out of 100. Scores move around, so look at the direction.')
+            ? (due ? 'It’s time for the next one.'
+                : done.length === 1 ? 'Your first score, out of 100. Next time you’ll see which way it moves.'
+                : 'Out of 100. Scores move around, so look at the direction.')
             : 'Five quick questions about the last two weeks. It isn’t a diagnosis.';
         $('scores').innerHTML = done.slice(-5).map(w => `
-            <div>${w.score}<i style="height: ${Math.max(4, w.score)}%"></i><span class="small">${w.week ? `Week ${w.week}` : 'Start'}</span></div>`).join('')
-            + (due && done.length ? '<div class="due">Due<i style="height: 50%"></i><span class="small">Now</span></div>' : '');
+            <div><span class="small">${w.week ? `Week ${w.week}` : 'Start'}</span><i><b style="width: ${w.score}%"></b></i>${w.score}</div>`).join('')
+            + (due && done.length ? '<div class="due"><span class="small">Now</span><i></i>Due</div>' : '');
         $('scores').hidden = !done.length;
         $('wellbeingLink').textContent = done.length && !due ? 'Take it again' : 'Take the check';
     }
