@@ -7,6 +7,7 @@
     const Store = window.MoodLensStore;
     const TOPICS = ['Classes', 'An exam', 'Roommate', 'Friends', 'Relationship', 'Home', 'Money', 'A rejection', 'Something else'];
     const Ask = window.MoodLensAsk;
+    const Settings = window.MoodLensSettings;
     const LOOSE = 6; // how soft the shape is before there is a word
 
     const sayPanel = $('#say');
@@ -19,6 +20,7 @@
     let feeling = {};
     let saved = null;
     let asked = {}; // what this check-in has already counted
+    let reach; // counts how far this check-in gets
     let changing = null; // the saved check-in whose word is being changed
     let breathing = 0;
 
@@ -89,6 +91,8 @@
         saved = null;
         asked = {};
         changing = null;
+        reach = Settings.follow(Settings.NAMING, Settings.whoStarts());
+        reach('name');
         sayAgain();
     }
 
@@ -165,6 +169,7 @@
 
     // ---- 3. What it's about ----
     function about() {
+        reach('about');
         const hint = feeling.own ? 'Your own word.' : `${WORDS[feeling.word].hint}. For example: ${WORDS[feeling.word].example}`;
         const before = changing || {};
         const verb = !changing ? 'Lock in' : before.chosen_word === feeling.word ? 'Keep' : 'Change to';
@@ -238,6 +243,7 @@
         } else {
             Store.addCheckIn(saved);
             window.MoodLensSettings.countCheckIn('named');
+            reach('named');
         }
         changing = null;
     }

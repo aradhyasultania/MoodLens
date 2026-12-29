@@ -85,6 +85,39 @@
         Store.milestones(Store.history()).forEach(countStep);
     }
 
+    // Whether this is someone's first visit or a later one ("new" or "back"), worked out
+    // here from when this browser first started a check-in. Each browser is counted
+    // once as a new person, and once when it comes back an hour or more later.
+    const STARTED_KEY = 'moodlens_started';
+    function whoStarts() {
+        const HOUR = 60 * 60 * 1000;
+        const { at, back } = JSON.parse(localStorage.getItem(STARTED_KEY)) || {};
+        const [earliest] = Store.history();
+        const first = Math.min(at || Infinity, earliest ? new Date(earliest.timestamp).getTime() : Infinity);
+        const who = Date.now() - first >= HOUR ? 'back' : 'new';
+        if (!window.MOODLENS_COUNTING || !isCounted()) return who;
+        if (first === Infinity) countStep('new_person');
+        if (who === 'back' && !back) countStep('back_person');
+        try {
+            localStorage.setItem(STARTED_KEY, JSON.stringify({ at: first === Infinity ? Date.now() : first, back: back || who === 'back' }));
+        } catch (error) {
+            console.error('Could not remember this start:', error);
+        }
+        return who;
+    }
+
+    // Count each step of one check-in the first time it's reached, along with any step
+    // before it that was skipped, so the totals show where people leave.
+    const GUIDED = ['start', 'q1', 'q2', 'q3', 'q4', 'write', 'voice', 'face', 'wait', 'words', 'tap', 'lock'];
+    const NAMING = ['name', 'about', 'named'];
+    function follow(steps, who) {
+        let done = 0;
+        return (step) => {
+            const reached = steps.indexOf(step) + 1;
+            while (done < reached) countStep(`${who}_${steps[done++]}`);
+        };
+    }
+
     // `question` is action or later: see ask.js.
     const countAnswer = (question, value) => countStep(`${question}_${{ 1: 'yes', 0.5: 'little', 0: 'no' }[value]}`);
 
@@ -112,7 +145,7 @@
         document.head.append(script);
     }
 
-    window.MoodLensSettings = { showCampus, sendCounts, isCounted, setCounted, countStep, sendFeedback, countCheckIn, countAnswer, askAi };
+    window.MoodLensSettings = { showCampus, sendCounts, isCounted, setCounted, countStep, sendFeedback, countCheckIn, countAnswer, askAi, whoStarts, follow, GUIDED, NAMING };
     window.addEventListener('moodlens:account', showCampus);
     showCampus();
     sendCounts();
