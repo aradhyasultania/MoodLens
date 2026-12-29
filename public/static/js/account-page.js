@@ -128,7 +128,7 @@
             $('name').value = Store.account().name;
             await Account.sync();
             // Earlier check-ins in this browser need a choice here first.
-            if (checkInNext && !Store.deviceHistory().length) location.replace('/?start');
+            if (checkInNext && !Store.deviceHistory().length) location.replace('/check-in#start');
         } else {
             await showSignIn();
         }

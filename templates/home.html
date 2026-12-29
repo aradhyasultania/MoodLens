@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+    <title>MoodLens · Find the exact word for how you feel</title>
+    <meta property="og:title" content="MoodLens · Find the exact word for how you feel">
+    <meta property="og:description" content="A short check-in that helps you find the exact word for how you feel.">
+    <meta name="description" content="A short check-in that helps you find the exact word for how you feel.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/check-in.css') }}">
+</head>
+<body data-step="welcomeStep">
+    {% set active = 'home' %}
+    {% include "_topbar.html" %}
+
+    <main>
+        <section class="welcome" id="welcomeStep" aria-labelledby="welcomeMessage">
+            <div class="hero mood-grey" id="hero">
+                <h1 class="visually-hidden" id="welcomeMessage">MoodLens: find the exact word for how you feel</h1>
+                <div class="hero-shape" id="heroShape" aria-hidden="true"></div>
+                <p class="welcome-back" id="welcomeBack" hidden></p>
+                <div class="ask" id="later" hidden></div>
+                <p class="hero-line" aria-hidden="true">I’m <span id="heroWord">fine</span><span>.</span></p>
+                <div class="hero-foot">
+                    <p class="hero-lead">Find the exact word for how you feel.</p>
+                    <p class="lead">Answer four questions, then pick the word that fits.</p>
+                    <a class="btn primary" id="startButton" href="/check-in#start">Start a check-in</a>
+                </div>
+                <div class="ring-row">
+                    <div class="ring">
+                        <label class="visually-hidden" for="focusRing">Focus ring: turn it to go from a vague word to an exact one</label>
+                        <div class="ring-scale" id="ringScale" aria-hidden="true"></div>
+                        <input type="range" id="focusRing" min="0" max="100" step="any" value="0" aria-valuetext="fine">
+                        <div class="ring-labels" aria-hidden="true"><span>Vague</span><span>Closer</span><span>Exact</span></div>
+                    </div>
+                    <button class="ring-button" id="nextFeeling" type="button" aria-label="Show another feeling" title="Show another feeling"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM17 5v14"/></svg></button>
+                    <button class="ring-button" id="pauseHero" type="button" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="M7 5l11 7-11 7z"/></svg></button>
+                </div>
+            </div>
+
+            <nav class="band parts" aria-labelledby="partsTitle">
+                <h2 class="display" id="partsTitle">Four ways to use it</h2>
+                <ul>
+                    <li><a class="part" href="/check-in">
+                        <span class="part-art" aria-hidden="true"><span class="part-shape mood-plum" id="partCheckIn"></span></span>
+                        <strong>Check in</strong><span>Find the word for how you feel right now.</span></a></li>
+                    <li><a class="part" href="/words">
+                        <span class="part-art part-words" aria-hidden="true"><i>nervous</i><i>relieved</i><i>left out</i></span>
+                        <strong>Words</strong><span>Look up {{ word_count }} feelings, each with a meaning and an example.</span></a></li>
+                    <li><a class="part" href="/history">
+                        <span class="part-art part-days" id="partPatterns" aria-hidden="true"></span>
+                        <strong>Patterns</strong><span>See your check-ins over time, and the words you use most.</span></a></li>
+                    <li><a class="part" href="/results">
+                        <span class="part-art" aria-hidden="true"><span class="part-shape mood-green" id="partTools"></span></span>
+                        <strong>Wellbeing tools</strong><span>Slow your breathing, steady yourself, or take a quick reset.</span></a></li>
+                </ul>
+            </nav>
+
+            <div class="words" aria-labelledby="wordsTitle">
+                <h2 class="display" id="wordsTitle">{{ word_count }} words that aren’t “fine”</h2>
+                {% for mood, words in emotion_words.items() %}
+                <div class="word-band mood-{{ mood_colour[mood] }}">
+                    <h3>{{ mood_labels[mood] }}</h3>
+                    <div>
+                        <div class="word-line">
+                            {% for w in words %}<button type="button" style="--i: {{ loop.index0 }}" data-hint="{{ w.hint }}. For example: {{ w.example }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ w.word }}</button>{% endfor %}
+                        </div>
+                        <p class="word-hint" aria-live="polite">{{ words[0].word|capitalize }}: {{ words[0].hint }}. For example: {{ words[0].example }}</p>
+                    </div>
+                    <div class="word-shape" data-mood="{{ mood }}" aria-hidden="true"></div>
+                </div>
+                {% endfor %}
+                <p class="all-words"><a class="btn" href="/words">See all {{ word_count }} words</a></p>
+            </div>
+
+            <div class="band month">
+                <div>
+                    <h2 class="display">Every check-in leaves its shape</h2>
+                    <p class="lead">Patterns lines them up, so you can see a rough week, a good one, and the words you reach for. This is a sample month.</p>
+                    <p class="month-word" id="monthWord" aria-hidden="true"></p>
+                </div>
+                <div class="month-grid" id="monthGrid" aria-hidden="true"></div>
+            </div>
+
+            <div class="band privacy">
+                <h2 class="display">It’s your business</h2>
+                <div class="privacy-cols">
+                    <div>
+                        <h3 class="section-title">Never leaves your device</h3>
+                        <p>Camera images and voice recordings. They’re read inside your browser, and only a few numbers, such as how much you smiled and your speaking pace, are used.</p>
+                        {% if not accounts %}<p>Your check-in history. It’s saved in this browser, and you can delete it whenever you like.</p>{% endif %}
+                    </div>
+                    <div>
+                        <h3 class="section-title">Sent, but not kept</h3>
+                        <p>Your answers and what you write go to MoodLens to work out which words might fit. They aren’t saved there.{% if ai_available %} If you say yes to AI, what you write also goes to Cloudflare’s AI.{% endif %}</p>
+                        {% if not accounts %}<p>There’s no account, so nothing is tied to your name.</p>{% endif %}
+                    </div>
+                    {% if accounts %}
+                    <div>
+                        <h3 class="section-title">Saved where you choose</h3>
+                        <p>Your check-in history stays in this browser unless you sign in. Then it’s also saved to <a href="/account">your account</a>, so you can see it on any device.</p>
+                        <p>Your account never includes what you write, and you can delete it whenever you like.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="closing" id="closing">
+                <h2>So, how are you?</h2>
+                <a class="btn primary" href="/check-in#start">Start a check-in</a>
+                <div class="crowd" id="crowd" aria-hidden="true">
+                    <div class="mood-blue"></div><div class="mood-plum"></div><div class="mood-yellow"></div><div class="mood-green"></div><div class="mood-grey"></div>
+                </div>
+            </div>
+            {% include "_footer.html" %}
+        </section>
+    </main>
+
+    <script src="/word-library.js?v={{ word_script_version }}"></script>
+    <script src="{{ url_for('static', filename='js/feeling-shape.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ask.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/welcome.js') }}"></script>
+</body>
+</html>

@@ -72,7 +72,7 @@ def test_pages_load(client, path):
 
 
 def test_ai_is_hidden_and_off_without_settings(client):
-    for path in ("/", "/name"):
+    for path in ("/check-in", "/name"):
         page = client.get(path).get_data(as_text=True)
         assert 'data-ai=""' in page and 'id="aiAsk"' not in page
     assert "Let AI read what you write" not in client.get("/account").get_data(as_text=True)

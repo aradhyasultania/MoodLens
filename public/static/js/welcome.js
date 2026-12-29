@@ -1,5 +1,4 @@
-// Welcome page: the focus ring, the four steps, the word bands and the
-// sample month.
+// Home page: the focus ring, the four parts, the word bands and the sample month.
 
 (function () {
     const Shape = window.MoodLensShape;
@@ -159,7 +158,10 @@
     $('nextFeeling').addEventListener('click', () => { if (!turning) next(1300, true); });
     $('pauseHero').addEventListener('click', () => {
         playing = !playing;
-        $('pauseHero').textContent = playing ? 'Pause' : 'Play';
+        const label = playing ? 'Pause' : 'Play';
+        $('pauseHero').setAttribute('aria-label', label);
+        $('pauseHero').title = label;
+        $('pauseHero').classList.toggle('paused', !playing);
         heroShape.pause(!playing);
         if (playing) return turning || next(1300);
         // Come to rest on a readable word, not between two.
@@ -169,18 +171,6 @@
         glide(v < SWAPS[0] ? 0 : v < SWAPS[1] ? 54 : 100, 500, () => {});
     });
     $('pauseHero').hidden = still;
-
-    // ---- Four steps: each shape is a little sharper than the last ----
-    document.querySelectorAll('.how li').forEach(li => {
-        const holder = li.querySelector('.how-shape');
-        const live = Shape.live(holder, JSON.parse(holder.dataset.answers), { follow: li, soft: 12 });
-        const focus = new IntersectionObserver(([entry]) => {
-            if (!entry.isIntersecting) return;
-            live.soften(Number(holder.dataset.soft), 3);
-            focus.disconnect();
-        }, { threshold: 0.5 });
-        focus.observe(holder);
-    });
 
     // ---- Word bands ----
     const MOOD_SHAPES = {
@@ -243,6 +233,16 @@
     });
     grid.addEventListener('pointerleave', (event) => { if (event.pointerType !== 'touch') leaveDay(); });
     document.addEventListener('pointerdown', (event) => { if (!grid.contains(event.target)) showDay(null); });
+
+    // ---- The four parts: each picture shows what's inside, and answers the pointer ----
+    const partCheckIn = Shape.live($('partCheckIn'), FEELINGS[1].shape, { soft: 8 });
+    const card = $('partCheckIn').closest('.part');
+    card.addEventListener('pointerenter', () => partCheckIn.soften(0, 4));
+    card.addEventListener('pointerleave', () => partCheckIn.soften(8, 3));
+    const partTools = Shape.live($('partTools'), FEELINGS[3].shape);
+    $('partTools').closest('.part').addEventListener('pointerenter', () => partTools.pulse(3));
+    $('partPatterns').innerHTML = ['homesick', 'worried', 'proud', 'settled', 'swamped', 'excited', 'drained', 'relieved']
+        .map(word => `<i class="mood-${DAYS[word][0]}">${Shape.shapeSVG(DAYS[word][1])}</i>`).join('');
 
     // ---- Closing crowd: five feelings that turn toward the cursor ----
     const crowd = [FEELINGS[0], FEELINGS[1], FEELINGS[2], FEELINGS[3]].map(f => f.shape).concat(MOOD_SHAPES.neutral);

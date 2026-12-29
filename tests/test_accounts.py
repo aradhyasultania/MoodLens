@@ -4,7 +4,7 @@ import pytest
 
 from moodlens_simplified import app
 
-PAGES = ("/", "/history", "/results", "/account")
+PAGES = ("/", "/check-in", "/history", "/results", "/account")
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def test_accounts_off_without_settings(client):
         assert ">Account</a>" not in page
     home = client.get("/").get_data(as_text=True)
     assert "There’s no account" in home
-    assert 'id="signInSheet"' not in home
+    assert 'id="signInSheet"' not in client.get("/check-in").get_data(as_text=True)
 
 
 def test_accounts_on(client, monkeypatch):
@@ -34,8 +34,9 @@ def test_accounts_on(client, monkeypatch):
     home = client.get("/").get_data(as_text=True)
     assert "There’s no account" not in home
     assert "Your account never includes what you write" in home
-    assert 'id="signInSheet"' in home
-    assert "Continue without signing in" in home
+    check_in = client.get("/check-in").get_data(as_text=True)
+    assert 'id="signInSheet"' in check_in
+    assert "Continue without signing in" in check_in
 
 
 @pytest.mark.parametrize("key", ["sb_secret_abc", "eyJhbGciOi.service.role"])
