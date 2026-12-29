@@ -8,7 +8,7 @@
     <meta name="description" content="A short check-in that helps you find the exact word for how you feel.">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/check-in.css') }}">
     {# Someone who pressed Start on another page doesn't see the choice flash by. #}
-    <script>if (location.hash === '#start' || new URLSearchParams(location.search).has('start')) document.documentElement.classList.add('starting');</script>
+    <script>if (location.hash.startsWith('#start') || new URLSearchParams(location.search).has('start')) document.documentElement.classList.add('starting');</script>
 </head>
 <body data-step="welcomeStep" data-ai="{{ '1' if ai_available }}">
     {% set active = 'checkin' %}
@@ -61,12 +61,11 @@
             <span class="path-label" id="progressLabel"></span>
             <ol aria-hidden="true">
                 <li><b></b><span>Questions</span></li>
-                <li class="optional"><b></b><span>Write</span></li>
-                <li class="optional"><b></b><span>Voice</span></li>
-                <li class="optional"><b></b><span>Face</span></li>
+                <li><b></b><span>Write</span></li>
+                <li><b></b><span>Voice</span></li>
+                <li><b></b><span>Face</span></li>
                 <li><b></b><span>Your word</span></li>
             </ol>
-            <p aria-hidden="true"><span>Optional</span></p>
         </div>
 
         <!-- The shape the student's answers draw: small beside each question, large once there's a word. -->
@@ -203,6 +202,9 @@
                 initialQuestions = data.questions;
                 // Start buttons on other pages land here.
                 if (document.documentElement.classList.contains('starting')) {
+                    // The first answer, if they gave it on the home page. It's after the #, so it's never sent anywhere.
+                    const answer = location.hash.slice('#start-'.length);
+                    if (initialQuestions[0].options.some(o => o.value === answer)) initialResponses.overall = answer;
                     history.replaceState(null, '', '/check-in');
                     startCheckIn();
                 }
@@ -1436,7 +1438,7 @@
             window.location.href = '/history';
         }
 
-        // The whole check-in as five parts. A part with several questions has a piece for each.
+        // The whole check-in as five equal parts. The part they're on fills up as they go.
         function updateProgress() {
             const questions = initialQuestions.length;
             const prompts = journalingPrompts.length || 2;
@@ -1459,13 +1461,7 @@
                 const name = li.querySelector('span');
                 name.dataset.name = name.dataset.name || name.textContent;
                 name.textContent = i === here ? label : name.dataset.name;
-                const bar = li.querySelector('b');
-                while (bar.children.length < pieces) bar.append(document.createElement('i'));
-                while (bar.children.length > pieces) bar.lastChild.remove();
-                [...bar.children].forEach((piece, n) => {
-                    piece.classList.toggle('done', i < here || (i === here && n < at));
-                    piece.classList.toggle('now', i === here && n === at);
-                });
+                li.style.setProperty('--filled', i < here ? 1 : i === here ? (at + 1) / (pieces + 1) : 0);
             });
         }
 

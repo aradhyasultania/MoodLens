@@ -54,40 +54,40 @@
                 </ol>
             </div>
 
-            <nav class="band parts" aria-labelledby="partsTitle">
+            <section class="band parts" aria-labelledby="partsTitle">
                 <h2 class="display" id="partsTitle">Four ways to use it</h2>
-                <ul>
-                    <li><a class="part" href="/check-in">
-                        <span class="part-art" aria-hidden="true"><span class="part-shape mood-plum" id="partCheckIn"></span></span>
-                        <strong>Check in</strong><span>Find the word for how you feel right now.</span></a></li>
-                    <li><a class="part" href="/words">
-                        <span class="part-art part-words" aria-hidden="true"><i>nervous</i><i>relieved</i><i>left out</i></span>
-                        <strong>Words</strong><span>Look up {{ word_count }} feelings, each with a meaning and an example.</span></a></li>
-                    <li><a class="part" href="/history">
-                        <span class="part-art part-days" id="partPatterns" aria-hidden="true"></span>
-                        <strong>Patterns</strong><span>See your check-ins over time, and the words you use most.</span></a></li>
-                    <li><a class="part" href="/results">
-                        <span class="part-art" aria-hidden="true"><span class="part-shape mood-green" id="partTools"></span></span>
-                        <strong>Wellbeing tools</strong><span>Slow your breathing, steady yourself, or take a quick reset.</span></a></li>
-                </ul>
-            </nav>
-
-            <div class="words" aria-labelledby="wordsTitle">
-                <h2 class="display" id="wordsTitle">{{ word_count }} words that aren’t “fine”</h2>
-                {% for mood, words in emotion_words.items() %}
-                <div class="word-band mood-{{ mood_colour[mood] }}">
-                    <h3>{{ mood_labels[mood] }}</h3>
-                    <div>
-                        <div class="word-line">
-                            {% for w in words %}<button type="button" style="--i: {{ loop.index0 }}" data-hint="{{ w.hint }}. For example: {{ w.example }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ w.word }}</button>{% endfor %}
+                <div class="bento">
+                    <article class="part part-lead mood-yellow" id="partCheckIn">
+                        <h3>Check in</h3>
+                        <p>Find the word for how you feel right now.</p>
+                        <div class="lead-shape" aria-hidden="true"></div>
+                        <h4 id="firstQuestion">How are you feeling overall?</h4>
+                        <div class="chips" role="group" aria-labelledby="firstQuestion">
+                            {% for value, text in [('good', 'Good'), ('okay', 'Okay'), ('bad', 'Bad'), ('mixed', 'Mixed'), ('unsure', 'Not sure')] %}<a class="chip" href="/check-in#start-{{ value }}" data-answer="{{ value }}">{{ text }}</a>{% endfor %}
                         </div>
-                        <p class="word-hint" aria-live="polite">{{ words[0].word|capitalize }}: {{ words[0].hint }}. For example: {{ words[0].example }}</p>
-                    </div>
-                    <div class="word-shape" data-mood="{{ mood }}" aria-hidden="true"></div>
+                    </article>
+                    <article class="part part-words">
+                        <h3><a href="/words">Words</a></h3>
+                        <p>{{ word_count }} words that aren’t “fine”, each with a meaning and an example.</p>
+                        <div class="part-art">
+                            <div class="chips" role="group" aria-label="Some of the words">
+                                {% for mood, words in emotion_words.items() %}{% set w = words[1 if mood == 'neutral' else 0] %}<button type="button" class="chip mood-{{ mood_colour[mood] }}" data-hint="{{ w.hint }}" data-example="{{ w.example }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ w.word }}</button>{% endfor %}
+                            </div>
+                            <p class="word-hint" id="wordHint" aria-live="polite"><strong>{{ emotion_words.anxious[0].word|capitalize }}:</strong> {{ emotion_words.anxious[0].hint }}. <span>{{ emotion_words.anxious[0].example }}</span></p>
+                        </div>
+                    </article>
+                    <article class="part part-patterns">
+                        <h3><a href="/history">Patterns</a></h3>
+                        <p>See your check-ins over time, and the words you use most.</p>
+                        <div class="part-art part-week" id="partPatterns" aria-hidden="true"></div>
+                    </article>
+                    <article class="part part-tools">
+                        <h3><a href="/results">Wellbeing tools</a></h3>
+                        <p>Slow your breathing, steady yourself, or take a quick reset.</p>
+                        <div class="part-art part-breath mood-green" aria-hidden="true"><div id="partTools"></div><span>Breathe in</span><span>Hold</span><span>Breathe out</span></div>
+                    </article>
                 </div>
-                {% endfor %}
-                <p class="all-words"><a class="btn" href="/words">See all {{ word_count }} words</a></p>
-            </div>
+            </section>
 
             <div class="band privacy">
                 <h2 class="display">It’s your business</h2>

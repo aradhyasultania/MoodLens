@@ -1,4 +1,4 @@
-// Home page: the focus ring, the four steps, the four parts and the word bands.
+// Home page: the focus ring, the four steps and the four parts.
 
 (function () {
     const Shape = window.MoodLensShape;
@@ -180,28 +180,13 @@
     });
     $('pauseHero').hidden = still;
 
-    // ---- Word bands ----
+    // ---- A shape for each mood ----
     const MOOD_SHAPES = {
         anxious: shape('moderate', 'racing', 'tense', 'nothing'), sad: FEELINGS[0].shape,
         frustrated: shape('high', 'stuck', 'tense', 'screaming'), overwhelmed: FEELINGS[1].shape,
         calm: FEELINGS[3].shape, happy: FEELINGS[2].shape,
         neutral: shape('moderate', 'stuck', 'relaxed', 'nothing'), tired: shape('low', 'stuck', 'relaxed', 'crying')
     };
-    document.querySelectorAll('.word-band').forEach(band => {
-        const holder = band.querySelector('.word-shape');
-        holder.innerHTML = Shape.shapeSVG(MOOD_SHAPES[holder.dataset.mood]);
-        const words = band.querySelectorAll('.word-line button');
-        words.forEach(btn => {
-            const show = () => {
-                if (btn.getAttribute('aria-pressed') === 'true') return;
-                words.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-                const text = btn.textContent;
-                band.querySelector('.word-hint').textContent = `${text.charAt(0).toUpperCase()}${text.slice(1)}: ${btn.dataset.hint}`;
-            };
-            btn.addEventListener('click', show);
-            btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
-        });
-    });
 
     // ---- Four steps: each shape is a little sharper than the last ----
     document.querySelectorAll('.how li').forEach(li => {
@@ -215,18 +200,55 @@
         focus.observe(holder);
     });
 
-    // ---- The four parts: each picture shows what's inside, and answers the pointer ----
-    const partCheckIn = Shape.live($('partCheckIn'), FEELINGS[1].shape, { soft: 8 });
-    const card = $('partCheckIn').closest('.part');
-    card.addEventListener('pointerenter', () => partCheckIn.soften(0, 4));
-    card.addEventListener('pointerleave', () => partCheckIn.soften(8, 3));
-    const partTools = Shape.live($('partTools'), FEELINGS[3].shape);
-    $('partTools').closest('.part').addEventListener('pointerenter', () => partTools.pulse(3));
+    // ---- The four parts: each picture is a working piece of what's inside ----
+    // The first question. Pointing at an answer shows what it does to the shape; choosing one starts the check-in with it.
+    const lead = $('partCheckIn');
+    const leadShape = Shape.live(lead.querySelector('.lead-shape'), { overall: 'good' }, { follow: lead, soft: 3.5 });
+    const ANSWER_COLOUR = { good: 'yellow', okay: 'green', bad: 'blue', mixed: 'pink', unsure: 'grey' };
+    lead.querySelectorAll('.chip').forEach(chip => {
+        const show = () => {
+            const box = lead.getBoundingClientRect();
+            const at = chip.getBoundingClientRect();
+            Shape.bloom(lead, ANSWER_COLOUR[chip.dataset.answer], `${at.left + at.width / 2 - box.left}px ${at.top + at.height / 2 - box.top}px`);
+            leadShape.set({ overall: chip.dataset.answer });
+            leadShape.soften(1, 4);
+            leadShape.pulse(1);
+        };
+        chip.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
+        chip.addEventListener('focus', show);
+    });
+
+    const words = document.querySelectorAll('.part-words .chip');
+    words.forEach(btn => {
+        const show = () => {
+            if (btn.getAttribute('aria-pressed') === 'true') return;
+            words.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+            const text = btn.textContent;
+            const [name, meaning, example] = $('wordHint').childNodes;
+            name.textContent = `${text.charAt(0).toUpperCase()}${text.slice(1)}:`;
+            meaning.textContent = ` ${btn.dataset.hint}. `;
+            example.textContent = btn.dataset.example;
+        };
+        btn.addEventListener('click', show);
+        btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
+    });
+
     $('partPatterns').innerHTML = [
-        ['blue', FEELINGS[0].shape], ['pink', MOOD_SHAPES.anxious], ['yellow', FEELINGS[2].shape], ['green', FEELINGS[3].shape],
-        ['plum', FEELINGS[1].shape], ['yellow', shape('high', 'racing', 'neutral', 'laughing')],
-        ['sky', shape('low', 'stuck', 'neutral', 'nothing')], ['green', shape('low', 'flowing', 'relaxed', 'laughing')]
-    ].map(([colour, day]) => `<i class="mood-${colour}">${Shape.shapeSVG(day)}</i>`).join('');
+        ['M', 'blue', FEELINGS[0].shape], ['T', 'pink', MOOD_SHAPES.anxious], ['W', 'plum', FEELINGS[1].shape], ['T', 'red', MOOD_SHAPES.frustrated],
+        ['F', 'yellow', FEELINGS[2].shape], ['S', 'green', FEELINGS[3].shape], ['S', 'yellow', shape('high', 'racing', 'neutral', 'laughing')]
+    ].map(([day, colour, answers], i) => `<i class="mood-${colour}" style="--i: ${i}">${Shape.shapeSVG(answers)}<b>${day}</b></i>`).join('');
+
+    // One slow breath when it comes into view, and another whenever it's pointed at.
+    const breath = document.querySelector('.part-breath');
+    $('partTools').innerHTML = Shape.shapeSVG(FEELINGS[3].shape);
+    breath.addEventListener('animationend', (e) => { if (e.target === $('partTools')) breath.classList.remove('breathing'); });
+    breath.closest('.part').addEventListener('pointerenter', () => breath.classList.add('breathing'));
+    const seen = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        breath.classList.add('breathing');
+        seen.disconnect();
+    }, { threshold: 1 });
+    seen.observe(breath);
 
     // ---- Closing crowd: five feelings that turn toward the cursor ----
     const crowd = [FEELINGS[0], FEELINGS[1], FEELINGS[2], FEELINGS[3]].map(f => f.shape).concat(MOOD_SHAPES.neutral);

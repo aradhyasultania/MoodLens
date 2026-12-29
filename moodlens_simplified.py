@@ -239,7 +239,6 @@ def index():
     return render_template(
         "home.html",
         emotion_words=EMOTION_WORDS,
-        mood_labels=MOOD_LABELS,
         mood_colour=MOOD_COLOUR,
         word_count=len(WORDS),
     )
