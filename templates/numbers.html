@@ -20,38 +20,55 @@
                 <button type="button" class="chip" data-days="30" aria-pressed="false">Last 30 days</button>
                 <button type="button" class="chip" data-days="7" aria-pressed="false">Last 7 days</button>
             </div>
-            <div id="figures"></div>
+            <h2 class="section-title">Is MoodLens doing its job?</h2>
+            <p>Four signs, from everyone’s check-ins except yours. The targets are starting guesses.</p>
+            <dl class="figures" id="signs"></dl>
 
-            <h2 class="section-title">Where people leave</h2>
-            <p>How far each check-in got, counted since December 29, 2026. “2 of 9” means 9 got to that step and 2 went no further. “Returning” is an hour or more after someone’s first start. A check-in still in progress looks like it stopped.</p>
-            <h3>Check-ins with questions</h3>
-            <p id="dropGuided"></p>
-            <div class="table-scroll"><table id="pathGuided"></table></div>
-            <h3>“I have a word”</h3>
-            <p id="dropNaming"></p>
-            <div class="table-scroll"><table id="pathNaming"></table></div>
+            <h2 class="section-title">Where do people stop?</h2>
+            <p class="answer" id="dropGuided"></p>
+            <ol class="steps" id="steps"></ol>
+            <p id="earlierStops"></p>
+
+            <h2 class="section-title">Why don’t people lock in a word?</h2>
+            <p class="answer" id="whySummary"></p>
+            <div id="whyTables">
+                <table class="why" id="whyDid"></table>
+                <table class="why" id="whySaid"></table>
+                <p>“What they said” comes from the “Can’t pick one?” button under the words. Tapping it is optional.</p>
+            </div>
+            <p id="earlierWords"></p>
 
             <h2 class="section-title">What’s one thing you’d change about this check-in?</h2>
             <p>What people wrote after a check-in, newest first, up to the latest 200. Each browser is asked once, and answering is optional.</p>
             <p id="noFeedback">No answers for these dates.</p>
             <ul class="feedback" id="feedback"></ul>
 
-            <h2 class="section-title">Day by day</h2>
+            <details class="pt-more">
+            <summary><h2 class="section-title">More details</h2></summary>
+            <div id="figures"></div>
+
+            <h3>First visits and returning visits</h3>
+            <p>Check-ins with questions, counted since December 29, 2026. “2 of 9” means 9 got to that step and 2 went no further. “Returning” is an hour or more after someone’s first start.</p>
+            <div class="table-scroll"><table id="pathGuided"></table></div>
+            <h3>“I have a word”</h3>
+            <p id="dropNaming"></p>
+            <div class="table-scroll"><table id="pathNaming"></table></div>
+
+            <h3>Day by day</h3>
             <p>Days start at midnight, New York time.</p>
-            <h3>Check-ins</h3>
-            <div class="table-scroll"><table id="days"></table></div>
-            <h3>Answers</h3>
+                        <div class="table-scroll"><table id="days"></table></div>
+            <h3>Answers by day</h3>
             <p>Clarity is the average rating, out of 5. “Rating went up” is how many rated check-ins ended higher than they began. For the other two, “3 of 4” means 3 of the 4 answers were “Yes” or “A little”.</p>
             <div class="table-scroll"><table id="dayAnswers"></table></div>
 
-            <h2 class="section-title">For your resume</h2>
+            <h3>For your resume</h3>
             <p>From all your numbers so far, whichever dates you pick above.</p>
             <p id="resume"></p>
 
-            <h2 class="section-title">Page visits</h2>
+            <h3>Page visits</h3>
             <p>Vercel counts everyone who opens the site, even if they never check in. <a href="https://vercel.com/d?to=%2F%5Bteam%5D%2F%5Bproject%5D%2Fanalytics&amp;title=Open+Web+Analytics" target="_blank" rel="noopener">Open Web Analytics</a> and choose mood-lens. It keeps only the last month, so write the number down each month. Someone who visits on two days counts as two visitors.</p>
 
-            <h2 class="section-title">Good to know</h2>
+            <h3>Good to know</h3>
             <ul class="notes">
                 <li>Counting began on December 22, 2026. “Came back” and the questions about helping began on December 23.</li>
                 <li>Since December 29, 2026, someone is a new person when they first start a check-in. Before that they had to finish it, so earlier people who left partway are missing, and may count as new if they try again.</li>
@@ -62,7 +79,10 @@
                 <li>Your own check-ins aren’t counted in any browser you’ve signed in on. They are counted in a new or private window until you sign in.</li>
                 <li>For each question, only someone’s first answer in a check-in counts, even if they change it.</li>
                 <li>Real numbers can be a little higher. Some ad blockers stop the counting, and each Wi-Fi network can add at most 500 a day to each number.</li>
+                <li>A check-in still in progress looks like it stopped.</li>
+                <li>“I have a word” check-ins aren’t in the first two signs, because those people arrive with a word.</li>
             </ul>
+            </details>
         </div>
     </main>
     {% include "_footer.html" %}
