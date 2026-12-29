@@ -345,6 +345,11 @@ body[data-picking] .section-note { max-width: none; }
 
 details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height: 44px; }
 .other-moods { margin-top: 10px; }
+#resultHelp:not(:empty) ~ #pickWord #stuckButton { display: none; } /* nothing opens over the support lines */
+#stuckSheet .ask { margin-top: 0; padding-top: 0; }
+#stuckSheet p { margin: 16px 0; }
+#stuckHelp { font-weight: 600; }
+#stuckHelp:empty { display: none; }
 #wordLadder h4, #aiWords h4 { display: flex; align-items: center; gap: 10px; margin: 22px 0 12px; font-size: 1.2rem; }
 
 .reflect-q { font-size: 1.35rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; margin: 16px 0; }

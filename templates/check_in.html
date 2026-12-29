@@ -203,6 +203,13 @@
 
         {% include "_clarity_ask.html" %}
 
+        <dialog class="sheet" id="stuckSheet" aria-labelledby="stuckAskTitle">
+            <div class="ask" id="stuckAsk"></div>
+            <p id="stuckHelp" role="status"></p>
+            <p class="small">MoodLens counts this answer, but not who gave it.</p>
+            <button type="button" class="btn primary block" onclick="this.closest('dialog').close()">Back to the words</button>
+        </dialog>
+
         <!-- Action guide sheet -->
         <dialog class="sheet" id="actionModal" aria-labelledby="actionModalTitle" onclick="if (event.target === this) closeActionModal()">
             <div class="sheet-head">
@@ -272,7 +279,20 @@
             }
         }
 
+        // Counts how far this check-in gets. Pressing Start again after a pop-up or
+        // signing in is still the same check-in.
+        let reach = null;
+        function countStart() {
+            const { follow, whoStarts, GUIDED } = MoodLensSettings;
+            const waiting = sessionStorage.getItem('moodlens_starting');
+            const who = waiting || whoStarts();
+            sessionStorage.setItem('moodlens_starting', who);
+            reach = follow(waiting ? GUIDED.slice(1) : GUIDED, who);
+            reach('start');
+        }
+
         function startCheckIn() {
+            countStart();
             const Account = window.MoodLensAccount;
             if (Account.enabled && !Account.hasSession() && !window.MoodLensStore.settings().skip_sign_in) {
                 document.getElementById('signInSheet').showModal();
@@ -295,13 +315,17 @@
         }
 
         function beginCheckIn() {
+            sessionStorage.removeItem('moodlens_starting');
             showStep('initialQuestionsStep');
             showInitialQuestion(0);
             updateProgress();
             MoodLensSettings.countStep('started');
         }
 
+        const COUNTED_AS = { journalingStep: 'write', voiceStep: 'voice', faceStep: 'face', analysisStep: 'wait', resultsStep: 'words' };
+
         function showStep(stepId) {
+            if (COUNTED_AS[stepId]) reach(COUNTED_AS[stepId]);
             document.querySelectorAll('.step').forEach(step => {
                 step.classList.remove('active');
             });
@@ -392,6 +416,7 @@
                 return;
             }
 
+            reach(`q${index + 1}`);
             slideFrom(index < currentInitialQuestion);
             currentInitialQuestion = index;
             const question = initialQuestions[index];
@@ -1083,6 +1108,7 @@
                     <p class="section-note">Your answers lean toward ${escapeHTML(leaning)}. An exact word tells you more.</p>
                     <div id="wordLadder"></div>
                     <div id="aiWords" aria-live="polite"></div>
+                    <button type="button" class="btn quiet" id="stuckButton" onclick="MoodLensAsk.askStuck(asked, showAllWords)">Can’t pick one?</button>
                     <details class="why">
                         <summary>Why these words?</summary>
                         <p>${escapeHTML(why.join(' '))}</p>
@@ -1208,10 +1234,22 @@
                 <div class="word-grid">${m.words.map(wordChipHTML).join('')}</div>`;
             container.innerHTML = `
                 ${likely.length > 1 ? likely.map(groupHTML).join('') : `<div class="word-grid">${likely[0].words.map(wordChipHTML).join('')}</div>`}
-                <details class="other-moods">
+                <details class="other-moods" ontoggle="countAllWords()">
                     <summary>None of these fit? See the rest of the {{ word_count }} words</summary>
                     ${rest.map(groupHTML).join('')}
                 </details>`;
+        }
+
+        function countAllWords() {
+            if (!asked.allWords) MoodLensSettings.countStep('words_more');
+            asked.allWords = true;
+        }
+
+        function showAllWords() {
+            const all = document.querySelector('.other-moods');
+            if (!all) return;
+            all.open = true;
+            all.scrollIntoView({ block: 'start' });
         }
 
         // ---- Optional AI: closer words, read from the writing. Off until the student turns it on. ----
@@ -1243,6 +1281,7 @@
                 if (data.risk !== 'none') {
                     box.replaceChildren();
                     document.getElementById('claritySheet').close();
+                    document.getElementById('stuckSheet').close();
                     const help = document.getElementById('resultHelp');
                     help.innerHTML = window.MoodLensCrisisHelp.crisisHTML(data.risk);
                     help.scrollIntoView({ block: 'center' });
@@ -1273,6 +1312,7 @@
         let lockedWord = null;
 
         function chooseWord(word, fromAi) {
+            reach('tap');
             const entry = WORDS[word];
             const item = { ...entry, word, fromAi, step: entry.card.actions[0] };
             pickedWord = item;
@@ -1311,6 +1351,7 @@
             const count = (step) => { if (saved && !asked[step]) { asked[step] = true; MoodLensSettings.countStep(step); } };
             if (document.querySelector('#aiWords .word-chip')) count('ai_shown');
             if (fromAi) count('ai_picked');
+            reach('lock');
             lockedWord = pickedWord;
             const box = document.getElementById('lockedWord');
             box.innerHTML = `

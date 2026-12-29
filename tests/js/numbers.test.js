@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { addUp, groups, resumeLine } = require('../../public/static/js/numbers.js');
+const { addUp, groups, resumeLine, biggestDrop, GUIDED, NAMING } = require('../../public/static/js/numbers.js');
 
 const rows = (totals) => Object.entries(totals).map(([step, total]) => ({ day: '2026-12-23', step, total }));
 const CLEARER = 'Earlier question: Is this a clearer word than you’d have come up with on your own?';
@@ -48,6 +48,40 @@ test('the resume line leaves out anything with too few behind it', () => {
     assert.match(line, /40 people completed 45 emotional check-ins; 75% of guided/);
     assert.match(line, /people reported .* went from an average of 2\.4 to 4\.0 out of 5 across 25 rated check-ins, and rose in 100% of them/);
     assert.doesNotMatch(line, /helped/);
+});
+
+test('people count as new when they start, and before December 29 when they finished', () => {
+    const on = (day, totals) => rows(totals).map(r => ({ ...r, day }));
+    const t = addUp([...on('2026-12-23', { first_check_in: 11, returned: 1 }), ...on('2026-12-29', { new_person: 5, first_check_in: 3, back_person: 2, returned: 1 })]);
+    assert.strictEqual(figure(t, 'New people'), 16);
+    assert.strictEqual(figure(t, 'Came back'), 3);
+});
+
+test('each step shows who got there and who left, for first and later visits', () => {
+    const t = addUp(rows({ new_start: 9, new_q1: 7, back_start: 2, back_q1: 2, new_words: 4, new_tap: 1, new_lock: 1 }));
+    assert.deepStrictEqual(t.guided[0].all, { at: 11, left: 2 });
+    assert.deepStrictEqual(t.guided[0].first, { at: 9, left: 2 });
+    assert.deepStrictEqual(t.guided[0].later, { at: 2, left: 0 });
+    assert.strictEqual(figure(t, 'Left without tapping a word'), '3 of 4');
+    assert.match(biggestDrop(addUp(rows({ new_start: 5, new_q1: 4, new_q2: 1 })).guided), /Question 1.*3 of the 4/);
+    assert.match(biggestDrop(addUp([]).guided), /Nothing counted/);
+});
+
+test('the site, the database and the page agree on every step', () => {
+    const read = (file) => require('node:fs').readFileSync(`${__dirname}/../../${file}`, 'utf8');
+    const allowed = new RegExp(read('supabase/moodlens.sql').match(/step_name !~ '([^']+)'/)[1]);
+    const list = (name) => read('public/static/js/settings.js').match(new RegExp(`const ${name} = (\\[.*?\\])`))[1].match(/\w+/g);
+    assert.deepStrictEqual(list('GUIDED'), GUIDED.map(([step]) => step));
+    assert.deepStrictEqual(list('NAMING'), NAMING.map(([step]) => step));
+    [...GUIDED, ...NAMING].forEach(([step]) => ['new', 'back'].forEach(who => assert.match(`${who}_${step}`, allowed)));
+    const reasons = read('public/static/js/ask.js').match(/const STUCK = \[([\s\S]*?)\];/)[1].match(/', '(\w+)'/g).map(m => m.slice(4, -1));
+    assert.strictEqual(reasons.length, 5);
+    reasons.forEach(reason => {
+        assert.match(`stuck_${reason}`, allowed);
+        assert.strictEqual(figure(addUp(rows({ [`stuck_${reason}`]: 1 })), 'Said what was hard'), 1);
+    });
+    ['new_person', 'back_person', 'words_more', 'clarity_2_4'].forEach(step => assert.match(step, allowed));
+    ['new_mood', 'old_start', 'stuck_', 'xnew_start', 'new_start '].forEach(step => assert.doesNotMatch(step, allowed));
 });
 
 test('every counted step shows up on the page', () => {

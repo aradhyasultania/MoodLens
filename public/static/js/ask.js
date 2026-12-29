@@ -74,6 +74,32 @@
         sheet.querySelector('.chip').focus();
     }
 
+    // For someone who can't choose a word: what's in the way, and what might help.
+    // Only the first answer in a check-in counts. `showAll` opens the full list.
+    const STUCK = [
+        ['None of them fit', 'fit'],
+        ['I’m not sure how I feel', 'unsure', 'That’s okay. Pick the one that feels closest for now. You can change it after.'],
+        ['I don’t know what some of them mean', 'meaning', 'Each word has a meaning and an example under it. Go by the example that sounds most like you.'],
+        ['There are too many', 'many', 'Try just the first few. They match your answers best.'],
+        ['I’d rather not pick one', 'skip', 'That’s fine. You can stop here.']
+    ];
+    function askStuck(state, showAll) {
+        const sheet = document.getElementById('stuckSheet');
+        const help = document.getElementById('stuckHelp');
+        help.textContent = '';
+        ask(document.getElementById('stuckAsk'), 'What’s making it hard to pick a word?', STUCK, null, (reason) => {
+            if (!state.stuck) countStep(`stuck_${reason}`);
+            state.stuck = true;
+            if (reason === 'fit') {
+                sheet.close();
+                showAll();
+            } else {
+                help.textContent = STUCK.find(([, r]) => r === reason)[2];
+            }
+        });
+        sheet.showModal();
+    }
+
     function showStep(name) {
         ['clarity', 'feedback'].forEach(step => { document.getElementById(`${step}Step`).hidden = step !== name; });
         document.getElementById('claritySheet').setAttribute('aria-labelledby', `${name}Title`);
@@ -187,5 +213,5 @@
         box.append(skip);
     }
 
-    window.MoodLensAsk = { askClarity, askTried, askLater, rateAction, actionName };
+    window.MoodLensAsk = { askClarity, askStuck, askTried, askLater, rateAction, actionName };
 })();
