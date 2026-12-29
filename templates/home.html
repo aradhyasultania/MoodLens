@@ -8,7 +8,7 @@
     <meta name="description" content="A short check-in that helps you find the exact word for how you feel.">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/check-in.css') }}">
 </head>
-<body data-step="welcomeStep">
+<body class="home" data-step="welcomeStep">
     {% set active = 'home' %}
     {% include "_topbar.html" %}
 
@@ -23,7 +23,10 @@
                 <div class="hero-foot">
                     <p class="hero-lead">Find the exact word for how you feel.</p>
                     <p class="lead">Answer four questions, then pick the word that fits.</p>
-                    <a class="btn primary" id="startButton" href="/check-in#start">Start a check-in</a>
+                    <div class="hero-actions">
+                        <a class="btn primary" id="startButton" href="/check-in#start">Start a check-in</a>
+                        <a class="btn quiet" href="#how">How it works</a>
+                    </div>
                 </div>
                 <div class="ring-row">
                     <div class="ring">
@@ -35,6 +38,20 @@
                     <button class="ring-button" id="nextFeeling" type="button" aria-label="Show another feeling" title="Show another feeling"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM17 5v14"/></svg></button>
                     <button class="ring-button" id="pauseHero" type="button" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="M7 5l11 7-11 7z"/></svg></button>
                 </div>
+            </div>
+
+            <div class="band" id="how">
+                <h2 class="display">Blurry to exact in about four minutes</h2>
+                <ol class="how">
+                    <li><div class="how-shape" data-soft="4" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Answer four questions</h3><p>How you feel, your energy, what it’s about, and the line that sounds like you. Your answers draw the shape.</p>
+                        <div class="demo demo-pills" aria-hidden="true"><span>Bad</span><span>A lot</span><span>Classes</span></div></li>
+                    <li><div class="how-shape" data-soft="2.3" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Write a little</h3><p>Two short questions that follow from your answers. Skip either one.</p>
+                        <div class="demo demo-note" aria-hidden="true"><span>Two papers due Friday.</span></div></li>
+                    <li><div class="how-shape" data-soft="1.1" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Add your voice or face</h3><p>Optional. Your body sometimes says something your words don’t.</p>
+                        <div class="demo demo-voice" aria-hidden="true">{% for i in range(22) %}<i style="--n: {{ (i * 37) % 23 }}"></i>{% endfor %}</div></li>
+                    <li><div class="how-shape mood-plum named" data-soft="0" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Pick the word</h3><p>MoodLens suggests a direction. You decide which word is true.</p>
+                        <div class="demo demo-pills" aria-hidden="true"><span>behind</span><span class="on">swamped</span></div></li>
+                </ol>
             </div>
 
             <nav class="band parts" aria-labelledby="partsTitle">
@@ -70,15 +87,6 @@
                 </div>
                 {% endfor %}
                 <p class="all-words"><a class="btn" href="/words">See all {{ word_count }} words</a></p>
-            </div>
-
-            <div class="band month">
-                <div>
-                    <h2 class="display">Every check-in leaves its shape</h2>
-                    <p class="lead">Patterns lines them up, so you can see a rough week, a good one, and the words you reach for. This is a sample month.</p>
-                    <p class="month-word" id="monthWord" aria-hidden="true"></p>
-                </div>
-                <div class="month-grid" id="monthGrid" aria-hidden="true"></div>
             </div>
 
             <div class="band privacy">

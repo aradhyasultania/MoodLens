@@ -1,4 +1,4 @@
-// Home page: the focus ring, the four parts, the word bands and the sample month.
+// Home page: the focus ring, the four steps, the four parts and the word bands.
 
 (function () {
     const Shape = window.MoodLensShape;
@@ -54,10 +54,19 @@
 
     const heroShape = Shape.live($('heroShape'), FEELINGS[0].shape, { follow: hero, soft: 5.7, pace: 2 });
 
+    // New colour spreads from the middle of the shape.
+    let middle = '';
+    function findMiddle() {
+        const all = hero.getBoundingClientRect();
+        const box = $('heroShape').getBoundingClientRect();
+        middle = `${((box.left + box.width / 2 - all.left) / all.width * 100).toFixed(1)}% ${((box.top + box.height / 2 - all.top) / all.height * 100).toFixed(1)}%`;
+    }
+
     // Keep "I'm ..." on one line. One size that fits the longest word, so the
     // line doesn't change size as the words do.
     const line = document.querySelector('.hero-line');
     function fitLine() {
+        findMiddle();
         line.style.fontSize = '';
         const word = $('heroWord');
         const shown = word.textContent;
@@ -83,8 +92,7 @@
             $('heroWord').textContent = feeling.words[stage];
         }
         ring.setAttribute('aria-valuetext', feeling.words[stage]);
-        const wide = innerWidth > 860;
-        Shape.bloom(hero, feeling.moods[stage], wide ? '74% 42%' : '70% 40%');
+        Shape.bloom(hero, feeling.moods[stage], middle);
         hero.style.setProperty('--word-blur', `${blur.toFixed(4)}em`);
         hero.style.setProperty('--word-shown', (1 - 0.96 * near).toFixed(3));
         heroShape.soften((1 - v / 100) * 5.7, 6);
@@ -195,44 +203,17 @@
         });
     });
 
-    // ---- Sample month ----
-    const DAYS = {
-        swamped: ['plum', FEELINGS[1].shape], worried: ['pink', MOOD_SHAPES.anxious], irritated: ['red', MOOD_SHAPES.frustrated],
-        homesick: ['blue', FEELINGS[0].shape], drained: ['sky', shape('low', 'stuck', 'neutral', 'nothing')], lonely: ['blue', shape('low', 'flowing', 'tense', 'crying')],
-        proud: ['yellow', FEELINGS[2].shape], excited: ['yellow', shape('high', 'racing', 'neutral', 'laughing')],
-        settled: ['green', FEELINGS[3].shape], relieved: ['green', shape('low', 'flowing', 'relaxed', 'laughing')],
-        bored: ['grey', MOOD_SHAPES.neutral]
-    };
-    const MONTH = 'homesick,,worried,settled,,proud,drained,,swamped,irritated,,relieved,excited,bored,lonely,swamped,,settled,homesick,,proud,irritated,swamped,,drained,relieved,,swamped'.split(',');
-    const grid = $('monthGrid');
-    grid.innerHTML = MONTH.map((word, i) => word
-        ? `<div class="mood-${DAYS[word][0]}" data-word="${word}">${Shape.shapeSVG(DAYS[word][1])}</div>`
-        : `<div class="none"></div>`).join('');
-    // The word shows only while a shape is pointed at. A tapped one stays until the next tap.
-    // Between two shapes it waits a moment, so the word doesn't blink on the way across.
-    let shown = null;
-    let leaving = 0;
-    function showDay(day) {
-        clearTimeout(leaving);
-        leaving = 0;
-        if (day === shown) return;
-        const word = $('monthWord');
-        if (shown) shown.classList.remove('on');
-        if (day) day.classList.add('on');
-        shown = day;
-        word.textContent = day ? day.dataset.word : '';
-        word.classList.remove('swap');
-        void word.offsetWidth;
-        word.classList.toggle('swap', Boolean(day));
-    }
-    const leaveDay = () => { leaving = leaving || setTimeout(() => showDay(null), 320); };
-    grid.addEventListener('pointerover', (event) => {
-        const day = event.target.closest('[data-word]');
-        if (day) showDay(day);
-        else leaveDay();
+    // ---- Four steps: each shape is a little sharper than the last ----
+    document.querySelectorAll('.how li').forEach(li => {
+        const holder = li.querySelector('.how-shape');
+        const live = Shape.live(holder, JSON.parse(holder.dataset.answers), { follow: li, soft: 12 });
+        const focus = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            live.soften(Number(holder.dataset.soft), 3);
+            focus.disconnect();
+        }, { threshold: 0.5 });
+        focus.observe(holder);
     });
-    grid.addEventListener('pointerleave', (event) => { if (event.pointerType !== 'touch') leaveDay(); });
-    document.addEventListener('pointerdown', (event) => { if (!grid.contains(event.target)) showDay(null); });
 
     // ---- The four parts: each picture shows what's inside, and answers the pointer ----
     const partCheckIn = Shape.live($('partCheckIn'), FEELINGS[1].shape, { soft: 8 });
@@ -241,8 +222,11 @@
     card.addEventListener('pointerleave', () => partCheckIn.soften(8, 3));
     const partTools = Shape.live($('partTools'), FEELINGS[3].shape);
     $('partTools').closest('.part').addEventListener('pointerenter', () => partTools.pulse(3));
-    $('partPatterns').innerHTML = ['homesick', 'worried', 'proud', 'settled', 'swamped', 'excited', 'drained', 'relieved']
-        .map(word => `<i class="mood-${DAYS[word][0]}">${Shape.shapeSVG(DAYS[word][1])}</i>`).join('');
+    $('partPatterns').innerHTML = [
+        ['blue', FEELINGS[0].shape], ['pink', MOOD_SHAPES.anxious], ['yellow', FEELINGS[2].shape], ['green', FEELINGS[3].shape],
+        ['plum', FEELINGS[1].shape], ['yellow', shape('high', 'racing', 'neutral', 'laughing')],
+        ['sky', shape('low', 'stuck', 'neutral', 'nothing')], ['green', shape('low', 'flowing', 'relaxed', 'laughing')]
+    ].map(([colour, day]) => `<i class="mood-${colour}">${Shape.shapeSVG(day)}</i>`).join('');
 
     // ---- Closing crowd: five feelings that turn toward the cursor ----
     const crowd = [FEELINGS[0], FEELINGS[1], FEELINGS[2], FEELINGS[3]].map(f => f.shape).concat(MOOD_SHAPES.neutral);

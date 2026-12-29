@@ -35,20 +35,6 @@
                 </div>
             </div>
 
-            <div class="band">
-                <h2 class="display">How the four minutes go</h2>
-                <ol class="how">
-                    <li><div class="how-shape" data-soft="4" data-answers='{"overall":"bad"}'></div><h3>Answer four questions</h3><p>How you feel, your energy, what it’s about, and the line that sounds like you. Your answers draw the shape.</p>
-                        <div class="demo demo-pills" aria-hidden="true"><span>Bad</span><span>A lot</span><span>Classes</span></div></li>
-                    <li><div class="how-shape" data-soft="2.3" data-answers='{"overall":"bad","energy_level":"high"}'></div><h3>Write a little</h3><p>Two short questions that follow from your answers. Skip either one.</p>
-                        <div class="demo demo-note" aria-hidden="true"><span>Two papers due Friday.</span></div></li>
-                    <li><div class="how-shape" data-soft="1.1" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Add your voice or face</h3><p>Optional. Your body sometimes says something your words don’t.</p>
-                        <div class="demo demo-voice" aria-hidden="true">{% for i in range(22) %}<i style="--n: {{ (i * 37) % 23 }}"></i>{% endfor %}</div></li>
-                    <li><div class="how-shape mood-plum named" data-soft="0" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Pick the word</h3><p>MoodLens suggests a direction. You decide which word is true.</p>
-                        <div class="demo demo-pills" aria-hidden="true"><span>behind</span><span class="on">swamped</span></div></li>
-                </ol>
-            </div>
-
             {% include "_footer.html" %}
         </section>
 
@@ -70,18 +56,24 @@
 
         {% include "_ai_ask.html" %}
 
-        <!-- The shape the student's answers draw; stays beside every step. -->
+        <div class="flow">
+        <div class="path" id="progress" hidden>
+            <span class="path-label" id="progressLabel"></span>
+            <ol aria-hidden="true">
+                <li><b></b><span>Questions</span></li>
+                <li class="optional"><b></b><span>Write</span></li>
+                <li class="optional"><b></b><span>Voice</span></li>
+                <li class="optional"><b></b><span>Face</span></li>
+                <li><b></b><span>Your word</span></li>
+            </ol>
+            <p aria-hidden="true"><span>Optional</span></p>
+        </div>
+
+        <!-- The shape the student's answers draw: small beside each question, large once there's a word. -->
         <aside class="lens mood-none" id="lens" aria-hidden="true">
             <div class="lens-shape" id="lensShape"></div>
             <p class="lens-word" id="lensWord"></p>
-            <p class="lens-note" id="lensNote">Your answers draw this shape. It sharpens as you go.</p>
         </aside>
-
-        <div class="flow">
-        <div class="progress" id="progress" hidden>
-            <span id="progressLabel"></span>
-            <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
-        </div>
 
         <!-- Initial Questions Step -->
         <section class="step" id="initialQuestionsStep" aria-labelledby="initialQuestionTitle">
@@ -301,7 +293,6 @@
                 setLensMood(null);
                 document.getElementById('lensWord').textContent = '';
             }
-            document.getElementById('lensNote').hidden = answered > 0 || step !== 'initialQuestionsStep';
         }
 
         // Pointing at an answer shows what it would do to the shape.
@@ -1445,25 +1436,37 @@
             window.location.href = '/history';
         }
 
+        // The whole check-in as five parts. A part with several questions has a piece for each.
         function updateProgress() {
-            const steps = [
-                ['initialQuestionsStep', `Question ${currentInitialQuestion + 1} of ${initialQuestions.length}`],
-                ['journalingStep', `Write a little, optional (${currentJournalingQuestion + 1} of ${journalingPrompts.length})`],
-                ['voiceStep', 'Voice, optional'],
-                ['faceStep', 'Face, optional'],
-                ['analysisStep', 'Your word']
+            const questions = initialQuestions.length;
+            const prompts = journalingPrompts.length || 2;
+            const parts = [
+                ['initialQuestionsStep', questions, currentInitialQuestion, `Question ${currentInitialQuestion + 1} of ${questions}`],
+                ['journalingStep', prompts, currentJournalingQuestion, `Write ${currentJournalingQuestion + 1} of ${prompts}`, ', optional'],
+                ['voiceStep', 1, 0, 'Voice', ', optional'],
+                ['faceStep', 1, 0, 'Face', ', optional'],
+                [document.body.hasAttribute('data-picking') ? 'resultsStep' : 'analysisStep', 1, 0, 'Your word', ', last step']
             ];
-            if (document.body.hasAttribute('data-picking')) steps[4] = ['resultsStep', 'Last step: choose your word'];
-            const index = steps.findIndex(([id]) => document.getElementById(id).classList.contains('active'));
-            // Move the ring a little for each question, not only for each step.
-            const within = index === 0 ? currentInitialQuestion / (initialQuestions.length || 1)
-                : index === 1 ? currentJournalingQuestion / (journalingPrompts.length || 1)
-                : index === 2 ? currentVoicePrompt / (voicePrompts.length || 1) : 0;
+            const here = parts.findIndex(([id]) => document.getElementById(id).classList.contains('active'));
             const progress = document.getElementById('progress');
-            progress.hidden = index === -1;
-            if (index === -1) return;
-            document.getElementById('progressLabel').textContent = steps[index][1];
-            document.getElementById('progressFill').style.width = ((index + within + 0.2) / steps.length) * 100 + '%';
+            progress.hidden = here === -1;
+            if (here === -1) return;
+            const [, , , label, note = ''] = parts[here];
+            document.getElementById('progressLabel').textContent = label + note;
+            progress.querySelectorAll('li').forEach((li, i) => {
+                const [, pieces, at] = parts[i];
+                li.classList.toggle('here', i === here);
+                const name = li.querySelector('span');
+                name.dataset.name = name.dataset.name || name.textContent;
+                name.textContent = i === here ? label : name.dataset.name;
+                const bar = li.querySelector('b');
+                while (bar.children.length < pieces) bar.append(document.createElement('i'));
+                while (bar.children.length > pieces) bar.lastChild.remove();
+                [...bar.children].forEach((piece, n) => {
+                    piece.classList.toggle('done', i < here || (i === here && n < at));
+                    piece.classList.toggle('now', i === here && n === at);
+                });
+            });
         }
 
         // The shape swells a little as the student writes.
