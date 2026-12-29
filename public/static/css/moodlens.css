@@ -567,6 +567,8 @@ dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s v
     ::view-transition-new(tab) { width: 100%; height: 100%; opacity: 1 !important; }
     ::view-transition-group(*) { animation-duration: 0.28s; animation-timing-function: var(--settle); }
     ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+    /* The chosen word's trip to the result page is long enough to follow. */
+    ::view-transition-group(word) { animation-duration: 0.6s; }
 }
 
 .footer {
@@ -595,8 +597,13 @@ dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s v
 .scale { margin: 24px 0 0; }
 .scale .chips { display: grid; gap: 8px; }
 .scale .chip { min-height: 52px; padding-inline: 20px; text-align: left; font-size: 1.15rem; font-weight: 600; }
-#clarityEnd { display: flex; justify-content: space-between; margin-top: 24px; }
-#clarityEnd[hidden] { display: none; }
+.scale:not([hidden]) .chips { animation: slide-in 0.4s var(--settle); }
+.scale .chip { display: flex; align-items: center; gap: 14px; }
+.clear-shape { flex: none; width: 34px; color: var(--mood); transition: scale 0.35s var(--spring); }
+.clear-shape svg { display: block; }
+/* The same small pop for every answer, so none of them looks like the right one. */
+[aria-pressed="true"] > .clear-shape { scale: 1.2; }
+#clarityEnd { display: flex; align-items: center; justify-content: space-between; min-height: 54px; margin-top: 20px; }
 #clarityDone { min-width: 50%; }
 #clarityTitle:focus, #feedbackTitle:focus { outline: none; }
 #feedbackText { min-height: 0; margin: 20px 0 12px; padding: 16px 18px; font-size: 1.15rem; background: var(--ground); }

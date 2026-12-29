@@ -156,7 +156,7 @@
         <!-- Journaling Step -->
         <section class="step" id="journalingStep">
             <label class="prompt" id="journalingQuestion" for="journalingTextarea"></label>
-            <p class="lead" id="journalingNote">You can skip this. Writing a little helps MoodLens suggest closer words.</p>
+            <p class="lead" id="journalingNote">Writing a little helps MoodLens suggest closer words.</p>
             <textarea class="textarea" id="journalingTextarea" aria-describedby="journalingNote" placeholder="Type your thoughts here..."></textarea>
             <div id="journalingHelp"></div>
             <div class="actions">
@@ -362,6 +362,11 @@
             document.getElementById('lensNote').hidden = answered > 0 || step !== 'initialQuestionsStep';
         }
 
+        // Pointing at an answer shows what it would do to the shape.
+        function previewOption(id, value) {
+            if (lensShape) lensShape.set(value ? { ...initialResponses, [id]: value } : initialResponses);
+        }
+
         function setLensMood(mood) {
             window.MoodLensShape.bloom(document.getElementById('lens'), mood ? MOOD_COLOUR[mood] || 'grey' : 'none');
         }
@@ -447,6 +452,8 @@
                 row.setAttribute('aria-checked', String(initialResponses[id] === option.value));
                 row.textContent = option.text;
                 row.onclick = () => selectInitialOption(id, option.value, row);
+                row.onpointerenter = row.onfocus = () => previewOption(id, option.value);
+                row.onpointerleave = row.onblur = () => previewOption(id, null);
                 list.append(row);
             });
             return list;
@@ -1191,11 +1198,13 @@
         let usedWords = {};
         let usualWord = null;
         let closestWord = null;
+        let startShape = null;
+        const START_SOFTNESS = 3;
 
         function wordChipHTML(item) {
             const times = usedWords[item.word];
             const used = item.word === usualWord ? '<em>You often pick this for a check-in like this one</em>' : times ? `<em>You’ve used this ${times === 1 ? 'once' : `${times} times`}</em>` : '';
-            const closest = item.word === closestWord ? '<em class="closest">Start here: closest to your answers</em>' : '';
+            const closest = item.word === closestWord ? '<em class="closest">Start here<i>: closest to your answers</i></em>' : '';
             return `<button class="word-chip" aria-pressed="false" data-word="${escapeHTML(item.word)}"
                         onclick="chooseWord(this.dataset.word)"><strong>${escapeHTML(item.word)}</strong><span>${escapeHTML(item.hint)}</span><small>${escapeHTML(item.example)}</small>${closest}${used}</button>`;
         }
@@ -1243,6 +1252,15 @@
                     <summary>None of these fit? See the rest of the {{ word_count }} words</summary>
                     ${rest.map(groupHTML).join('')}
                 </details>`;
+            // The shape their answers drew comes along, still a little soft.
+            startShape = null;
+            if (start) {
+                const holder = document.createElement('span');
+                holder.className = 'start-shape';
+                container.querySelector('.start-word .word-chip').append(holder);
+                startShape = window.MoodLensShape.live(holder, initialResponses, { follow: document.body, soft: 6 });
+                startShape.soften(START_SOFTNESS, 2);
+            }
         }
 
         function countAllWords() {
@@ -1332,6 +1350,10 @@
             document.getElementById('lensWord').textContent = word;
             refocus('lensWord');
             lensShape.pulse(3);
+            if (startShape) {
+                startShape.soften(word === closestWord ? 0 : START_SOFTNESS, 5);
+                if (word === closestWord) startShape.pulse(3);
+            }
 
             const group = emotionWords.find(m => m.mood === item.mood);
             if (group.immediate_actions) renderActions(group);
@@ -1379,12 +1401,34 @@
                 ${mood !== lastResult.emotion ? '<p>Your word is different from MoodLens’s first guess, which is useful: you know yourself best.</p>' : ''}`;
             const name = window.MoodLensAsk.actionName(step.text);
             window.MoodLensAsk.askTried(document.getElementById('tried'), actionRating(name), value => rateNamed(name, value));
-            showPicking(false);
-            lensShape.pulse(3);
-            refocus('lockedWord');
-            box.focus({ preventScroll: true });
-            // Nothing covers the support lines.
-            if (!document.getElementById('resultHelp').textContent.trim()) window.MoodLensAsk.askClarity(asked);
+            const show = () => {
+                showPicking(false);
+                box.focus({ preventScroll: true });
+            };
+            // Nothing covers or moves the support lines.
+            if (document.getElementById('resultHelp').textContent.trim()) return show();
+            glideWord(show).then(() => {
+                lensShape.pulse(3);
+                window.MoodLensAsk.askClarity(asked, MOOD_COLOUR[mood]);
+            });
+        }
+
+        // The chosen word travels from its card to the middle of the shape. It's named only
+        // while it moves, so it can't end up drawn over the page later.
+        async function glideWord(show) {
+            const from = document.querySelector('.word-chip[aria-pressed="true"] strong');
+            if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
+            const to = document.getElementById('lensWord');
+            from.style.viewTransitionName = 'word';
+            const move = document.startViewTransition(() => {
+                from.style.viewTransitionName = '';
+                to.classList.remove('refocus');
+                to.style.viewTransitionName = 'word';
+                show();
+            });
+            // Never wait on a browser that doesn't say when it's done.
+            await Promise.race([move.finished.catch(() => {}), new Promise(done => setTimeout(done, 1500))]);
+            to.style.viewTransitionName = '';
         }
 
         let asked = {}; // what this check-in has already counted
@@ -1479,6 +1523,9 @@
             document.getElementById('progressLabel').textContent = steps[index][1];
             document.getElementById('progressFill').style.width = ((index + within + 0.2) / steps.length) * 100 + '%';
         }
+
+        // The shape swells a little as the student writes.
+        document.getElementById('journalingTextarea').addEventListener('input', () => lensShape && lensShape.pulse(0.35));
 
         // Number keys answer the quick questions.
         document.addEventListener('keydown', (event) => {

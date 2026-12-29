@@ -6,7 +6,7 @@
 /* Steps slide in from the way the student is going. Support lines don't. */
 .flow .step.active > :not(#initialOptionsGrid, .help-panel, :has(.help-panel)) { animation: slide-in 0.45s var(--settle); }
 .flow .step.active > .refocus:not(:has(.help-panel)) { animation: slide-in 0.45s var(--settle), focus-in 0.45s ease-out; }
-#nextInitialBtn:not(:disabled), #lockButton:not(:disabled) { animation: ready 0.4s ease-out; }
+#nextInitialBtn:not(:disabled), #nextJournalingBtn.primary, #lockButton:not(:disabled) { animation: ready 0.4s ease-out; }
 
 /* ---- Hero ---- */
 .hero {
@@ -303,6 +303,17 @@ body:is([data-picking], :not([data-step="welcomeStep"], [data-step="resultsStep"
 .start-word .word-chip strong { font-size: 2.4rem; }
 .start-word .word-chip span { font-size: 1.2rem; }
 .start-word .word-chip .closest { background: var(--mood); }
+.start-word .closest i { font-style: normal; }
+/* Quiet once another word is chosen, so that one stands out. */
+.start-word .closest, .start-shape { transition: background-color 0.3s, opacity 0.3s; }
+#wordLadder:has([aria-pressed="true"]) .start-word .word-chip:not([aria-pressed="true"]) .closest { background: var(--ground); }
+#wordLadder:has([aria-pressed="true"]) .start-word .word-chip:not([aria-pressed="true"]) .start-shape { opacity: 0.35; }
+/* It carries the shape from the check-in, which comes into focus when it's picked. */
+.start-word .word-chip { position: relative; padding-right: clamp(120px, 24vw, 320px); }
+.start-shape { position: absolute; inset: 0 clamp(16px, 4vw, 64px) 0 auto; display: grid; align-items: center; width: clamp(92px, 13vw, 150px); color: var(--mood) !important; pointer-events: none; }
+/* The word to start with comes in first, then the others. */
+.start-word { animation: rise-in 0.5s var(--settle) backwards; }
+.start-word ~ * { animation: rise-in 0.5s 0.22s var(--settle) backwards; }
 .or-one { margin: 32px 0 16px; font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.03em; }
 .or-one + h4 { margin-top: 0 !important; }
 .ai-help { margin-top: 28px; }
@@ -443,7 +454,10 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
     .lock-bar { box-shadow: 0 0 0 5px var(--ground), 0 40px 0 5px var(--ground); } /* no words peeking out underneath */
     .lock-bar:has(#lockButton:disabled) { flex-direction: row; align-items: center; gap: 8px; padding: 0 6px 0 18px; text-align: left; }
     .lock-bar:has(#lockButton:disabled) p { white-space: nowrap; }
+    /* Beside the word itself, so the meaning and example keep the full width. */
     .start-word .word-chip { padding: 16px 18px; }
+    .start-word .closest i { display: none; }
+    .start-shape { inset: 12px 16px auto auto; width: 76px; }
     .start-word .word-chip strong { font-size: 2rem; }
     .or-one { margin: 22px 0 10px; font-size: 1.3rem; }
     .lock-bar .btn { animation: rise-in 0.35s var(--settle); }

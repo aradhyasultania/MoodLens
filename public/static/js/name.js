@@ -318,7 +318,7 @@
             suggestWords();
         }
         // Support lines come first, so nothing pops up over them.
-        if (level === 'none') Ask.askClarity(asked);
+        if (level === 'none') Ask.askClarity(asked, mood(feeling.mood).colour);
     }
 
     // ---- Breathing with the shape: two short breaths in, one long breath out ----

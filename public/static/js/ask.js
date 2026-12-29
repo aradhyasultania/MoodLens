@@ -41,22 +41,26 @@
     // Right after locking in. Both ratings count together, as one step, so nothing is
     // counted if they close it. They aren't kept. `state` lasts for one check-in, so
     // trying another word doesn't count twice.
-    function askClarity(state) {
+    // `colour` is the word's mood colour, for the shapes beside the answers.
+    function askClarity(state, colour) {
         if (state.clarityCounted) return;
         const sheet = document.getElementById('claritySheet');
         const done = document.getElementById('clarityDone');
         const title = document.getElementById('clarityTitle');
-        const end = document.getElementById('clarityEnd');
+        const back = document.getElementById('clarityBack');
         const rating = {};
         // One question at a time: before, then now.
         const QUESTIONS = {
             clarityBefore: 'Before this check-in, how well did you know what you were feeling?',
-            clarityNow: 'How well do you know now?'
+            clarityNow: 'And now, how well do you know what you’re feeling?'
         };
         const show = (id) => {
             Object.keys(QUESTIONS).forEach(q => { document.getElementById(q).hidden = q !== id; });
             title.textContent = QUESTIONS[id];
-            end.hidden = id === 'clarityBefore';
+            // The row keeps its place, so the answers don't jump between the two.
+            const first = id === 'clarityBefore';
+            document.getElementById('clarityCount').hidden = !first;
+            back.hidden = done.hidden = first;
         };
         Object.keys(QUESTIONS).forEach((id) => {
             const box = document.getElementById(id);
@@ -67,10 +71,18 @@
                 if (id === 'clarityBefore') setTimeout(() => { show('clarityNow'); title.focus(); }, 300);
             });
             box.querySelector('.ask-title').remove();
+            // Each answer shows itself: a shape that goes from blurry to clear.
+            box.querySelectorAll('.chip').forEach((chip, i) => {
+                const shape = document.createElement('span');
+                shape.className = `clear-shape mood-${colour || 'grey'}`;
+                shape.style.filter = `blur(${[6, 4, 2.4, 1, 0][i]}px)`;
+                shape.innerHTML = window.MoodLensShape.shapeSVG({ energy_level: 'moderate' });
+                chip.prepend(shape);
+            });
             box.querySelector('.chips').setAttribute('aria-labelledby', 'clarityTitle');
         });
         done.disabled = true;
-        document.getElementById('clarityBack').onclick = () => { show('clarityBefore'); title.focus(); };
+        back.onclick = () => { show('clarityBefore'); title.focus(); };
         showStep('clarity');
         show('clarityBefore');
         done.onclick = () => {
