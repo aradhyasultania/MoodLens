@@ -31,6 +31,7 @@
         const sum = {};
         rows.forEach(({ step, total }) => { sum[step] = (sum[step] || 0) + total; });
         const n = (step) => sum[step] || 0;
+        // `since` is left out for steps that only matter before that day.
         const byDate = (before, since) => rows.reduce((all, { day, step, total }) => all + (step === (day < DETAILED ? before : since) ? total : 0), 0);
         // How many check-ins reached each step, and stopped there.
         const path = (steps) => steps.map(([step, label], i) => {
@@ -58,6 +59,8 @@
             stuck: { fit: n('stuck_fit'), unsure: n('stuck_unsure'), meaning: n('stuck_meaning'), many: n('stuck_many'), skip: n('stuck_skip') },
             allWords: n('words_more'),
             newPeople: byDate('first_check_in', 'new_person'), returned: byDate('returned', 'back_person'),
+            // Before each step was counted, only the start and the end were.
+            earlier: { started: byDate('started'), finished: byDate('finished'), lockedIn: byDate('locked_in') },
             clarity, people: n('first_check_in'), cameBack: n('came_back'),
             started: n('started'), finished: n('finished'), lockedIn: n('locked_in'), named: n('named'),
             checkIns: n('finished') + n('named'),
@@ -68,9 +71,8 @@
         };
     }
 
-    // The figures in the order they answer: who came, how far they got, did it help.
+    // The rest of the figures, kept under “More details”.
     function groups(t, accounts) {
-        const step = (name) => t.guided[GUIDED.findIndex(([id]) => id === name)].all;
         const question = (text, answers, when) => [text, percent(answers.good, answers.all),
             `${answers.all ? `${answers.yes} yes, ${answers.partly} a little, ${answers.no} not really.` : 'No answers yet.'} ${when}`];
         return [
@@ -81,23 +83,10 @@
                 ['Came back after a week', t.cameBack, 'Finished a check-in 7 or more days after their first. Each person counts once.'],
                 ['Accounts', accounts, 'Signed up, not counting you. This one is always all time.']
             ]],
-            ['How far people get', 'The check-in with questions, from start to end. A big drop shows where people leave.', [
-                ['1. Started', t.started, 'Opened the first question.'],
-                ['2. Finished', t.finished, `Answered the questions and saw their words. That’s ${percent(t.finished, t.started)} of check-ins started.`],
-                ['3. Locked in a word', t.lockedIn, `Chose the word that fits. That’s ${percent(t.lockedIn, t.finished)} of check-ins finished.`]
-            ]],
-            ['Why don’t people pick a word?', 'About check-ins that got as far as the words. Counted since December 29, 2026.', [
-                ['Left without tapping a word', step('words').at ? `${step('words').left} of ${step('words').at}` : '–', 'They saw the words and didn’t try any.'],
-                ['Tapped a word, didn’t lock it in', step('tap').at ? `${step('tap').left} of ${step('tap').at}` : '–', 'They may have missed the button, or changed their mind.'],
-                ['Opened the full list', t.allWords, 'The suggested words may not have fit.'],
-                ['Said what was hard', Object.values(t.stuck).reduce((a, b) => a + b), `${t.stuck.fit} none fit, ${t.stuck.unsure} not sure how they feel, ${t.stuck.meaning} didn’t know what some mean, ${t.stuck.many} too many, ${t.stuck.skip} would rather not. From “Can’t pick one?” under the words.`]
-            ]],
             ['Do people know their feelings better?', 'After locking in a word, people rate how well they knew what they were feeling, from 1 (no idea) to 5 (exactly). They can skip it.', [
-                ['Rating went up', t.clarity.all ? `${t.clarity.up} of ${t.clarity.all}` : '–',
-                    t.clarity.all ? `${percent(t.clarity.up, t.clarity.all)} of rated check-ins. ${t.clarity.same} stayed the same, ${t.clarity.down} went down.` : 'No ratings yet.'],
                 ['Before the check-in', average(t.clarity.before, t.clarity.all), 'The average rating, out of 5.'],
                 ['Now', average(t.clarity.now, t.clarity.all), 'The average right after, out of 5.'],
-                ['Change', change(t.clarity), 'Now minus before.']
+                ['Change', change(t.clarity), `Now minus before. ${t.clarity.up} went up, ${t.clarity.same} stayed the same, ${t.clarity.down} went down.`]
             ]],
             ['Is it helping?', 'Each percentage is the share of answers that were “Yes” or “A little”. People can skip these questions.', [
                 question('Did the action help?', t.action, 'Asked after someone tries a suggested action.'),
@@ -113,13 +102,47 @@
         ];
     }
 
+    // Four signs that MoodLens is doing its job: [sign, how many, out of how many, target %, what it counts].
+    // The targets are starting guesses.
+    const signs = (t) => [
+        ['They get through it', t.finished, t.started, 75, 'Check-ins started that reached the words.'],
+        ['They find a word that fits', t.lockedIn, t.finished, 70, 'Check-ins that reached the words and locked one in.'],
+        ['They can name it more clearly', t.clarity.up, t.clarity.all, 60, 'Rated check-ins where people knew their feeling better at the end.'],
+        ['They come back', t.returned, t.newPeople, 0, 'People who started again an hour or more after their first check-in.']
+    ];
+
+    function verdict(part, whole, target) {
+        if (!whole) return 'Nothing counted yet.';
+        if (whole < ENOUGH) return `Too early to tell: ${whole} so far, wait for ${ENOUGH}.`;
+        const share = percent(part, whole);
+        if (!target) return `${share}. No target yet.`;
+        return `${share}. ${part / whole * 100 >= target ? 'On target' : 'Below target'} (${target}%).`;
+    }
+
     // Where the most check-ins stop.
     function biggestDrop(path) {
         const worst = path.reduce((a, b) => b.all.left > a.all.left || (b.all.left === a.all.left && b.all.at < a.all.at) ? b : a);
-        if (!path[0].all.at) return 'Nothing counted for these dates yet.';
-        if (!worst.all.left) return 'Nobody has left partway.';
+        if (!path[0].all.at) return 'No check-ins counted step by step for these dates yet.';
+        if (!worst.all.left) return 'Nobody has stopped partway.';
         return `Biggest drop: ${worst.label}. ${worst.all.left} of the ${worst.all.at} who got there went no further.`;
     }
+
+    // Why people who see the words don’t lock one in: what they did, then what they said.
+    function whyNoWord(t) {
+        const [words, tap, lock] = ['words', 'tap', 'lock'].map(name => t.guided[GUIDED.findIndex(([id]) => id === name)].all);
+        return {
+            summary: words.at ? `${words.at} saw the words and ${lock.at} locked one in.` : 'No check-ins have reached the words since December 29, 2026, when we started counting each step.',
+            did: [['Left without tapping a word', words.left], ['Tapped a word but didn’t lock it in', tap.left], ['Opened the full list of words', t.allWords]],
+            said: [['None of the words fit', t.stuck.fit], ['Not sure how they feel', t.stuck.unsure], ['Didn’t know what some words mean', t.stuck.meaning],
+                ['Too many words', t.stuck.many], ['Would rather not choose', t.stuck.skip]]
+        };
+    }
+
+    // What the days before each step was counted can still say.
+    const earlierStops = ({ started, finished }) => started
+        ? `Before December 29, 2026, ${started - finished} of ${started} check-ins stopped before the words. Those days didn’t count which step, so that can’t be recovered.` : '';
+    const earlierWords = ({ finished, lockedIn }) => finished
+        ? `Before December 29, 2026, ${lockedIn} of ${finished} check-ins that reached the words locked one in. Choosing a word was optional until December 23, and nobody was asked why they left.` : '';
 
     // One line that is true as written, or why it's too early for one.
     function resumeLine(t) {
@@ -133,7 +156,7 @@
     }
 
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = { addUp, groups, resumeLine, biggestDrop, GUIDED, NAMING };
+        module.exports = { addUp, groups, signs, verdict, whyNoWord, earlierStops, earlierWords, resumeLine, biggestDrop, GUIDED, NAMING };
         return;
     }
 
@@ -158,18 +181,41 @@
         // The database's days are New York days.
         const from = new Date(Date.now() - (days - 1) * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
         const rows = days ? data.days.filter(r => r.day >= from) : data.days;
-        $('figures').replaceChildren(...groups(addUp(rows), data.accounts).flatMap(([title, about, figures]) => {
+        const totals = addUp(rows);
+        const boxes = (figures) => figures.map(([name, value, ...notes]) => {
+            const box = document.createElement('div');
+            box.append(make('dt', name), make('dd', value), ...notes.map(note => make('p', note)));
+            return box;
+        });
+        $('signs').replaceChildren(...boxes(signs(totals).map(([name, part, whole, target, what]) =>
+            [name, whole ? `${part} of ${whole}` : '–', verdict(part, whole, target), what])));
+
+        // One row for each step, with a bar for how many got there.
+        const most = totals.guided[0].all.at;
+        $('steps').replaceChildren(...(most ? totals.guided : []).map(({ label, last, all }) => {
+            const item = document.createElement('li');
+            const bar = Object.assign(document.createElement('i'), { className: 'step-bar' });
+            bar.style.width = `${all.at / most * 100}%`;
+            item.append(make('b', label), make('span', last ? `${all.at} got here` : `${all.at} got here, ${all.left ? `${all.left} stopped` : 'none stopped'}`), bar);
+            return item;
+        }));
+        $('earlierStops').textContent = earlierStops(totals.earlier);
+
+        const why = whyNoWord(totals);
+        $('whySummary').textContent = why.summary;
+        $('whyTables').hidden = ![...why.did, ...why.said].some(([, n]) => n);
+        const counts = (table, title, lines) => fill($(table), title, lines, { 'Check-ins': n => n });
+        counts('whyDid', 'What they did', why.did);
+        counts('whySaid', 'What they said', why.said);
+        $('earlierWords').textContent = earlierWords(totals.earlier);
+
+        $('figures').replaceChildren(...groups(totals, data.accounts).flatMap(([title, about, figures]) => {
             const list = document.createElement('dl');
             list.className = 'figures';
-            list.append(...figures.map(([name, value, note]) => {
-                const box = document.createElement('div');
-                box.append(make('dt', name), make('dd', value), make('p', note));
-                return box;
-            }));
-            return [Object.assign(make('h2', title), { className: 'section-title' }), make('p', about), list];
+            list.append(...boxes(figures));
+            return [make('h3', title), make('p', about), list];
         }));
 
-        const totals = addUp(rows);
         const left = ({ at, left }, last) => last || !at ? '–' : `${left} of ${at}`;
         [['guided', 'Guided'], ['naming', 'Naming']].forEach(([kind, id]) => {
             $(`drop${id}`).textContent = biggestDrop(totals[kind]);
@@ -208,7 +254,7 @@
             return;
         }
         $('resume').textContent = resumeLine(addUp(data.days));
-        $('status').textContent = 'How many people use MoodLens, and whether it helps them. Only you can see this page.';
+        $('status').textContent = 'Is MoodLens doing its job, and where do people stop? Only you can see this page.';
         $('numbers').hidden = false;
         show(0);
     }
