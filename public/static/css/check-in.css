@@ -229,6 +229,11 @@ body { --edge: max(var(--gutter), calc((100% - 1600px) / 2)); --gap: clamp(72px,
 #initialOptionsGrid .choices + .choices { margin-top: 40px; }
 /* Nine short answers fit side by side. */
 .choices[data-id="topic"] { grid-template-columns: repeat(3, 1fr); }
+/* Side by side they lift instead of sliding into the next one. */
+@media (hover: hover) {
+    .choices[data-id="topic"] .choice:hover { transform: translateY(-3px); }
+    .choices[data-id="topic"] .choice:hover::after { inset: 0 0 -8px; }
+}
 
 /* ---- Sign-in question: two equal choices ---- */
 #signInSheet p { margin-top: 14px; }
