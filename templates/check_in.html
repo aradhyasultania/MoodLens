@@ -43,7 +43,7 @@
                 <ol class="how">
                     <li><div class="how-shape" data-soft="4" data-answers='{"overall":"bad"}'></div><h3>Answer four questions</h3><p>How you feel, your energy, what it’s about, and the line that sounds like you. Your answers draw the shape.</p>
                         <div class="demo demo-pills" aria-hidden="true"><span>Bad</span><span>A lot</span><span>Classes</span></div></li>
-                    <li><div class="how-shape" data-soft="2.3" data-answers='{"overall":"bad","energy_level":"high"}'></div><h3>Write a little</h3><p>Two short questions that follow from your answers. Leave either one blank.</p>
+                    <li><div class="how-shape" data-soft="2.3" data-answers='{"overall":"bad","energy_level":"high"}'></div><h3>Write a little</h3><p>Two short questions that follow from your answers. Skip either one.</p>
                         <div class="demo demo-note" aria-hidden="true"><span>Two papers due Friday.</span></div></li>
                     <li><div class="how-shape" data-soft="1.1" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Add your voice or face</h3><p>Optional. Your body sometimes says something your words don’t.</p>
                         <div class="demo demo-voice" aria-hidden="true">{% for i in range(22) %}<i style="--n: {{ (i * 37) % 23 }}"></i>{% endfor %}</div></li>
@@ -156,9 +156,9 @@
         <!-- Journaling Step -->
         <section class="step" id="journalingStep">
             <label class="prompt" id="journalingQuestion" for="journalingTextarea"></label>
-            <textarea class="textarea" id="journalingTextarea" placeholder="Type your thoughts here..."></textarea>
+            <p class="lead" id="journalingNote">You can skip this. Writing a little helps MoodLens suggest closer words.</p>
+            <textarea class="textarea" id="journalingTextarea" aria-describedby="journalingNote" placeholder="Type your thoughts here..."></textarea>
             <div id="journalingHelp"></div>
-            <p class="small" style="margin-top: 12px;">Write as much or as little as you like. You can leave it blank.</p>
             <div class="actions">
                 <button class="btn quiet" id="prevJournalingBtn" onclick="previousJournalingQuestion()" disabled>Back</button>
                 <button class="btn primary" id="nextJournalingBtn" onclick="nextJournalingQuestion()" disabled>Continue</button>
@@ -168,12 +168,12 @@
         <!-- Voice Analysis Step -->
         <section class="step" id="voiceStep" aria-labelledby="voiceTitle">
             <h1 class="prompt" id="voiceTitle">Say a line out loud, if you like</h1>
-            <p class="lead">MoodLens listens to how you say it, not the words, and compares it with your usual voice. The recording never leaves this device.</p>
+            <p class="lead">MoodLens listens to how you sound, not what you say. The recording never leaves this device.</p>
             <div id="voicePromptsContainer">
                 <!-- Voice prompts will be loaded here -->
             </div>
             <div class="actions">
-                <button class="btn quiet" onclick="skipVoiceAnalysis()">Skip this</button>
+                <button class="btn skip" onclick="skipVoiceAnalysis()">Skip</button>
                 <button class="btn primary" id="continueFromVoiceBtn" onclick="continueFromVoice()" disabled>Continue</button>
             </div>
         </section>
@@ -181,7 +181,7 @@
         <!-- Optional Face Capture -->
         <section class="step" id="faceStep" aria-labelledby="faceTitle">
             <h1 class="prompt" id="faceTitle">Show your face, if you like</h1>
-            <p class="lead">Center your face in the circle and look at the camera for a couple of seconds. The image is read on this device and never uploaded or saved.</p>
+            <p class="lead">Look at the camera for a couple of seconds. The image is read on this device and never uploaded or saved.</p>
             <div class="camera">
                 <div class="camera-video-wrapper" style="display: none;">
                     <video id="cameraPreview" autoplay playsinline muted></video>
@@ -190,13 +190,13 @@
                 <img id="capturedImage" class="camera-preview" style="display: none;" alt="Your captured frame">
                 <div id="faceStatus" class="status" aria-live="polite" style="text-align: center;"></div>
                 <div class="camera-buttons">
-                    <button class="btn" id="startCameraBtn" onclick="startCamera()">Turn on camera</button>
-                    <button class="btn" id="captureBtn" onclick="capturePhoto()" style="display: none;">Read my expression</button>
+                    <button class="btn primary" id="startCameraBtn" onclick="startCamera()">Turn on camera</button>
+                    <button class="btn primary" id="captureBtn" onclick="capturePhoto()" style="display: none;">Read my expression</button>
                     <button class="btn" id="retakeBtn" onclick="retakePhoto()" style="display: none;">Try again</button>
                 </div>
             </div>
             <div class="actions">
-                <button class="btn quiet" onclick="skipFaceCapture()">Skip this</button>
+                <button class="btn skip" onclick="skipFaceCapture()">Skip</button>
                 <button class="btn primary" id="continueFromFaceBtn" onclick="continueFromFace()" disabled>Continue</button>
             </div>
         </section>
@@ -362,11 +362,6 @@
             document.getElementById('lensNote').hidden = answered > 0 || step !== 'initialQuestionsStep';
         }
 
-        // Pointing at an answer shows what it would do to the shape.
-        function previewOption(id, value) {
-            if (lensShape) lensShape.set(value ? { ...initialResponses, [id]: value } : initialResponses);
-        }
-
         function setLensMood(mood) {
             window.MoodLensShape.bloom(document.getElementById('lens'), mood ? MOOD_COLOUR[mood] || 'grey' : 'none');
         }
@@ -452,8 +447,6 @@
                 row.setAttribute('aria-checked', String(initialResponses[id] === option.value));
                 row.textContent = option.text;
                 row.onclick = () => selectInitialOption(id, option.value, row);
-                row.onpointerenter = row.onfocus = () => previewOption(id, option.value);
-                row.onpointerleave = row.onblur = () => previewOption(id, null);
                 list.append(row);
             });
             return list;
@@ -534,6 +527,7 @@
         document.getElementById('journalingTextarea').addEventListener('input', (event) => {
             journalingResponses[journalingPrompts[currentJournalingQuestion].id] = event.target.value;
             watchWriting('journalingHelp');
+            updateJournalingNavigation();
         });
 
         function showJournalingQuestion(index) {
@@ -580,7 +574,12 @@
 
         function updateJournalingNavigation() {
             document.getElementById('prevJournalingBtn').disabled = currentJournalingQuestion === 0;
-            document.getElementById('nextJournalingBtn').disabled = false; // Always allow next
+            // One button moves on, and it says what that means: nothing written is a skip.
+            const next = document.getElementById('nextJournalingBtn');
+            const written = Boolean(document.getElementById('journalingTextarea').value.trim());
+            next.disabled = false;
+            next.textContent = written ? 'Continue' : 'Skip this question';
+            next.classList.toggle('primary', written);
         }
 
         async function showVoiceAnalysis() {
@@ -611,9 +610,9 @@
             const container = document.getElementById('voicePromptsContainer');
             container.innerHTML = `
                 <div class="voice-line">“${escapeHTML(prompt.text)}”</div>
-                <p class="small">Line ${index + 1} of ${voicePrompts.length}. ${escapeHTML(prompt.instruction)}</p>
+                <p class="small">${escapeHTML(prompt.instruction)} One line is enough.</p>
                 <div class="voice-controls">
-                    <button class="btn" id="recordBtn" onclick="toggleRecording()">Start recording</button>
+                    <button class="btn primary" id="recordBtn" onclick="toggleRecording()">Start recording</button>
                     <button class="btn" id="playBtn" onclick="playRecording()" style="display: none;">Play back</button>
                     <button class="btn" id="nextVoiceBtn" onclick="nextVoicePrompt()" style="display: none;">Next line</button>
                 </div>
@@ -698,6 +697,7 @@
 
                 const btn = document.getElementById('recordBtn');
                 btn.textContent = 'Stop recording';
+                btn.classList.remove('primary');
                 btn.classList.add('recording');
                 setRecordingStatus('Recording… speak for 3–5 seconds.', 'var(--ink)');
 
@@ -817,7 +817,7 @@
 
                 // Start downloading the model while the student gets ready.
                 window.MoodLensFace.loadFaceModel(faceModelProgress)
-                    .then(() => setFaceStatus('Ready when you are.'))
+                    .then(() => setFaceStatus('Ready. Center your face in the circle.'))
                     .catch(err => {
                         console.error('Face model error:', err);
                         setFaceStatus("Face analysis couldn't load (check your connection). You can skip this step.");
@@ -1086,13 +1086,12 @@
         function showResults(result) {
             showStep('resultsStep');
 
-            const why = [clarityText(result.analysis_details && result.analysis_details.confidence_level)];
+            const leaning = [result.emotion, result.also_possible].filter(Boolean)
+                .map(mood => moodLabel(mood, result).toLowerCase()).join(', or maybe ');
+            const why = [`Your answers lean toward ${leaning}.`, clarityText(result.analysis_details && result.analysis_details.confidence_level)];
             if (result.indicators.length) {
                 why.push(`What pointed this way: ${result.indicators.join(', ')}.`);
             }
-
-            const leaning = [result.emotion, result.also_possible].filter(Boolean)
-                .map(mood => moodLabel(mood, result).toLowerCase()).join(', or maybe ');
 
             const about = [
                 faceReflectionHTML(result.face_reflection),
@@ -1105,10 +1104,9 @@
                 <div id="resultHelp">${crisisBannerHTML(result)}</div>
                 <div id="pickWord">
                     <h1 class="prompt">Which word fits best?</h1>
-                    <p class="section-note">Your answers lean toward ${escapeHTML(leaning)}. An exact word tells you more.</p>
+                    <p class="section-note">Every word has an example. Tap the one that sounds most like you.</p>
                     <div id="wordLadder"></div>
                     <div id="aiWords" aria-live="polite"></div>
-                    <button type="button" class="btn quiet" id="stuckButton" onclick="MoodLensAsk.askStuck(asked, showAllWords)">Can’t pick one?</button>
                     <details class="why">
                         <summary>Why these words?</summary>
                         <p>${escapeHTML(why.join(' '))}</p>
@@ -1118,7 +1116,8 @@
                             <button type="button" class="switch" role="switch" id="ai" aria-checked="${aiOn()}" aria-labelledby="aiTitle" onclick="switchAi()"></button></div>` : ''}
                     </details>
                     <div class="lock-bar">
-                        <p id="lockHint" aria-live="polite">Tap the word that fits best.</p>
+                        <p id="lockHint" aria-live="polite">Tap the word that fits.</p>
+                        <button type="button" class="btn quiet" id="stuckButton" onclick="MoodLensAsk.askStuck(asked, showAllWords)">Can’t pick one?</button>
                         <button class="btn" id="lockButton" onclick="lockWord()" disabled>Lock in your word</button>
                     </div>
                 </div>
@@ -1196,7 +1195,7 @@
         function wordChipHTML(item) {
             const times = usedWords[item.word];
             const used = item.word === usualWord ? '<em>You often pick this for a check-in like this one</em>' : times ? `<em>You’ve used this ${times === 1 ? 'once' : `${times} times`}</em>` : '';
-            const closest = item.word === closestWord ? '<em class="closest">Maybe closest to what you said</em>' : '';
+            const closest = item.word === closestWord ? '<em class="closest">Start here: closest to your answers</em>' : '';
             return `<button class="word-chip" aria-pressed="false" data-word="${escapeHTML(item.word)}"
                         onclick="chooseWord(this.dataset.word)"><strong>${escapeHTML(item.word)}</strong><span>${escapeHTML(item.hint)}</span><small>${escapeHTML(item.example)}</small>${closest}${used}</button>`;
         }
@@ -1229,10 +1228,16 @@
             const rest = [...likely, ...others].map(m => ({ ...m, words: Object.keys(WORDS)
                 .filter(word => WORDS[word].mood === m.mood && !shown.includes(word))
                 .map(word => ({ ...WORDS[word], word })) })).filter(m => m.words.length);
+            // The closest word leads, on its own. The rest follow as the other choices.
+            const start = likely.find(m => m.words.some(w => w.word === closestWord));
+            const startHTML = start ? `<div class="start-word mood-${MOOD_COLOUR[start.mood] || 'grey'}">${wordChipHTML(start.words.find(w => w.word === closestWord))}</div>` : '';
+            likely.forEach(m => { m.words = m.words.filter(w => w.word !== closestWord); });
             const groupHTML = (m) => `
                 <h4>${moodDot(m.mood)} ${escapeHTML(m.label)}</h4>
                 <div class="word-grid">${m.words.map(wordChipHTML).join('')}</div>`;
             container.innerHTML = `
+                ${startHTML}
+                <h3 class="or-one">${start ? 'Or is it one of these?' : 'Is it one of these?'}</h3>
                 ${likely.length > 1 ? likely.map(groupHTML).join('') : `<div class="word-grid">${likely[0].words.map(wordChipHTML).join('')}</div>`}
                 <details class="other-moods" ontoggle="countAllWords()">
                     <summary>None of these fit? See the rest of the {{ word_count }} words</summary>
@@ -1442,8 +1447,8 @@
             voicePlayback = {};
             capturedImage = null;
             faceSignals = null;
-            
-            // Reset UI
+            document.getElementById('continueFromVoiceBtn').disabled = true;
+            document.getElementById('continueFromFaceBtn').disabled = true;
             
             // Start over
             showStep('welcomeStep');
@@ -1457,7 +1462,7 @@
         function updateProgress() {
             const steps = [
                 ['initialQuestionsStep', `Question ${currentInitialQuestion + 1} of ${initialQuestions.length}`],
-                ['journalingStep', `Write a little, ${currentJournalingQuestion + 1} of ${journalingPrompts.length}`],
+                ['journalingStep', `Write a little, optional (${currentJournalingQuestion + 1} of ${journalingPrompts.length})`],
                 ['voiceStep', 'Voice, optional'],
                 ['faceStep', 'Face, optional'],
                 ['analysisStep', 'Your word']
@@ -1474,9 +1479,6 @@
             document.getElementById('progressLabel').textContent = steps[index][1];
             document.getElementById('progressFill').style.width = ((index + within + 0.2) / steps.length) * 100 + '%';
         }
-
-        // The shape swells a little as the student writes.
-        document.getElementById('journalingTextarea').addEventListener('input', () => lensShape && lensShape.pulse(0.35));
 
         // Number keys answer the quick questions.
         document.addEventListener('keydown', (event) => {

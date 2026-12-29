@@ -240,6 +240,13 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
 .lens-note { position: absolute; inset: auto 32px 32px; text-align: center; }
 
 .prompt { display: block; }
+/* The optional steps offer one way on: Skip, until there's something to continue with. */
+.actions .btn:is(.skip, #nextJournalingBtn) { min-width: min(200px, 50%); margin-left: auto; }
+.actions #prevJournalingBtn:disabled, .actions .skip + .btn:disabled, .actions .skip:has(+ .btn:not(:disabled)) { display: none; }
+#journalingNote { margin-bottom: 20px; }
+/* Nothing leads away in the middle of a check-in. The logo and Get help now stay. */
+body:is([data-picking], :not([data-step="welcomeStep"], [data-step="resultsStep"])) :is(.tabs, .settings-link) { display: none; }
+body:is([data-picking], :not([data-step="welcomeStep"], [data-step="resultsStep"])) .help-link { margin-left: auto; }
 .status { min-height: 1.5em; margin-top: 14px; }
 
 .voice-line { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.025em; padding: 28px; margin-bottom: 14px; background: var(--surface); border-radius: var(--radius); }
@@ -286,11 +293,18 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
     border-radius: var(--radius);
     cursor: pointer;
 }
-.word-chip strong { font-size: 1.6rem; letter-spacing: -0.035em; line-height: 1.1; }
+.word-chip strong { padding-bottom: 0.1em; font-size: 1.6rem; letter-spacing: -0.035em; line-height: 1.1; }
 .word-chip small { margin-top: 4px; font-size: 1rem; color: var(--muted); }
 .word-chip em { font-style: normal; font-weight: 600; }
 .word-chip .closest { order: -1; align-self: flex-start; padding: 3px 12px; margin-bottom: 6px; font-size: 1rem; color: var(--ink); background: var(--ground); border-radius: 999px; }
 .word-chip small { --on-fill: #D8D6E0; }
+/* The word to start with has a line of its own, and a tag in its mood's colour. */
+.start-word .word-chip { width: 100%; padding: 22px 24px; }
+.start-word .word-chip strong { font-size: 2.4rem; }
+.start-word .word-chip span { font-size: 1.2rem; }
+.start-word .word-chip .closest { background: var(--mood); }
+.or-one { margin: 32px 0 16px; font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.03em; }
+.or-one + h4 { margin-top: 0 !important; }
 .ai-help { margin-top: 28px; }
 #aiWords { margin-top: 16px; }
 .locked-word { padding-top: 0; border-top: 0; }
@@ -320,6 +334,7 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
 body[data-picking] .lens { display: none; }
 body[data-picking] .flow { width: auto; max-width: calc(1160px + 2 * var(--gutter)); margin: 0 auto; padding-top: 24px; }
 body[data-picking] .word-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+body[data-picking] .progress > :not(span) { display: none; }
 body[data-picking] .prompt { margin-bottom: 14px; }
 body[data-picking] .section-note { max-width: none; }
 /* Stays in reach while the student looks through the words. */
@@ -340,12 +355,14 @@ body[data-picking] .section-note { max-width: none; }
     animation: focus-in 0.3s ease-out;
 }
 .lock-bar .btn { --fill: #D3D0DE; --on-fill: var(--ink); flex-shrink: 0; max-width: 100%; color: var(--ink); background: #fff; border-color: #fff; }
-.lock-bar .btn:disabled { opacity: 0.6; }
+/* Until a word is chosen, the bar offers help instead of a button that does nothing. */
+.lock-bar #lockButton:disabled, .lock-bar:has(#lockButton:not(:disabled)) #stuckButton { display: none; }
+.lock-bar #stuckButton { padding-inline: 14px; color: #fff; background: none; border-color: transparent; }
 .lock-bar .btn:focus-visible { outline-color: #fff; }
 
 details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height: 44px; }
 .other-moods { margin-top: 10px; }
-#resultHelp:not(:empty) ~ #pickWord #stuckButton { display: none; } /* nothing opens over the support lines */
+#resultHelp:not(:empty) ~ #pickWord .lock-bar #stuckButton { display: none; } /* nothing opens over the support lines */
 #stuckSheet .ask { margin-top: 0; padding-top: 0; }
 #stuckSheet p { margin: 16px 0; }
 #stuckHelp { font-weight: 600; }
@@ -415,17 +432,20 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
     body[data-picking] .flow { padding-top: 6px; }
     body[data-picking] .progress { margin-bottom: 8px; }
     body[data-picking] .progress > span { margin: 0; font-size: 1rem; }
-    body[data-picking] .progress > :not(span) { display: none; }
     body[data-picking] .prompt { margin-bottom: 6px; }
     body[data-picking] .section-note { margin-bottom: 14px; font-size: 1rem; line-height: 1.35; }
     #wordLadder h4, #aiWords h4 { margin: 14px 0 8px; }
     .word-chip { padding: 12px 16px; gap: 2px; scroll-margin: calc(var(--bar) + 8px) 0 calc(130px + env(safe-area-inset-bottom)); }
     .word-chip strong { font-size: 1.45rem; }
     .word-chip small { margin-top: 2px; }
-    /* The bar shows once a word is chosen, so it doesn't cover the words before that. */
+    /* One slim line until a word is chosen, so it covers as little as possible. */
     .lock-bar { bottom: calc(10px + env(safe-area-inset-bottom)); margin-bottom: calc(10px + env(safe-area-inset-bottom)); }
     .lock-bar { box-shadow: 0 0 0 5px var(--ground), 0 40px 0 5px var(--ground); } /* no words peeking out underneath */
-    .lock-bar:has(.btn:disabled) { opacity: 0; pointer-events: none; animation: none; }
+    .lock-bar:has(#lockButton:disabled) { flex-direction: row; align-items: center; gap: 8px; padding: 0 6px 0 18px; text-align: left; }
+    .lock-bar:has(#lockButton:disabled) p { white-space: nowrap; }
+    .start-word .word-chip { padding: 16px 18px; }
+    .start-word .word-chip strong { font-size: 2rem; }
+    .or-one { margin: 22px 0 10px; font-size: 1.3rem; }
     .lock-bar .btn { animation: rise-in 0.35s var(--settle); }
 }
 @media (max-width: 480px) {
@@ -435,7 +455,7 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
     .demo { grid-column: 2; min-height: 48px; }
     .word-grid { grid-template-columns: 1fr; gap: 8px; }
     .word-chip { min-height: 0; }
-    .lock-bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; text-align: center; }
+    .lock-bar:has(#lockButton:not(:disabled)) { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; text-align: center; }
     .lock-bar p { font-size: 1rem; }
     .hero-actions .btn:not(.quiet) { width: 100%; min-height: 60px; font-size: 1.2rem; }
 }

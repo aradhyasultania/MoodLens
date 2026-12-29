@@ -2,12 +2,12 @@
 <dialog class="sheet" id="claritySheet" aria-labelledby="clarityTitle">
     <div id="clarityStep">
         <div class="sheet-head">
-            <h2 class="section-title" id="clarityTitle">How well did you know what you were feeling?</h2>
-            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
+            <h2 class="section-title" id="clarityTitle" tabindex="-1"></h2>
+            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Skip</button>
         </div>
         <div class="ask scale" id="clarityBefore"></div>
         <div class="ask scale" id="clarityNow"></div>
-        <button type="button" class="btn primary block" id="clarityDone">Done</button>
+        <div class="buttons" id="clarityEnd"><button type="button" class="btn quiet" id="clarityBack">Back</button><button type="button" class="btn primary" id="clarityDone">Done</button></div>
     </div>
     <form id="feedbackStep" hidden>
         <div class="sheet-head">

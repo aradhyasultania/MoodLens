@@ -9,7 +9,7 @@
     const Store = window.MoodLensStore;
     const { countAnswer, countStep, sendFeedback } = window.MoodLensSettings;
     const HELPED = [['Yes', 1], ['A little', 0.5], ['Not really', 0]];
-    const CLARITY = [1, 2, 3, 4, 5].map(n => [String(n), n]);
+    const CLARITY = [['No idea', 1], ['A little', 2], ['Somewhat', 3], ['Mostly', 4], ['Exactly', 5]];
     const HOUR = 60 * 60 * 1000;
 
     // Fill `box` with a question and its answers. `answered` gets each choice.
@@ -45,25 +45,34 @@
         if (state.clarityCounted) return;
         const sheet = document.getElementById('claritySheet');
         const done = document.getElementById('clarityDone');
-        showStep('clarity');
+        const title = document.getElementById('clarityTitle');
+        const end = document.getElementById('clarityEnd');
         const rating = {};
-        done.disabled = true;
-        [['clarityBefore', 'Before this check-in'], ['clarityNow', 'Now']].forEach(([id, when]) => {
+        // One question at a time: before, then now.
+        const QUESTIONS = {
+            clarityBefore: 'Before this check-in, how well did you know what you were feeling?',
+            clarityNow: 'How well do you know now?'
+        };
+        const show = (id) => {
+            Object.keys(QUESTIONS).forEach(q => { document.getElementById(q).hidden = q !== id; });
+            title.textContent = QUESTIONS[id];
+            end.hidden = id === 'clarityBefore';
+        };
+        Object.keys(QUESTIONS).forEach((id) => {
             const box = document.getElementById(id);
-            ask(box, when, CLARITY, null, (value) => {
+            ask(box, id === 'clarityBefore' ? 'Before' : 'Now', CLARITY, null, (value) => {
                 rating[id] = value;
-                done.disabled = !(rating.clarityBefore && rating.clarityNow);
+                done.disabled = !rating.clarityNow;
+                // A beat, so the choice is visible.
+                if (id === 'clarityBefore') setTimeout(() => { show('clarityNow'); title.focus(); }, 300);
             });
-            const [lowest, , , , highest] = box.querySelectorAll('.chip');
-            lowest.setAttribute('aria-label', '1, no idea');
-            highest.setAttribute('aria-label', '5, exactly');
+            box.querySelector('.ask-title').remove();
+            box.querySelector('.chips').setAttribute('aria-labelledby', 'clarityTitle');
         });
-        // Said once, above the numbers both rows line up under.
-        const ends = document.createElement('p');
-        ends.className = 'scale-ends';
-        ends.setAttribute('aria-hidden', 'true');
-        ends.innerHTML = '<span>No idea</span><span>Exactly</span>';
-        document.querySelector('#clarityBefore .chips').before(ends);
+        done.disabled = true;
+        document.getElementById('clarityBack').onclick = () => { show('clarityBefore'); title.focus(); };
+        showStep('clarity');
+        show('clarityBefore');
         done.onclick = () => {
             countStep(`clarity_${rating.clarityBefore}_${rating.clarityNow}`);
             state.clarityCounted = true;
@@ -71,7 +80,7 @@
             else sheet.close();
         };
         sheet.showModal();
-        sheet.querySelector('.chip').focus();
+        title.focus();
     }
 
     // For someone who can't choose a word: what's in the way, and what might help.
