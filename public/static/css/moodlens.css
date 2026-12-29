@@ -38,7 +38,7 @@
     --bar: 72px;
     --settle: cubic-bezier(.2, .8, .2, 1);
     --spring: cubic-bezier(.3, 1.6, .5, 1);
-    --ticks: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 10px);
+    --ticks: linear-gradient(90deg, currentColor 2px, transparent 2px) 0 0 / 10px 100%; /* a repeating gradient leaves gaps in WebKit */
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
