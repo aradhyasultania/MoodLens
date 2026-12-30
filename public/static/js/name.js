@@ -143,7 +143,7 @@
     function narrow() {
         const broad = feeling.word;
         const closer = Object.keys(WORDS).filter(w => WORDS[w].mood === feeling.mood && w !== broad);
-        const base = { colour: colourOf(broad), shape: WORDS[broad].shape, soft: LOOSE, word: broad, note: 'Point at a word to see it come into focus.' };
+        const base = { colour: colourOf(broad), shape: WORDS[broad].shape, soft: LOOSE, word: broad, note: matchMedia('(hover: hover)').matches ? 'Point at a word to see it come into focus.' : 'Tap the word that fits.' };
         step(`
             <h1 class="prompt">${capital(broad)} covers a lot. Which word is closer?</h1>
             <div class="options">${closer.map(w => `<button type="button" class="option-card" data-word="${w}"><b>${w}</b><span>${escapeHTML(WORDS[w].hint)}</span><small>${escapeHTML(WORDS[w].example)}</small></button>`).join('')}</div>

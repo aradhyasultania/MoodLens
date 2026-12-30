@@ -197,6 +197,8 @@
 }
 @media (max-width: 720px) {
     .say-panel, .dial-panel { min-height: calc(100svh - 64px); }
+    /* Near the top, so the suggestions show above the keyboard. */
+    .say { margin-top: 24px; }
     .mood-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
     .mood-grid button { flex-direction: row; align-items: center; justify-content: flex-start; padding: 10px 12px; font-size: 1.05rem; }
     .mood-grid i { flex: none; width: 34px; }
@@ -213,6 +215,12 @@
     .split-main .choice { min-height: 56px; font-size: 1.15rem; }
     /* Before it's saved, the bottom bar would only cover the buttons. */
     .unsaved .tabs { display: none; }
+}
+@media (max-width: 340px) {
+    .dial-panel { min-height: max(600px, calc(100svh - 64px)); } /* room between the word and its meaning */
+    .mood-grid { grid-template-columns: auto auto; } /* "Overwhelmed" needs more than half */
+    .mood-grid button { gap: 6px; padding-inline: 8px; font-size: 0.95rem; }
+    .mood-grid i { width: 26px; }
 }
 @media (max-width: 380px) {
     .tile { gap: 7px; padding: 10px 8px; }

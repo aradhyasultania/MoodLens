@@ -361,6 +361,9 @@ body[data-step="resultsStep"]:not([data-picking]) .lens-shape { width: min(82%, 
     border-radius: 50%;
 }
 .camera-video-wrapper video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The camera, its button and Continue fit on a phone's screen together. */
+@media (max-width: 860px) { .camera-video-wrapper, .camera-preview { width: min(300px, 100%, 40svh); } }
+.camera-buttons, #recordingStatus { scroll-margin-bottom: calc(92px + env(safe-area-inset-bottom)); } /* clear of the Continue bar */
 .camera-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
 #faceStatus:empty { display: none; }
 #faceStatus { margin-bottom: 14px; }
@@ -565,6 +568,12 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
     .lock-bar p { font-size: 1rem; }
     .hero-foot .primary { width: 100%; }
     .hero-lead { margin-bottom: 20px; }
+}
+@media (max-width: 360px) {
+    .exit { min-width: 44px; justify-content: center; }
+    .lock-bar:has(#lockButton:disabled) { gap: 0; padding-left: 14px; }
+    .lock-bar:has(#lockButton:disabled) :is(p, .btn) { font-size: 0.9rem; }
+    .lock-bar #stuckButton { padding-inline: 8px; }
 }
 
 /* A phone held sideways, or a very short window: the word and Start share the first screen. */
