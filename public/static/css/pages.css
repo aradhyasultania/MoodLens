@@ -205,11 +205,18 @@ dialog.tool-sheet[open]:has(.has-figure) { grid-template-rows: auto clamp(150px,
     .pt-top, .pt-two, .empty, .breathe { grid-template-columns: minmax(0, 1fr); }
     .breathe { min-height: 0; }
     .breathe .pace { grid-row: 1; }
-    .pace-shape { width: min(78%, 40vh); }
+    .pace-shape { width: min(78%, 40vh, calc(100svh - 440px)); min-width: 130px; }
     .empty-shape { width: 60%; grid-row: 1; }
     .ground { grid-template-columns: minmax(0, 1fr); }
     .ground button { flex-direction: row; align-items: center; justify-content: flex-start; gap: 20px; aspect-ratio: auto; padding: 14px 20px; }
     .ground b { width: 1em; font-size: 3.4rem; }
+}
+/* On a short phone the breathing button still has to clear the menu at the bottom. */
+@media (max-width: 860px) and (max-height: 600px) {
+    .breathe { gap: 8px; padding-top: calc(var(--bar) + 8px); }
+    .breathe .display { margin-bottom: 10px; font-size: 2.2rem; }
+    .breathe .lead { margin-bottom: 16px; font-size: 1.1rem; }
+    .breathe .btn.primary { min-height: 52px; }
 }
 
 /* ---- Account ---- */
