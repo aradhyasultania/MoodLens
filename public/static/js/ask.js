@@ -76,9 +76,9 @@
             box.querySelectorAll('.chip').forEach((chip, i) => {
                 const shape = document.createElement('span');
                 shape.className = `clear-shape mood-${colour || 'grey'}`;
-                shape.style.filter = `blur(${[6, 4, 2.4, 1, 0][i]}px)`;
-                shape.innerHTML = window.MoodLensShape.shapeSVG({ energy_level: 'moderate' });
                 chip.prepend(shape);
+                // Drawn blurry and held still. A CSS blur left stray lines around it on an iPhone.
+                window.MoodLensShape.live(shape, { energy_level: 'moderate' }, { soft: [15, 10, 6, 2.8, 0][i] }).pause(true);
             });
             box.querySelector('.chips').setAttribute('aria-labelledby', 'clarityTitle');
         });
