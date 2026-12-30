@@ -204,6 +204,23 @@
         focus.observe(holder);
     });
 
+    // ---- The words: a meaning shows only for the word being pointed at or tapped ----
+    document.querySelectorAll('.word-band').forEach(band => {
+        const holder = band.querySelector('.word-shape');
+        holder.innerHTML = Shape.shapeSVG(MOOD_SHAPES[holder.dataset.mood]);
+        const hint = band.querySelector('.word-hint');
+        const words = [...band.querySelectorAll('.word-line button')];
+        const show = (btn) => {
+            words.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+            hint.textContent = btn ? `${btn.textContent.charAt(0).toUpperCase()}${btn.textContent.slice(1)}: ${btn.dataset.hint}` : '';
+        };
+        words.forEach(btn => {
+            btn.addEventListener('click', () => show(btn));
+            btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(btn); });
+        });
+        band.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(null); });
+    });
+
     // ---- The four parts: one shape each, which answers the pointer ----
     document.querySelectorAll('.part').forEach(part => {
         const holder = part.querySelector('i');

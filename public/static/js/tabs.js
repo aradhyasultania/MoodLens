@@ -17,6 +17,12 @@
     }
     window.addEventListener('load', () => setTimeout(() => fetchAhead().catch(() => {}), 1200));
 
+    const root = document.documentElement;
+    document.addEventListener('click', (event) => {
+        if (event.target.closest && event.target.closest('a[href$="/check-in#start"]')) root.classList.add('to-check-in');
+    });
+    window.addEventListener('pageshow', () => root.classList.remove('to-check-in'));
+
     let was = null;
     let timer = 0;
     document.addEventListener('click', (event) => {

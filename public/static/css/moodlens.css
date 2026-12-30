@@ -571,7 +571,8 @@ dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s v
 /* Moving between pages: a quick cross-fade, and the menu's marker slides over. */
 @media (prefers-reduced-motion: no-preference) {
     @view-transition { navigation: auto; }
-    .tabs a[aria-current="page"] { view-transition-name: tab; }
+    /* Starting a check-in hides the menu, so there the marker fades with the page. */
+    :root:not(.to-check-in) .tabs a[aria-current="page"] { view-transition-name: tab; }
     ::view-transition { pointer-events: none; }
     /* Only the new tab's name rides along, so two names never blur together. The
        animations stay on: without them Safari's engine never ends the change. */
