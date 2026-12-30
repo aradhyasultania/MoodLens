@@ -52,7 +52,7 @@ def test_every_word_has_a_complete_card():
 
 
 def test_home_page_counts_the_words_on_the_words_page(client):
-    assert f"{len(WORDS)} words that aren" in client.get("/").get_data(as_text=True)
+    assert f"Look up {len(WORDS)} feelings" in client.get("/").get_data(as_text=True)
 
 
 def test_library_agrees_with_the_word_ladder():
@@ -72,7 +72,7 @@ def test_pages_load(client, path):
 
 
 def test_ai_is_hidden_and_off_without_settings(client):
-    for path in ("/", "/name"):
+    for path in ("/check-in", "/name"):
         page = client.get(path).get_data(as_text=True)
         assert 'data-ai=""' in page and 'id="aiAsk"' not in page
     assert "Let AI read what you write" not in client.get("/account").get_data(as_text=True)

@@ -6,7 +6,7 @@ import pytest
 
 import moodlens_simplified
 
-TABS = ["/", "/words", "/history", "/results"]
+TABS = ["/", "/check-in", "/words", "/history", "/results"]
 
 
 @pytest.fixture

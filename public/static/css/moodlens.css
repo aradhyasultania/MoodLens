@@ -11,6 +11,9 @@
     font-display: swap;
 }
 
+/* Every page lines up with the logo, on wide screens too. */
+body { --edge: max(var(--gutter), calc((100% - 1600px) / 2)); }
+
 :root {
     color-scheme: light;
     --ground: #F1F2F5;
@@ -38,7 +41,7 @@
     --bar: 72px;
     --settle: cubic-bezier(.2, .8, .2, 1);
     --spring: cubic-bezier(.3, 1.6, .5, 1);
-    --ticks: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 10px);
+    --ticks: linear-gradient(90deg, currentColor 2px, transparent 2px) 0 0 / 10px 100%; /* a repeating gradient leaves gaps in WebKit */
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -76,7 +79,7 @@ button { font: inherit; color: inherit; }
     align-items: center;
     gap: 32px;
     height: var(--bar);
-    padding: 0 var(--gutter);
+    padding: 0 var(--edge);
 }
 
 .wordmark {
@@ -98,6 +101,7 @@ button { font: inherit; color: inherit; }
     padding: 0 14px;
     border-radius: 999px;
     font-weight: 500;
+    white-space: nowrap;
     text-decoration: none;
 }
 .tabs a[aria-current="page"] { background: var(--ink); color: #fff; text-decoration: none; }
@@ -140,14 +144,22 @@ button { font: inherit; color: inherit; }
     .topbar { gap: 8px; }
     .settings-link { padding: 0 8px; font-size: 1rem; }
     .help-link { padding: 0 12px; font-size: 1rem; }
-    .tabs a { flex: 1 1 auto; justify-content: center; padding: 0 8px; font-size: 1rem; white-space: nowrap; }
+    .tabs a > span { display: none; } /* "Wellbeing" on its own fits */
+    .tabs a { flex: 1 1 auto; justify-content: center; padding: 0 4px; font-size: 1rem; white-space: nowrap; }
 }
 /* Between phone and desktop the whole bar has to fit on one row. */
-@media (min-width: 721px) and (max-width: 900px) {
+@media (min-width: 721px) and (max-width: 1040px) {
     .topbar { gap: 12px; }
     .tabs { gap: 0; }
-    .tabs a, .settings-link { padding: 0 10px; font-size: 1rem; white-space: nowrap; }
+    .tabs a > span { display: none; }
+    .tabs a, .settings-link { padding: 0 clamp(6px, 1.2vw, 10px); font-size: 1rem; white-space: nowrap; }
     .help-link { padding: 0 14px; font-size: 1rem; }
+}
+@media (min-width: 721px) and (max-width: 800px) {
+    .topbar { gap: 6px; }
+    .tabs a, .settings-link { padding: 0 6px; font-size: 0.95rem; }
+    .help-link { padding: 0 10px; font-size: 0.95rem; }
+    .wordmark { font-size: 1.2rem; }
 }
 @media (max-width: 360px) {
     .topbar { gap: 4px; }
@@ -567,6 +579,8 @@ dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s v
     ::view-transition-new(tab) { width: 100%; height: 100%; opacity: 1 !important; }
     ::view-transition-group(*) { animation-duration: 0.28s; animation-timing-function: var(--settle); }
     ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+    /* The chosen word's trip to the result page is long enough to follow. */
+    ::view-transition-group(word) { animation-duration: 0.6s; }
 }
 
 .footer {
@@ -574,7 +588,7 @@ dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s v
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px 40px;
-    padding: 28px var(--gutter) 36px;
+    padding: 28px var(--edge) 36px;
     border-top: 1px solid var(--line);
 }
 .footer p { text-wrap: balance; }
@@ -587,27 +601,37 @@ dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s v
 .ask { margin: 24px 0; }
 .ask-title { margin-bottom: 12px; font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
 .sheet .ask .chip { --tint: #D9DAE4; background: var(--ground); }
-#tried .chips { animation: rise-in 0.4s var(--settle); }
+#tried .chips { position: relative; animation: rise-in 0.4s var(--settle); }
+.petals { position: absolute; width: 150px; margin: -75px 0 0 -75px; color: var(--mood, var(--mood-grey)); pointer-events: none; animation: petals 1.1s cubic-bezier(.2, .7, .3, 1) both; }
+.petals svg { display: block; }
+@keyframes petals { from { scale: 0.3; rotate: -30deg; opacity: 0.9; } 55% { opacity: 0.7; } to { scale: 1.35; rotate: 12deg; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .petals { display: none; } }
+#tried .chip { position: relative; background: var(--ground); }
+.tried-reply { margin-top: 14px; font-weight: 600; scroll-margin-bottom: 100px; }
+.tried-reply .link { min-height: 0; padding: 0; line-height: inherit; }
+.tried-reply:empty { display: none; }
+.tried-reply.refocus { animation: rise-in 0.45s var(--settle); }
 #clarityDone:not(:disabled) { animation: ready 0.4s ease-out; }
-/* Two ratings read like a small table: what's asked on the left, the same five
-   numbers lined up on the right. On a phone, each label sits above its row. */
+/* Two ratings, one at a time, answered in words. */
 #claritySheet .section-title { margin: 0; line-height: 1.15; text-wrap: balance; }
-#claritySheet .sheet-close { margin-top: -8px; }
-.scale { display: grid; grid-template-columns: 11em minmax(0, 1fr); align-items: center; gap: 8px 12px; margin: 0; }
-.scale .ask-title { grid-area: 2 / 1; margin: 0; }
-.scale .chips { grid-area: 2 / 2; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.scale .chip { min-height: 52px; padding: 0; font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.scale-ends { grid-area: 1 / 2; display: flex; justify-content: space-between; margin: 0; padding-inline: 4px; font-size: 1rem; color: var(--muted); }
-#clarityBefore { margin-top: 28px; }
-#clarityNow { margin-top: 6px; }
-#clarityDone { margin-top: 32px; }
-#feedbackTitle:focus { outline: none; }
+.sheet-x { flex: none; display: grid; place-items: center; width: 44px; margin: -8px -12px 0 0; border-radius: 50%; }
+.sheet-x svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+@media (hover: hover) { .sheet-x:hover { background: var(--ground); } }
+/* A marker line under "Before" and "now", so the two questions aren't mistaken for each other. */
+#clarityTitle mark { padding: 0 0.08em; margin: 0 -0.08em; color: inherit; background: linear-gradient(var(--mood), var(--mood)) 0 100% / 100% 0.26em no-repeat; }
+.scale { margin: 24px 0 0; }
+.scale .chips { display: grid; gap: 8px; }
+.scale .chip { min-height: 52px; padding-inline: 20px; text-align: left; font-size: 1.15rem; font-weight: 600; }
+.scale:not([hidden]) .chips { animation: slide-in 0.4s var(--settle); }
+.scale .chip { display: flex; align-items: center; gap: 14px; }
+.clear-shape { flex: none; width: 34px; color: var(--mood); transition: scale 0.35s var(--spring); }
+.clear-shape svg { display: block; }
+/* The same small pop for every answer, so none of them looks like the right one. */
+[aria-pressed="true"] > .clear-shape { scale: 1.2; }
+#clarityEnd { display: flex; align-items: center; justify-content: space-between; min-height: 54px; margin-top: 20px; }
+#clarityDone { min-width: 50%; }
+#clarityTitle:focus, #feedbackTitle:focus { outline: none; }
 #feedbackText { min-height: 0; margin: 20px 0 12px; padding: 16px 18px; font-size: 1.15rem; background: var(--ground); }
 #feedbackStatus:empty { display: none; }
 #feedbackStatus, #feedbackHelp:not(:empty) { margin-top: 12px; }
 #feedbackStep .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-@media (max-width: 519px) {
-    .scale { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    .scale > * { grid-area: auto !important; }
-    #clarityNow { margin-top: 24px; }
-}

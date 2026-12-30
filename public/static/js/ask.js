@@ -3,13 +3,13 @@
 // (after trying it), and did
 // naming the feeling help (on the next visit, once there's been time to tell).
 // Each page counts only the first answer. After the ratings, people are also asked,
-// one time, what they’d change.
+// one time, what they’d change, or what would have helped if their rating didn’t go up.
 
 (function () {
     const Store = window.MoodLensStore;
     const { countAnswer, countStep, sendFeedback } = window.MoodLensSettings;
     const HELPED = [['Yes', 1], ['A little', 0.5], ['Not really', 0]];
-    const CLARITY = [1, 2, 3, 4, 5].map(n => [String(n), n]);
+    const CLARITY = [['No idea', 1], ['A little', 2], ['Somewhat', 3], ['Mostly', 4], ['Exactly', 5]];
     const HOUR = 60 * 60 * 1000;
 
     // Fill `box` with a question and its answers. `answered` gets each choice.
@@ -41,37 +41,62 @@
     // Right after locking in. Both ratings count together, as one step, so nothing is
     // counted if they close it. They aren't kept. `state` lasts for one check-in, so
     // trying another word doesn't count twice.
-    function askClarity(state) {
+    // `colour` is the word's mood colour, for the shapes beside the answers.
+    function askClarity(state, colour) {
         if (state.clarityCounted) return;
         const sheet = document.getElementById('claritySheet');
         const done = document.getElementById('clarityDone');
-        showStep('clarity');
+        const title = document.getElementById('clarityTitle');
+        const back = document.getElementById('clarityBack');
         const rating = {};
-        done.disabled = true;
-        [['clarityBefore', 'Before this check-in'], ['clarityNow', 'Now']].forEach(([id, when]) => {
+        title.className = `section-title mood-${colour || 'grey'}`;
+        // One question at a time: before, then now.
+        const QUESTIONS = {
+            clarityBefore: '<mark>Before</mark> this check-in, how well did you know what you were feeling?',
+            clarityNow: 'And <mark>now</mark>, how well do you know what you’re feeling?'
+        };
+        const show = (id) => {
+            Object.keys(QUESTIONS).forEach(q => { document.getElementById(q).hidden = q !== id; });
+            title.innerHTML = QUESTIONS[id];
+            // The row keeps its place, so the answers don't jump between the two.
+            const first = id === 'clarityBefore';
+            document.getElementById('clarityCount').hidden = !first;
+            back.hidden = done.hidden = first;
+        };
+        Object.keys(QUESTIONS).forEach((id) => {
             const box = document.getElementById(id);
-            ask(box, when, CLARITY, null, (value) => {
+            ask(box, id === 'clarityBefore' ? 'Before' : 'Now', CLARITY, null, (value) => {
                 rating[id] = value;
-                done.disabled = !(rating.clarityBefore && rating.clarityNow);
+                done.disabled = !rating.clarityNow;
+                // A beat, so the choice is visible.
+                if (id === 'clarityBefore') setTimeout(() => { show('clarityNow'); title.focus(); }, 300);
             });
-            const [lowest, , , , highest] = box.querySelectorAll('.chip');
-            lowest.setAttribute('aria-label', '1, no idea');
-            highest.setAttribute('aria-label', '5, exactly');
+            box.querySelector('.ask-title').remove();
+            // Each answer shows itself: a shape that goes from blurry to clear.
+            box.querySelectorAll('.chip').forEach((chip, i) => {
+                const shape = document.createElement('span');
+                shape.className = `clear-shape mood-${colour || 'grey'}`;
+                shape.style.filter = `blur(${[6, 4, 2.4, 1, 0][i]}px)`;
+                shape.innerHTML = window.MoodLensShape.shapeSVG({ energy_level: 'moderate' });
+                chip.prepend(shape);
+            });
+            box.querySelector('.chips').setAttribute('aria-labelledby', 'clarityTitle');
         });
-        // Said once, above the numbers both rows line up under.
-        const ends = document.createElement('p');
-        ends.className = 'scale-ends';
-        ends.setAttribute('aria-hidden', 'true');
-        ends.innerHTML = '<span>No idea</span><span>Exactly</span>';
-        document.querySelector('#clarityBefore .chips').before(ends);
+        done.disabled = true;
+        back.onclick = () => { show('clarityBefore'); title.focus(); };
+        showStep('clarity');
+        show('clarityBefore');
         done.onclick = () => {
             countStep(`clarity_${rating.clarityBefore}_${rating.clarityNow}`);
             state.clarityCounted = true;
-            if (window.MOODLENS_ACCOUNTS && !Store.settings().feedback_asked) askFeedback(sheet);
+            // Someone who was already at "Exactly" had no room to go up.
+            const flat = rating.clarityNow <= rating.clarityBefore && rating.clarityNow < 5;
+            const question = flat ? 'helped' : ASK_WHEN_UP ? 'change' : null;
+            if (window.MOODLENS_ACCOUNTS && question && !Store.settings()[FEEDBACK[question].asked]) askFeedback(sheet, FEEDBACK[question]);
             else sheet.close();
         };
         sheet.showModal();
-        sheet.querySelector('.chip').focus();
+        title.focus();
     }
 
     // For someone who can't choose a word: what's in the way, and what might help.
@@ -105,13 +130,20 @@
         document.getElementById('claritySheet').setAttribute('aria-labelledby', `${name}Title`);
     }
 
-    // Asked once in each browser, so later check-ins end sooner.
-    function askFeedback(sheet) {
+    // One question after the ratings, depending on whether they went up. Each is asked once in
+    // each browser, so later check-ins end sooner.
+    const ASK_WHEN_UP = true; // false: only people whose rating didn't go up are asked
+    const FEEDBACK = {
+        change: { kind: 'change', asked: 'feedback_asked', title: 'What’s one thing you’d change about this check-in?' },
+        helped: { kind: 'naming', asked: 'helped_asked', title: 'What would have helped you name it better?' }
+    };
+    function askFeedback(sheet, { kind, asked, title }) {
         const form = document.getElementById('feedbackStep');
         const text = document.getElementById('feedbackText');
         const send = document.getElementById('feedbackSend');
         const status = document.getElementById('feedbackStatus');
-        Store.saveSettings({ feedback_asked: true });
+        document.getElementById('feedbackTitle').textContent = title;
+        Store.saveSettings({ [asked]: true });
         // Nobody watches these messages, so one that sounds like a crisis gets support
         // lines and isn't sent.
         const check = () => {
@@ -125,7 +157,7 @@
             event.preventDefault();
             send.disabled = true;
             status.textContent = 'Sending…';
-            if (!await sendFeedback(text.value.trim())) {
+            if (!await sendFeedback(text.value.trim(), kind)) {
                 status.textContent = 'That didn’t send. You can try again or skip.';
                 send.disabled = false;
                 return;
@@ -168,9 +200,52 @@
         record.actions_feedback[name] = value;
     }
 
+    // Their shape opens out from behind the answer, once.
+    function bloomFrom(chip) {
+        const petals = document.createElement('span');
+        petals.className = 'petals';
+        petals.setAttribute('aria-hidden', 'true');
+        petals.innerHTML = window.MoodLensShape.shapeSVG({ energy_level: 'moderate' });
+        petals.style.left = `${chip.offsetLeft + chip.offsetWidth / 2}px`;
+        petals.style.top = `${chip.offsetTop + chip.offsetHeight / 2}px`;
+        petals.addEventListener('animationend', () => petals.remove());
+        chip.parentElement.prepend(petals);
+    }
+
+    const TRIED = {
+        1: 'Glad it helped. Keep this one in mind for next time.',
+        0.5: 'A little still counts.',
+        0: 'That’s okay. Not everything works every time.'
+    };
+
     // "I tried it" first, so nobody is asked about something they haven't done.
-    function askTried(box, current, answered) {
-        const question = () => ask(box, 'Did it help?', HELPED, current, answered);
+    // Every answer gets a reply, and can still be changed. `another` offers something else.
+    function askTried(box, current, answered, another) {
+        const question = () => {
+            const reply = document.createElement('p');
+            reply.className = 'tried-reply';
+            reply.setAttribute('role', 'status');
+            const chips = ask(box, 'Did it help?', HELPED, current, (value) => {
+                answered(value);
+                reply.replaceChildren(TRIED[value]);
+                if (value === 0 && another) {
+                    const more = document.createElement('button');
+                    more.type = 'button';
+                    more.className = 'link';
+                    more.textContent = 'Try something else';
+                    more.addEventListener('click', another);
+                    reply.append(' ', more);
+                }
+                reply.classList.remove('refocus');
+                void reply.offsetWidth;
+                reply.classList.add('refocus');
+                reply.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                box.querySelectorAll('.petals').forEach(old => old.remove());
+                if (value === 1) bloomFrom(chips.querySelector('[aria-pressed="true"]'));
+            });
+            box.append(reply);
+            return chips;
+        };
         if (current !== undefined) return question();
         const tried = document.createElement('button');
         tried.type = 'button';

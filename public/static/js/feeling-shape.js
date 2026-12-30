@@ -260,6 +260,11 @@
                 settle();
             },
             pulse(strength) { speed += strength || 1.6; },
+            // One slow breath out and back.
+            swell() {
+                speed += 3;
+                if (!still()) holder.animate([{ scale: 1 }, { scale: 1.16, offset: 0.35 }, { scale: 1 }], { duration: 1400, easing: 'cubic-bezier(.3, .6, .3, 1)' });
+            },
             pause(value) { paused = value; wake(); }
         };
     }

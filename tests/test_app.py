@@ -165,3 +165,9 @@ def test_vercel_entrypoint_exposes_app():
     import app as entry
 
     assert entry.app is app
+
+
+def test_links_shared_before_the_check_in_moved_still_start_one():
+    response = app.test_client().get("/?start")
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/check-in?start"

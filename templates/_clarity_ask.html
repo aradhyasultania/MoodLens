@@ -2,16 +2,16 @@
 <dialog class="sheet" id="claritySheet" aria-labelledby="clarityTitle">
     <div id="clarityStep">
         <div class="sheet-head">
-            <h2 class="section-title" id="clarityTitle">How well did you know what you were feeling?</h2>
-            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
+            <h2 class="section-title" id="clarityTitle" tabindex="-1"></h2>
+            <button type="button" class="sheet-close sheet-x" aria-label="Close without answering" onclick="this.closest('dialog').close()"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
         </div>
         <div class="ask scale" id="clarityBefore"></div>
         <div class="ask scale" id="clarityNow"></div>
-        <button type="button" class="btn primary block" id="clarityDone">Done</button>
+        <div id="clarityEnd"><span class="small" id="clarityCount">1 of 2</span><button type="button" class="btn quiet" id="clarityBack">Back</button><button type="button" class="btn primary" id="clarityDone">Done</button></div>
     </div>
     <form id="feedbackStep" hidden>
         <div class="sheet-head">
-            <h2 class="section-title" id="feedbackTitle" tabindex="-1">What’s one thing you’d change about this check-in?</h2>
+            <h2 class="section-title" id="feedbackTitle" tabindex="-1"></h2>
         </div>
         <textarea class="textarea" id="feedbackText" rows="3" maxlength="500" placeholder="A question, a word or a step that felt off" aria-labelledby="feedbackTitle" aria-describedby="feedbackNote"></textarea>
         <p class="small" id="feedbackNote">The person who runs MoodLens reads this, without your name or check-in. Please leave out personal details.</p>

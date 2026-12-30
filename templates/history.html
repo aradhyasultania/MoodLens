@@ -16,28 +16,30 @@
                 <div>
                     <h1 class="display">Every check-in leaves its shape</h1>
                     <p class="lead">Yours will line up here. After a few check-ins you’ll see the words you reach for, how your days have felt, and what helps you.</p>
-                    <a href="/" class="btn primary">Do your first check-in</a>
+                    <a href="/check-in#start" class="btn primary">Do your first check-in</a>
                 </div>
                 <div class="empty-shape" id="emptyShape" aria-hidden="true"></div>
             </div>
         </div>
 
         <div id="patternsContent" hidden>
-            <h1 class="display">Your last four weeks</h1>
-            <p class="lead pt-takeaway" id="takeaway"></p>
-            <div class="pt-top">
-                <div>
-                    <div class="days" id="days"></div>
-                    <div class="pt-hint">
-                        <p class="small">Choose a day to see its word.</p>
-                        <button type="button" class="btn quiet" id="playMonth">Play my month</button>
+            <div class="pt-first">
+                <h1 class="display">Your last four weeks</h1>
+                <p class="lead pt-takeaway" id="takeaway"></p>
+                <div class="pt-top">
+                    <div>
+                        <div class="days" id="days"></div>
+                        <div class="pt-hint">
+                            <p class="small">Choose a day to see its word.</p>
+                            <button type="button" class="btn quiet" id="playMonth">Play my month</button>
+                        </div>
                     </div>
-                </div>
-                <div class="picked mood-none" id="picked">
-                    <span id="pickedDate"></span>
-                    <div class="picked-shape" id="pickedShape" aria-hidden="true"></div>
-                    <b id="pickedWord"></b>
-                    <span id="pickedAlso"></span>
+                    <div class="picked mood-none" id="picked">
+                        <span id="pickedDate"></span>
+                        <div class="picked-shape" id="pickedShape" aria-hidden="true"></div>
+                        <b id="pickedWord"></b>
+                        <span id="pickedAlso"></span>
+                    </div>
                 </div>
             </div>
 

@@ -33,7 +33,7 @@ def test_privacy_page_explains_feedback():
     assert 'id="feedback"' in page
 
 
-@pytest.mark.parametrize("path", ["/", "/name"])
+@pytest.mark.parametrize("path", ["/check-in", "/name"])
 def test_feedback_question_can_check_for_crisis(path):
     page = app.test_client().get(path).get_data(as_text=True)
     assert 'id="feedbackText"' in page

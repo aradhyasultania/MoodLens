@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+    <title>MoodLens · Find the exact word for how you feel</title>
+    <meta property="og:title" content="MoodLens · Find the exact word for how you feel">
+    <meta property="og:description" content="A short check-in that helps you find the exact word for how you feel.">
+    <meta name="description" content="A short check-in that helps you find the exact word for how you feel.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/check-in.css') }}">
+</head>
+<body class="home" data-step="welcomeStep">
+    {% set active = 'home' %}
+    {% include "_topbar.html" %}
+
+    <main>
+        <section class="welcome" id="welcomeStep" aria-labelledby="welcomeMessage">
+            <div class="hero mood-grey" id="hero">
+                <h1 class="visually-hidden" id="welcomeMessage">MoodLens: find the exact word for how you feel</h1>
+                <div class="hero-shape" id="heroShape" aria-hidden="true"></div>
+                <p class="welcome-back" id="welcomeBack" hidden></p>
+                <div class="ask" id="later" hidden></div>
+                <p class="hero-line" aria-hidden="true">I’m <span id="heroWord">fine</span><span>.</span></p>
+                <div class="hero-foot">
+                    <p class="hero-lead">Find the exact word for how you feel.</p>
+                    <a class="btn primary" id="startButton" href="/check-in#start">Start a check-in</a>
+                </div>
+                <div class="ring-row">
+                    <div class="ring">
+                        <label class="visually-hidden" for="focusRing">Focus ring: turn it to go from a vague word to an exact one</label>
+                        <div class="ring-scale" id="ringScale" aria-hidden="true"></div>
+                        <input type="range" id="focusRing" min="0" max="100" step="any" value="0" aria-valuetext="fine">
+                        <div class="ring-labels" aria-hidden="true"><span>Vague</span><span>Closer</span><span>Exact</span></div>
+                    </div>
+                    <button class="ring-button" id="nextFeeling" type="button" aria-label="Show another feeling" title="Show another feeling"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM17 5v14"/></svg></button>
+                    <button class="ring-button" id="pauseHero" type="button" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="M7 5l11 7-11 7z"/></svg></button>
+                </div>
+            </div>
+
+            <div class="band">
+                <h2 class="display">Blurry to exact in about four minutes</h2>
+                <ol class="how">
+                    <li><div class="how-shape" data-soft="4" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Answer four questions</h3><p>Each answer sharpens the shape.</p></li>
+                    <li><div class="how-shape" data-soft="2.3" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Write a little</h3><p>Or skip it.</p></li>
+                    <li><div class="how-shape" data-soft="1.1" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Add your voice or face</h3><p>Only if you want to.</p></li>
+                    <li><div class="how-shape mood-plum named" data-soft="0" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Pick the word</h3><p>You decide which one is true.</p></li>
+                </ol>
+            </div>
+
+            <nav class="band parts" aria-labelledby="partsTitle">
+                <h2 class="display" id="partsTitle">Four ways to use it</h2>
+                <ul>
+                    <li><a class="part mood-yellow" href="/check-in"><i data-shape="happy" aria-hidden="true"></i><strong>Check in</strong><span>Name how you feel right now.</span></a></li>
+                    <li><a class="part mood-blue" href="/words"><i data-shape="sad" aria-hidden="true"></i><strong>Words</strong><span>Look up {{ word_count }} feelings.</span></a></li>
+                    <li><a class="part mood-plum" href="/history"><i data-shape="overwhelmed" aria-hidden="true"></i><strong>Patterns</strong><span>See how you’ve been.</span></a></li>
+                    <li><a class="part mood-green" href="/results"><i data-shape="calm" aria-hidden="true"></i><strong>Wellbeing tools</strong><span>Take a quick reset.</span></a></li>
+                </ul>
+            </nav>
+
+            <div class="band privacy">
+                <h2 class="display">It’s your business</h2>
+                <div class="privacy-cols">
+                    <div>
+                        <h3 class="section-title">Never leaves your device</h3>
+                        <p>Camera images and voice recordings. Only a few numbers read from them are used.</p>
+                        {% if not accounts %}<p>Your check-in history. Delete it whenever you like.</p>{% endif %}
+                    </div>
+                    <div>
+                        <h3 class="section-title">Sent, but not kept</h3>
+                        <p>Your answers and what you write, to find words that might fit.{% if ai_available %} If you say yes to AI, what you write also goes to Cloudflare’s AI.{% endif %}</p>
+                        {% if not accounts %}<p>There’s no account, so nothing is tied to your name.</p>{% endif %}
+                    </div>
+                    {% if accounts %}
+                    <div>
+                        <h3 class="section-title">Saved where you choose</h3>
+                        <p>Your check-in history stays in this browser unless you sign in. Your account never includes what you write.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="closing" id="closing">
+                <h2>So, how are you?</h2>
+                <a class="btn primary" href="/check-in#start">Start a check-in</a>
+                <div class="crowd" id="crowd" aria-hidden="true">
+                    <div class="mood-blue"></div><div class="mood-plum"></div><div class="mood-yellow"></div><div class="mood-green"></div><div class="mood-grey"></div>
+                </div>
+            </div>
+            {% include "_footer.html" %}
+        </section>
+    </main>
+
+    <script src="/word-library.js?v={{ word_script_version }}"></script>
+    <script src="{{ url_for('static', filename='js/feeling-shape.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ask.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/welcome.js') }}"></script>
+</body>
+</html>

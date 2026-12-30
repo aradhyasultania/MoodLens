@@ -16,7 +16,7 @@ import os
 import secrets
 from datetime import datetime
 
-from flask import Flask, Response, jsonify, render_template, request, url_for
+from flask import Flask, Response, jsonify, redirect, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
 
 from src.core.emotion_detector import UnifiedEmotionDetector
@@ -167,7 +167,7 @@ def _accounts_config():
 
 
 # Pages look the same for everyone: check-ins and accounts are filled in by the browser.
-PAGES = {"index", "name_it", "words", "lesson", "wellbeing", "history", "account", "numbers", "privacy", "results"}
+PAGES = {"index", "check_in", "name_it", "words", "lesson", "wellbeing", "history", "account", "numbers", "privacy", "results"}
 
 
 def _release():
@@ -232,10 +232,23 @@ def add_security_headers(response):
 
 @app.route("/")
 def index():
-    """Main check-in page"""
+    """Home page"""
+    # Shared links from before the check-in had its own page.
+    if "start" in request.args:
+        return redirect("/check-in?start")
+    return render_template(
+        "home.html",
+        emotion_words=EMOTION_WORDS,
+        mood_colour=MOOD_COLOUR,
+        word_count=len(WORDS),
+    )
+
+
+@app.route("/check-in")
+def check_in():
+    """The guided check-in, or naming it yourself"""
     return render_template(
         "check_in.html",
-        emotion_words=EMOTION_WORDS,
         mood_labels=MOOD_LABELS,
         mood_colour=MOOD_COLOUR,
         word_count=len(WORDS),
