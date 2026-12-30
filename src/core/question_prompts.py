@@ -110,7 +110,7 @@ class QuestionPrompts:
                     'mixed': 'What’s bothering you most?',
                 },
                 'options': [{'value': value, 'text': text} for value, text in TOPICS.items()]
-                           + [{'value': 'nothing', 'text': 'Nothing specific'}, NOT_SURE],
+                           + [{'value': 'other', 'text': 'Other'}, {'value': 'nothing', 'text': 'Nothing specific'}, NOT_SURE],
             },
             {
                 'id': 'thought',

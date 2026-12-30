@@ -49,14 +49,15 @@
         const title = document.getElementById('clarityTitle');
         const back = document.getElementById('clarityBack');
         const rating = {};
+        title.className = `section-title mood-${colour || 'grey'}`;
         // One question at a time: before, then now.
         const QUESTIONS = {
-            clarityBefore: 'Before this check-in, how well did you know what you were feeling?',
-            clarityNow: 'And now, how well do you know what you’re feeling?'
+            clarityBefore: '<mark>Before</mark> this check-in, how well did you know what you were feeling?',
+            clarityNow: 'And <mark>now</mark>, how well do you know what you’re feeling?'
         };
         const show = (id) => {
             Object.keys(QUESTIONS).forEach(q => { document.getElementById(q).hidden = q !== id; });
-            title.textContent = QUESTIONS[id];
+            title.innerHTML = QUESTIONS[id];
             // The row keeps its place, so the answers don't jump between the two.
             const first = id === 'clarityBefore';
             document.getElementById('clarityCount').hidden = !first;
@@ -133,10 +134,10 @@
     // each browser, so later check-ins end sooner.
     const ASK_WHEN_UP = true; // false: only people whose rating didn't go up are asked
     const FEEDBACK = {
-        change: { asked: 'feedback_asked', title: 'What’s one thing you’d change about this check-in?' },
-        helped: { asked: 'helped_asked', title: 'What would have helped you name it better?' }
+        change: { kind: 'change', asked: 'feedback_asked', title: 'What’s one thing you’d change about this check-in?' },
+        helped: { kind: 'naming', asked: 'helped_asked', title: 'What would have helped you name it better?' }
     };
-    function askFeedback(sheet, { asked, title }) {
+    function askFeedback(sheet, { kind, asked, title }) {
         const form = document.getElementById('feedbackStep');
         const text = document.getElementById('feedbackText');
         const send = document.getElementById('feedbackSend');
@@ -156,7 +157,7 @@
             event.preventDefault();
             send.disabled = true;
             status.textContent = 'Sending…';
-            if (!await sendFeedback(text.value.trim())) {
+            if (!await sendFeedback(text.value.trim(), kind)) {
                 status.textContent = 'That didn’t send. You can try again or skip.';
                 send.disabled = false;
                 return;

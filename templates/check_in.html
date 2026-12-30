@@ -358,10 +358,27 @@
             
             document.getElementById('initialOptionsGrid').replaceChildren(...listsFor(question).map(optionList));
             document.getElementById('sentNote').hidden = index > 0;
+            document.getElementById('initialOptionsGrid').scrollTop = 0;
+            fadeEdges();
             refocus('initialQuestionTitle');
             updateInitialNavigation();
             updateProgress();
         }
+
+        // Shows that there are more answers above or below.
+        function fadeEdges() {
+            const grid = document.getElementById('initialOptionsGrid');
+            grid.classList.toggle('above', grid.scrollTop > 4);
+            grid.classList.toggle('below', grid.scrollTop + grid.clientHeight < grid.scrollHeight - 4);
+        }
+        document.getElementById('initialOptionsGrid').addEventListener('scroll', fadeEdges, { passive: true });
+        window.addEventListener('resize', fadeEdges);
+        // The answers scroll wherever the pointer is on the page.
+        document.addEventListener('wheel', (event) => {
+            const grid = document.getElementById('initialOptionsGrid');
+            if (document.body.dataset.step !== 'initialQuestionsStep' || event.ctrlKey || grid.contains(event.target) || document.querySelector('dialog[open]')) return;
+            grid.scrollTop += event.deltaY * (event.deltaMode ? 30 : 1);
+        }, { passive: true });
 
         function optionList({ id, title, options }) {
             const list = document.createElement('div');
@@ -406,6 +423,7 @@
             [...grid.children].slice(1).forEach((list, i) => { if (lists[i + 1]?.id !== list.dataset.id) list.remove(); });
             lists.slice(grid.children.length).forEach(list => grid.append(optionList(list)));
             if (opened) grid.lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            fadeEdges();
 
             updateLens();
             lensShape.pulse(2);
@@ -1043,7 +1061,6 @@
                 <div id="resultHelp">${crisisBannerHTML(result)}</div>
                 <div id="pickWord">
                     <h1 class="prompt">Which word fits best?</h1>
-                    <p class="section-note">Every word has an example. Tap the one that sounds most like you.</p>
                     <div id="wordLadder"></div>
                     <div id="aiWords" aria-live="polite"></div>
                     <details class="why">
@@ -1318,14 +1335,14 @@
                 <p class="lead">${escapeHTML(hint[0].toUpperCase() + hint.slice(1))}.</p>
                 <div class="next-step mood-${MOOD_COLOUR[mood] || 'grey'}">
                     <h2>Something you can do ${['happy', 'calm'].includes(mood) ? 'next' : 'to help'}</h2>
-                    <div class="next-action">
-                        <h3>${escapeHTML(step.title)}</h3>
-                        <ol>${step.steps.map(s => `<li>${escapeHTML(s)}</li>`).join('')}</ol>
-                    </div>
-                    <h3>Why it might help</h3>
-                    <p>${escapeHTML(step.why)}</p>
-                    <p class="next-source">Source: <a href="${escapeHTML(step.source.url)}" target="_blank" rel="noopener">${escapeHTML(step.source.title)}</a></p>
+                    <h3>${escapeHTML(step.title)}</h3>
+                    <ol>${step.steps.map(s => `<li>${escapeHTML(s)}</li>`).join('')}</ol>
                     <div class="ask" id="tried"></div>
+                    <details class="next-why">
+                        <summary>Why it might help</summary>
+                        <p>${escapeHTML(step.why)}</p>
+                        <p class="small">Source: <a href="${escapeHTML(step.source.url)}" target="_blank" rel="noopener">${escapeHTML(step.source.title)}</a></p>
+                    </details>
                 </div>
                 <p class="saved-note">${saved ? 'Saved to your patterns.' : 'This didn’t save. Your browser may be blocking storage for this site.'} <button type="button" class="link" onclick="changeWord()">Change word</button></p>`;
             document.getElementById('aboutWord').innerHTML = `

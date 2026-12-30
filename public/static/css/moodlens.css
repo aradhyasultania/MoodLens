@@ -602,7 +602,11 @@ dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s v
 #clarityDone:not(:disabled) { animation: ready 0.4s ease-out; }
 /* Two ratings, one at a time, answered in words. */
 #claritySheet .section-title { margin: 0; line-height: 1.15; text-wrap: balance; }
-#claritySheet .sheet-close { margin-top: -8px; }
+.sheet-x { flex: none; display: grid; place-items: center; width: 44px; margin: -8px -12px 0 0; border-radius: 50%; }
+.sheet-x svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+@media (hover: hover) { .sheet-x:hover { background: var(--ground); } }
+/* A marker line under "Before" and "now", so the two questions aren't mistaken for each other. */
+#clarityTitle mark { padding: 0 0.08em; margin: 0 -0.08em; color: inherit; background: linear-gradient(var(--mood), var(--mood)) 0 100% / 100% 0.26em no-repeat; }
 .scale { margin: 24px 0 0; }
 .scale .chips { display: grid; gap: 8px; }
 .scale .chip { min-height: 52px; padding-inline: 20px; text-align: left; font-size: 1.15rem; font-weight: 600; }

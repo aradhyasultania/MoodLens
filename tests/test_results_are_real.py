@@ -125,7 +125,7 @@ def test_the_topic_is_saved_once_and_only_when_named(client):
     check_in = analyze(client, answers("bad", "low", "loss", topic="family"))["check_in"]
     assert check_in["topic"] == "Family"
     assert check_in["user_responses"] == {"overall": "bad", "energy_level": "low", "bad_thought": "loss"}
-    for topic in ("nothing", "unsure"):
+    for topic in ("other", "nothing", "unsure"):
         assert "topic" not in analyze(client, answers("bad", "low", "loss", topic=topic))["check_in"]
 
 
