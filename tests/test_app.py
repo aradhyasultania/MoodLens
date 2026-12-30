@@ -32,6 +32,12 @@ def test_pages_render(client):
         assert client.get(path).status_code == 200
 
 
+def test_only_the_guided_check_in_has_an_exit(client):
+    # Elsewhere the button did nothing, and it pushed "Get help now" off a phone's screen.
+    assert b'id="exitButton"' in client.get("/check-in").data
+    assert b'id="exitButton"' not in client.get("/name").data
+
+
 def test_questions(client):
     data = client.get("/api/questions").get_json()
     assert data["total_questions"] == len(data["questions"]) > 0

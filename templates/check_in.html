@@ -621,6 +621,12 @@
             el.textContent = text;
             el.style.color = color || 'var(--muted)';
             el.style.fontWeight = '500';
+            showRecordingStatus();
+        }
+
+        // On a phone the buttons push this line below the screen.
+        function showRecordingStatus() {
+            document.getElementById('recordingStatus').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }
 
         function stopMic() {
@@ -669,6 +675,7 @@
                     }
                     document.getElementById('playBtn').style.display = 'inline-flex';
                     document.getElementById('nextVoiceBtn').style.display = 'inline-flex';
+                    showRecordingStatus();
                 };
 
                 mediaRecorder.start();
@@ -753,11 +760,19 @@
         let faceSignals = null;
 
         function setFaceStatus(text) {
-            document.getElementById('faceStatus').textContent = text;
+            const status = document.getElementById('faceStatus');
+            const height = status.offsetHeight;
+            status.textContent = text;
+            if (status.offsetHeight !== height) showCameraButton();
         }
 
         function faceModelProgress(fraction) {
             setFaceStatus(`Preparing on-device face analysis (one-time download)… ${Math.round(fraction * 100)}%`);
+        }
+
+        // On a phone the camera and the lines under it push its button below the screen.
+        function showCameraButton() {
+            document.querySelector('.camera-buttons').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }
 
         function stopCamera() {
@@ -793,6 +808,7 @@
                 document.getElementById('captureBtn').disabled = false;
                 document.getElementById('retakeBtn').style.display = 'none';
                 setFaceStatus('');
+                showCameraButton();
 
                 // Start downloading the model while the student gets ready.
                 window.MoodLensFace.loadFaceModel(faceModelProgress)
@@ -857,6 +873,7 @@
                     : "Sorry, face analysis didn't work this time. Try again or skip.");
             }
             document.getElementById('retakeBtn').style.display = 'inline-flex';
+            showCameraButton();
         }
 
         function retakePhoto() {

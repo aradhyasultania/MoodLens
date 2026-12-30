@@ -8,7 +8,7 @@
         <a href="/results" {% if active == 'tools' %}aria-current="page"{% endif %}>Wellbeing<span>&nbsp;tools</span></a>
     </nav>
     <a class="settings-link" href="/account" {% if active == 'account' %}aria-current="page"{% endif %}>{{ 'Account' if accounts else 'Settings' }}</a>
-    {% if active == 'checkin' %}<button type="button" class="settings-link exit" id="exitButton">Exit</button>{% endif %}
+    {% if request.endpoint == 'check_in' %}<button type="button" class="settings-link exit" id="exitButton">Exit</button>{% endif %}
     <button type="button" class="help-link" onclick="document.getElementById('helpSheet').showModal()">Get help now</button>
 </header>
 
