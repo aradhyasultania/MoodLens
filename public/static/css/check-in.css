@@ -126,7 +126,7 @@ body { --gap: clamp(64px, 7vw, 112px); }
 .part { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(280px, 21vw, 360px); padding: clamp(20px, 2vw, 32px); overflow: hidden; line-height: 1.3; text-decoration: none; background: var(--mood); border-radius: var(--radius); -webkit-tap-highlight-color: transparent; transition: transform 0.35s var(--settle), scale 0.35s var(--spring); }
 .part:active { scale: 0.97; }
 .part i { position: absolute; top: -12%; right: -12%; width: 74%; max-width: 260px; color: #fff; }
-.part strong { margin-bottom: 6px; font-size: clamp(1.6rem, 2.2vw, 2rem); line-height: 1.05; letter-spacing: -0.04em; }
+.part strong { margin-bottom: 8px; font-size: clamp(1.6rem, 2.2vw, 2rem); line-height: 1.05; letter-spacing: -0.04em; }
 @media (hover: hover) { .part:hover { transform: translateY(-6px); } }
 
 /* ---- The check-in page: two ways in ---- */
@@ -145,20 +145,21 @@ body { --gap: clamp(64px, 7vw, 112px); }
 
 /* ---- How it works ---- */
 .band { padding: var(--gap) var(--edge); }
-.band + .band { padding-top: 0; }
+/* One gap between sections: each has it below, and only the first one above. */
+:is(.band, .words) + .band { padding-top: 0; }
 .band .display { font-size: clamp(2.4rem, 5vw, 4.5rem); margin-bottom: clamp(24px, 3vw, 44px); text-wrap: balance; }
 .how { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px clamp(24px, 3vw, 48px); }
 /* Pictures, titles and text line up across the steps, however long a title is. */
 .how li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
 .how-shape { width: min(100%, 220px); margin: 0 0 24px -12px; color: #A9A8B6; }
 .how-shape.named { color: var(--mood); }
-.how h3 { font-size: 1.4rem; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 8px; }
+.home :is(.how h3, .privacy .section-title) { font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.025em; margin-bottom: 8px; }
 
 /* ---- The words ---- */
 .words { padding-bottom: var(--gap); }
 .words > :is(.display, .lead) { margin-inline: var(--edge); }
 .words > .display { margin-bottom: 12px; font-size: clamp(2.4rem, 5vw, 4.5rem); }
-.words > .lead { margin-bottom: clamp(24px, 3vw, 36px); }
+.words > .lead { margin-bottom: clamp(24px, 3vw, 44px); }
 .word-band {
     position: relative;
     display: grid;
@@ -170,7 +171,7 @@ body { --gap: clamp(64px, 7vw, 112px); }
     background: var(--mood);
 }
 .word-band + .word-band { border-top: 2px solid var(--ink); }
-.word-band h3 { font-size: 1.125rem; font-weight: 600; }
+.word-band h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.025em; }
 .word-line { display: flex; flex-wrap: wrap; gap: 0 clamp(12px, 1.8vw, 28px); }
 .word-line button {
     min-height: 44px;
@@ -199,7 +200,15 @@ body { --gap: clamp(64px, 7vw, 112px); }
     .word-hint:not(:empty) { margin-top: 4px; }
     .word-shape { width: 56px; margin-block: -6px; }
 }
-@media (max-width: 1040px) and (hover: hover) { .word-hint { min-height: 2.6em; } }
+/* With a mouse the meaning goes beside the group's name, so nothing moves here either. */
+@media (min-width: 561px) and (max-width: 1040px) and (hover: hover) {
+    .word-band { grid-template-columns: auto minmax(0, 1fr) 56px; grid-template-rows: 44px auto; }
+    .word-line { grid-column: 1 / -1; }
+    .word-hint { grid-area: 1 / 2; }
+    .word-hint:not(:empty) { margin-top: 0; }
+    .word-shape { grid-area: 1 / 3; }
+}
+@media (max-width: 560px) and (hover: hover) { .word-hint { min-height: 2.6em; } }
 
 /* ---- Closing ---- */
 .closing { position: relative; padding: var(--gap) var(--edge) 0; text-align: center; color: #fff; background: var(--ink); overflow: hidden; }
@@ -207,7 +216,7 @@ body { --gap: clamp(64px, 7vw, 112px); }
 .closing .btn.primary { min-height: 64px; padding-inline: 36px; font-size: 1.25rem; color: var(--ink); background: #fff; border-color: #fff; }
 .closing .btn.primary { --fill: var(--mood-yellow); --on-fill: var(--ink); }
 .closing :focus-visible { outline-color: #fff; }
-.crowd { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1vw; max-width: 1500px; margin: clamp(40px, 6vw, 90px) auto -7vw; }
+.crowd { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1vw; max-width: 1600px; margin: clamp(40px, 6vw, 90px) auto -7vw; }
 .crowd > div { color: var(--mood); }
 .crowd > div:nth-child(even) { transform: translateY(-14%); }
 

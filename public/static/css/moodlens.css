@@ -593,6 +593,7 @@ dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s v
     border-top: 1px solid var(--line);
 }
 .footer p { text-wrap: balance; }
+.footer p:last-child { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
