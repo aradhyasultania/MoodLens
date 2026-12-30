@@ -23,10 +23,7 @@
                 <div class="hero-foot">
                     <p class="hero-lead">Find the exact word for how you feel.</p>
                     <p class="lead">Answer four questions, then pick the word that fits.</p>
-                    <div class="hero-actions">
-                        <a class="btn primary" id="startButton" href="/check-in#start">Start a check-in</a>
-                        <a class="btn quiet" href="#how">How it works</a>
-                    </div>
+                    <a class="btn primary" id="startButton" href="/check-in#start">Start a check-in</a>
                 </div>
                 <div class="ring-row">
                     <div class="ring">
@@ -40,73 +37,43 @@
                 </div>
             </div>
 
-            <div class="band" id="how">
+            <div class="band">
                 <h2 class="display">Blurry to exact in about four minutes</h2>
                 <ol class="how">
-                    <li><div class="how-shape" data-soft="4" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Answer four questions</h3><p>How you feel, your energy, what it’s about, and the line that sounds like you. Your answers draw the shape.</p>
-                        <div class="demo demo-pills" aria-hidden="true"><span>Bad</span><span>A lot</span><span>Classes</span></div></li>
-                    <li><div class="how-shape" data-soft="2.3" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Write a little</h3><p>Two short questions that follow from your answers. Skip either one.</p>
-                        <div class="demo demo-note" aria-hidden="true"><span>Two papers due Friday.</span></div></li>
-                    <li><div class="how-shape" data-soft="1.1" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Add your voice or face</h3><p>Optional. Your body sometimes says something your words don’t.</p>
-                        <div class="demo demo-voice" aria-hidden="true">{% for i in range(22) %}<i style="--n: {{ (i * 37) % 23 }}"></i>{% endfor %}</div></li>
-                    <li><div class="how-shape mood-plum named" data-soft="0" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Pick the word</h3><p>MoodLens suggests a direction. You decide which word is true.</p>
-                        <div class="demo demo-pills" aria-hidden="true"><span>behind</span><span class="on">swamped</span></div></li>
+                    <li><div class="how-shape" data-soft="4" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Answer four questions</h3><p>Each answer sharpens the shape.</p></li>
+                    <li><div class="how-shape" data-soft="2.3" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Write a little</h3><p>Or skip it.</p></li>
+                    <li><div class="how-shape" data-soft="1.1" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Add your voice or face</h3><p>Only if you want to.</p></li>
+                    <li><div class="how-shape mood-plum named" data-soft="0" data-answers='{"overall":"bad","energy_level":"high","bad_thought":"too_much"}'></div><h3>Pick the word</h3><p>You decide which one is true.</p></li>
                 </ol>
             </div>
 
-            <section class="band parts" aria-labelledby="partsTitle">
+            <nav class="band parts" aria-labelledby="partsTitle">
                 <h2 class="display" id="partsTitle">Four ways to use it</h2>
-                <div class="bento">
-                    <article class="part part-lead mood-yellow" id="partCheckIn">
-                        <h3>Check in</h3>
-                        <p>Find the word for how you feel right now.</p>
-                        <div class="lead-shape" aria-hidden="true"></div>
-                        <h4 id="firstQuestion">How are you feeling overall?</h4>
-                        <div class="chips" role="group" aria-labelledby="firstQuestion">
-                            {% for value, text in [('good', 'Good'), ('okay', 'Okay'), ('bad', 'Bad'), ('mixed', 'Mixed'), ('unsure', 'Not sure')] %}<a class="chip" href="/check-in#start-{{ value }}" data-answer="{{ value }}">{{ text }}</a>{% endfor %}
-                        </div>
-                    </article>
-                    <article class="part part-words">
-                        <h3><a href="/words">Words</a></h3>
-                        <p>{{ word_count }} words that aren’t “fine”, each with a meaning and an example.</p>
-                        <div class="part-art">
-                            <div class="chips" role="group" aria-label="Some of the words">
-                                {% for mood, words in emotion_words.items() %}{% set w = words[1 if mood == 'neutral' else 0] %}<button type="button" class="chip mood-{{ mood_colour[mood] }}" data-hint="{{ w.hint }}" data-example="{{ w.example }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ w.word }}</button>{% endfor %}
-                            </div>
-                            <p class="word-hint" id="wordHint" aria-live="polite"><strong>{{ emotion_words.anxious[0].word|capitalize }}:</strong> {{ emotion_words.anxious[0].hint }}. <span>{{ emotion_words.anxious[0].example }}</span></p>
-                        </div>
-                    </article>
-                    <article class="part part-patterns">
-                        <h3><a href="/history">Patterns</a></h3>
-                        <p>See your check-ins over time, and the words you use most.</p>
-                        <div class="part-art part-week" id="partPatterns" aria-hidden="true"></div>
-                    </article>
-                    <article class="part part-tools">
-                        <h3><a href="/results">Wellbeing tools</a></h3>
-                        <p>Slow your breathing, steady yourself, or take a quick reset.</p>
-                        <div class="part-art part-breath mood-green" aria-hidden="true"><div id="partTools"></div><span>Breathe in</span><span>Hold</span><span>Breathe out</span></div>
-                    </article>
-                </div>
-            </section>
+                <ul>
+                    <li><a class="part mood-yellow" href="/check-in"><i data-shape="happy" aria-hidden="true"></i><strong>Check in</strong><span>Name how you feel right now.</span></a></li>
+                    <li><a class="part mood-blue" href="/words"><i data-shape="sad" aria-hidden="true"></i><strong>Words</strong><span>Look up {{ word_count }} feelings.</span></a></li>
+                    <li><a class="part mood-plum" href="/history"><i data-shape="overwhelmed" aria-hidden="true"></i><strong>Patterns</strong><span>See how you’ve been.</span></a></li>
+                    <li><a class="part mood-green" href="/results"><i data-shape="calm" aria-hidden="true"></i><strong>Wellbeing tools</strong><span>Take a quick reset.</span></a></li>
+                </ul>
+            </nav>
 
             <div class="band privacy">
                 <h2 class="display">It’s your business</h2>
                 <div class="privacy-cols">
                     <div>
                         <h3 class="section-title">Never leaves your device</h3>
-                        <p>Camera images and voice recordings. They’re read inside your browser, and only a few numbers, such as how much you smiled and your speaking pace, are used.</p>
-                        {% if not accounts %}<p>Your check-in history. It’s saved in this browser, and you can delete it whenever you like.</p>{% endif %}
+                        <p>Camera images and voice recordings. Only a few numbers read from them are used.</p>
+                        {% if not accounts %}<p>Your check-in history. Delete it whenever you like.</p>{% endif %}
                     </div>
                     <div>
                         <h3 class="section-title">Sent, but not kept</h3>
-                        <p>Your answers and what you write go to MoodLens to work out which words might fit. They aren’t saved there.{% if ai_available %} If you say yes to AI, what you write also goes to Cloudflare’s AI.{% endif %}</p>
+                        <p>Your answers and what you write, to find words that might fit.{% if ai_available %} If you say yes to AI, what you write also goes to Cloudflare’s AI.{% endif %}</p>
                         {% if not accounts %}<p>There’s no account, so nothing is tied to your name.</p>{% endif %}
                     </div>
                     {% if accounts %}
                     <div>
                         <h3 class="section-title">Saved where you choose</h3>
-                        <p>Your check-in history stays in this browser unless you sign in. Then it’s also saved to <a href="/account">your account</a>, so you can see it on any device.</p>
-                        <p>Your account never includes what you write, and you can delete it whenever you like.</p>
+                        <p>Your check-in history stays in this browser unless you sign in. Your account never includes what you write.</p>
                     </div>
                     {% endif %}
                 </div>

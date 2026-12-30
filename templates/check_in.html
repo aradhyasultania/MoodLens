@@ -8,7 +8,7 @@
     <meta name="description" content="A short check-in that helps you find the exact word for how you feel.">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/check-in.css') }}">
     {# Someone who pressed Start on another page doesn't see the choice flash by. #}
-    <script>if (location.hash.startsWith('#start') || new URLSearchParams(location.search).has('start')) document.documentElement.classList.add('starting');</script>
+    <script>if (location.hash === '#start' || new URLSearchParams(location.search).has('start')) document.documentElement.classList.add('starting');</script>
 </head>
 <body data-step="welcomeStep" data-ai="{{ '1' if ai_available }}">
     {% set active = 'checkin' %}
@@ -202,9 +202,6 @@
                 initialQuestions = data.questions;
                 // Start buttons on other pages land here.
                 if (document.documentElement.classList.contains('starting')) {
-                    // The first answer, if they gave it on the home page. It's after the #, so it's never sent anywhere.
-                    const answer = location.hash.slice('#start-'.length);
-                    if (initialQuestions[0].options.some(o => o.value === answer)) initialResponses.overall = answer;
                     history.replaceState(null, '', '/check-in');
                     startCheckIn();
                 }

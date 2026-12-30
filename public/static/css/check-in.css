@@ -20,19 +20,17 @@ body { --edge: max(var(--gutter), calc((100% - 1600px) / 2)); --gap: clamp(64px,
     --tall: max(640px, 100svh);
     min-height: var(--tall);
     margin-top: calc(-1 * var(--bar));
-    padding: calc(var(--bar) + 24px) var(--edge) clamp(28px, 4vh, 44px);
+    padding: calc(var(--bar) + 24px) var(--edge) clamp(44px, 12.5vh, 112px);
     overflow: hidden;
     background: var(--mood);
 }
 .hero-shape {
     position: absolute;
-    /* The whole shape fits between the menu and the ring. */
-    --ring: 150px;
-    right: var(--edge);
-    top: calc((var(--tall) + var(--bar) - var(--ring)) / 2);
-    width: min(var(--tall) - var(--bar) - var(--ring) - 24px, 50vw, 860px);
+    right: calc(var(--edge) - var(--gutter) - 4vw);
+    top: calc((100% - 56px) / 2);
+    width: min(86vh, 62vw);
     color: #fff;
-    transform: translateY(-50%);
+    transform: translateY(-58%);
 }
 .hero-line {
     position: relative;
@@ -118,65 +116,17 @@ body { --edge: max(var(--gutter), calc((100% - 1600px) / 2)); --gap: clamp(64px,
 .hero-foot { position: relative; margin-bottom: clamp(32px, 6vh, 64px); }
 .hero-lead { font-size: clamp(1.6rem, 2.6vw, 2.4rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; text-wrap: balance; }
 .hero-foot .lead { margin: 8px 0 24px; font-size: 1.25rem; line-height: 1.3; }
-.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
 .hero-foot .btn { min-height: 64px; font-size: 1.25rem; }
 .hero-foot .primary { padding-inline: 36px; }
 
-/* ---- The four parts: checking in leads, the others stand beside it ---- */
-.bento { display: grid; grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: auto 1fr; gap: clamp(12px, 1.3vw, 20px); }
-.part { position: relative; display: flex; flex-direction: column; padding: clamp(20px, 2vw, 32px); overflow: hidden; background: var(--surface); border-radius: var(--radius); transition: transform 0.35s var(--settle); }
-.part h3 { font-size: 1.6rem; line-height: 1.1; letter-spacing: -0.035em; }
-.part h3 + p { margin-top: 6px; line-height: 1.35; text-wrap: pretty; }
-.part-art { margin-top: auto; padding-top: 22px; }
-/* The whole card opens its page; the words in it can still be pressed. */
-.part h3 a { text-decoration: none; }
-.part h3 a::after { content: ""; position: absolute; inset: 0; border: 2px solid transparent; border-radius: var(--radius); transition: border-color 0.2s; }
-.part h3 a:focus-visible { outline: none; }
-.part h3 a:focus-visible::after { border-color: var(--ink); }
-
-.part-lead { grid-row: span 2; background: var(--mood); }
-.part-lead > * { position: relative; }
-.part-lead > .bloom { position: absolute; }
-.part-lead h3 { font-size: clamp(2.2rem, 3.4vw, 3rem); letter-spacing: -0.05em; }
-.lead-shape { flex: 1; display: grid; place-items: center; min-height: 190px; color: #fff; }
-.lead-shape canvas { width: 300px; margin: -40px 0; }
-.part-lead h4 { margin-bottom: 12px; font-size: 1.3rem; line-height: 1.15; letter-spacing: -0.02em; }
-.part-lead .chips { gap: 6px; }
-.part-lead .chip { flex: 1 0 auto; display: grid; place-items: center; min-height: 48px; padding-inline: 12px; font-weight: 600; text-decoration: none; }
-
-.part-words { grid-column: span 2; }
-/* Two even rows of four. */
-.part-words .chips { display: grid; grid-template-columns: repeat(4, 1fr); }
-.part-words .chip { padding-inline: 8px; position: relative; z-index: 1; font-weight: 600; background-color: var(--mood); }
-.part-words .word-hint { min-height: 2.7em; margin-top: 14px; line-height: 1.35; }
-
-.part-words .word-hint span { display: block; color: var(--muted); }
-
-.part-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.part-week i { font-style: normal; text-align: center; color: var(--mood); }
-.part-week svg { display: block; transition: scale 0.4s calc(var(--i) * 40ms) var(--spring); }
-.part-week b { display: block; margin-top: 6px; font-size: 1rem; font-weight: 500; color: var(--muted); }
-
-.part-breath { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 22px; }
-.part-breath div { grid-area: 1 / 1; color: var(--mood); scale: 0.8; }
-.part-breath svg { display: block; }
-.part-breath span { grid-area: 1 / 2; font-size: 1.5rem; white-space: nowrap; font-weight: 700; letter-spacing: -0.035em; }
-.part-breath span:nth-child(n + 3) { opacity: 0; }
-/* In for four, hold for four, out for six. */
-.breathing div { animation: breathe 14s ease-in-out; }
-.breathing span { opacity: 0; animation: breath-word 14s; }
-.breathing span:nth-child(3) { animation-name: breath-hold; }
-.breathing span:nth-child(4) { animation-name: breath-out; }
-@keyframes breathe { 0%, 100% { scale: 0.8; } 28.6%, 57.1% { scale: 1.25; } }
-@keyframes breath-word { 0%, 26% { opacity: 1; } 30%, 96% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes breath-hold { 0%, 26% { opacity: 0; } 30%, 55% { opacity: 1; } 59%, 100% { opacity: 0; } }
-@keyframes breath-out { 0%, 55% { opacity: 0; } 59%, 96% { opacity: 1; } 100% { opacity: 0; } }
-
-@media (hover: hover) {
-    .part:not(.part-lead):hover { transform: translateY(-4px); }
-    .part:not(.part-lead):hover h3 a::after { border-color: var(--ink); }
-    .part-patterns:hover svg { scale: 1.18; }
-}
+/* ---- The four parts ---- */
+.parts ul { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.4vw, 20px); }
+/* Each one is a small opening: a colour, its shape, a name and a line. */
+.part { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(280px, 21vw, 360px); padding: clamp(20px, 2vw, 32px); overflow: hidden; line-height: 1.3; text-decoration: none; background: var(--mood); border-radius: var(--radius); -webkit-tap-highlight-color: transparent; transition: transform 0.35s var(--settle), scale 0.35s var(--spring); }
+.part:active { scale: 0.97; }
+.part i { position: absolute; top: -12%; right: -12%; width: 74%; max-width: 260px; color: #fff; }
+.part strong { margin-bottom: 6px; font-size: clamp(1.6rem, 2.2vw, 2rem); line-height: 1.05; letter-spacing: -0.04em; }
+@media (hover: hover) { .part:hover { transform: translateY(-6px); } }
 
 /* ---- The check-in page: two ways in ---- */
 .starting .step { visibility: hidden; }
@@ -197,19 +147,11 @@ body { --edge: max(var(--gutter), calc((100% - 1600px) / 2)); --gap: clamp(64px,
 .band + .band { padding-top: 0; }
 .band .display { font-size: clamp(2.4rem, 5vw, 4.5rem); margin-bottom: clamp(24px, 3vw, 44px); text-wrap: balance; }
 .how { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px clamp(24px, 3vw, 48px); }
-/* Pictures, titles, text and examples line up across the steps, however long the text is. */
-.how li { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+/* Pictures, titles and text line up across the steps, however long a title is. */
+.how li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
 .how-shape { width: min(100%, 220px); margin: 0 0 24px -12px; color: #A9A8B6; }
 .how-shape.named { color: var(--mood); }
 .how h3 { font-size: 1.4rem; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 8px; }
-
-/* Small moving examples under each step. */
-.demo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 60px; margin-top: 14px; font-weight: 600; }
-.demo-pills span { padding: 7px 15px; background: var(--surface); border-radius: 999px; }
-.demo-pills .on { background: var(--ink); color: #fff; }
-.demo-note span { padding: 7px 15px; white-space: nowrap; background: var(--surface); border-radius: 12px 12px 12px 3px; }
-.demo-voice { flex-wrap: nowrap; gap: 5px; overflow: hidden; }
-.demo-voice i { width: 5px; height: calc(8px + var(--n) * 1.7px); background: var(--ink); border-radius: 9px; }
 
 /* ---- Closing ---- */
 .closing { position: relative; padding: var(--gap) var(--edge) 0; text-align: center; color: #fff; background: var(--ink); overflow: hidden; }
@@ -462,10 +404,9 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
 @media (max-width: 860px) {
     .privacy-cols { grid-template-columns: 1fr; }
     .how { grid-template-columns: 1fr 1fr; }
-    .bento { grid-template-columns: 1fr 1fr; }
-    .part-lead, .part-words { grid-column: 1 / -1; grid-row: auto; }
-    .lead-shape { min-height: 180px; }
-    .lead-shape canvas { width: 230px; margin: -20px 0; }
+    .parts ul { grid-template-columns: 1fr 1fr; }
+    .part { min-height: 240px; }
+    .part i { max-width: 180px; }
     /* Both ways in fit on one screen. */
     .ways { grid-template-columns: 1fr; }
     .way { display: grid; grid-template-columns: minmax(0, 1fr) 84px; column-gap: 16px; }
@@ -507,7 +448,7 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
 }
 @media (max-width: 720px) {
     /* The menu is at the bottom here, and the opening ends right above it. */
-    .hero { --tall: max(560px, calc(100svh - 64px - env(safe-area-inset-bottom))); }
+    .hero { --tall: max(560px, calc(100svh - 64px - env(safe-area-inset-bottom))); padding-bottom: 28px; }
     /* During a check-in the bottom bar would sit on top of the keyboard. */
     body:not([data-step="welcomeStep"]):not([data-step="resultsStep"]) .tabs { display: none; }
     /* Choosing a word: the words get the screen, and help stays at the top. */
@@ -539,17 +480,12 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
     .or-one { margin: 22px 0 10px; font-size: 1.3rem; }
     .lock-bar .btn { animation: rise-in 0.35s var(--settle); }
 }
-@media (max-width: 560px) {
-    .bento { grid-template-columns: minmax(0, 1fr); }
-    .part-lead .chip { flex-basis: 30%; } /* three, then two */
-    .part-words .chips { grid-template-columns: 1fr 1fr; }
-    .part-words .word-hint { min-height: 5.4em; }
-}
 @media (max-width: 480px) {
     .how { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-    .how li { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 22px; grid-row: auto; grid-template-rows: auto; }
+    .how li { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 22px; grid-row: auto; grid-template-rows: auto 1fr; }
+    .part { min-height: 236px; padding: 18px; }
+    .part i { width: 64%; }
     .how-shape { grid-row: 1 / 3; margin: 0; }
-    .demo { grid-column: 2; min-height: 48px; }
     .word-grid { grid-template-columns: 1fr; gap: 8px; }
     .word-chip { min-height: 0; }
     .lock-bar:has(#lockButton:not(:disabled)) { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; text-align: center; }
@@ -557,6 +493,4 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
     .hero-foot .primary { width: 100%; }
     .hero-foot .lead { display: none; }
     .hero-lead { margin-bottom: 20px; }
-    .hero-actions { justify-content: center; }
-    .hero-actions .quiet { min-height: 44px; padding-block: 4px; }
 }

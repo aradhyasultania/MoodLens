@@ -52,7 +52,7 @@ def test_every_word_has_a_complete_card():
 
 
 def test_home_page_counts_the_words_on_the_words_page(client):
-    assert f"{len(WORDS)} words that aren" in client.get("/").get_data(as_text=True)
+    assert f"Look up {len(WORDS)} feelings" in client.get("/").get_data(as_text=True)
 
 
 def test_library_agrees_with_the_word_ladder():
