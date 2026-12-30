@@ -56,6 +56,15 @@
 
         {% include "_ai_ask.html" %}
 
+        <dialog class="sheet" id="exitSheet" aria-labelledby="exitTitle">
+            <h2 class="section-title" id="exitTitle">Leave this check-in?</h2>
+            <p>Your answers won’t be saved.</p>
+            <div class="sign-in-choices">
+                <button type="button" class="btn primary" onclick="this.closest('dialog').close()">Keep going</button>
+                <a class="btn" href="/">Leave</a>
+            </div>
+        </dialog>
+
         <div class="flow">
         <div class="path" id="progress" hidden>
             <span class="path-label" id="progressLabel"></span>
@@ -209,8 +218,21 @@
                 console.error('Error loading questions:', error);
                 alert('Failed to load questions. Please refresh the page.');
             }
-            document.documentElement.classList.remove('starting');
+            showMenuAgain();
         }
+
+        // The menu stays away until the first question, also behind the pop-ups before it.
+        function showMenuAgain() {
+            const open = document.querySelector('dialog[open]');
+            if (open) open.addEventListener('close', () => setTimeout(showMenuAgain), { once: true });
+            else document.documentElement.classList.remove('starting');
+        }
+
+        // ---- Leaving part way: ask first only if there are answers to lose ----
+        document.getElementById('exitButton').addEventListener('click', () => {
+            if (Object.keys(initialResponses).length && !lockedWord) document.getElementById('exitSheet').showModal();
+            else location.href = '/';
+        });
 
         // Counts how far this check-in gets. Pressing Start again after a pop-up or
         // signing in is still the same check-in.

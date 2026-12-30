@@ -46,6 +46,21 @@
                 </ol>
             </div>
 
+            <div class="words" aria-labelledby="wordsTitle" role="group">
+                <h2 class="display" id="wordsTitle">{{ word_count }} words that aren’t “fine”</h2>
+                <p class="lead">Tap or point at a word to see what it means.</p>
+                {% for mood, words in emotion_words.items() %}
+                <div class="word-band mood-{{ mood_colour[mood] }}">
+                    <h3>{{ mood_labels[mood] }}</h3>
+                    <div class="word-line">
+                        {% for w in words %}<button type="button" data-hint="{{ w.hint }}. For example: {{ w.example }}" aria-pressed="false">{{ w.word }}</button>{% endfor %}
+                    </div>
+                    <p class="word-hint" aria-live="polite"></p>
+                    <div class="word-shape" data-mood="{{ mood }}" aria-hidden="true"></div>
+                </div>
+                {% endfor %}
+            </div>
+
             <nav class="band parts" aria-labelledby="partsTitle">
                 <h2 class="display" id="partsTitle">Four ways to use it</h2>
                 <ul>
