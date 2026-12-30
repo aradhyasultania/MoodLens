@@ -295,6 +295,7 @@
             text.classList.remove('refocus');
             void text.offsetWidth;
             text.classList.add('refocus');
+            body.scrollTop = 0;
             toolShape.set({ ...CALM, thoughts });
             toolShape.pulse(1);
         }
