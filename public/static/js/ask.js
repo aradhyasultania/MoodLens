@@ -200,9 +200,52 @@
         record.actions_feedback[name] = value;
     }
 
+    // Their shape opens out from behind the answer, once.
+    function bloomFrom(chip) {
+        const petals = document.createElement('span');
+        petals.className = 'petals';
+        petals.setAttribute('aria-hidden', 'true');
+        petals.innerHTML = window.MoodLensShape.shapeSVG({ energy_level: 'moderate' });
+        petals.style.left = `${chip.offsetLeft + chip.offsetWidth / 2}px`;
+        petals.style.top = `${chip.offsetTop + chip.offsetHeight / 2}px`;
+        petals.addEventListener('animationend', () => petals.remove());
+        chip.parentElement.prepend(petals);
+    }
+
+    const TRIED = {
+        1: 'Glad it helped. Keep this one in mind for next time.',
+        0.5: 'A little still counts.',
+        0: 'That’s okay. Not everything works every time.'
+    };
+
     // "I tried it" first, so nobody is asked about something they haven't done.
-    function askTried(box, current, answered) {
-        const question = () => ask(box, 'Did it help?', HELPED, current, answered);
+    // Every answer gets a reply, and can still be changed. `another` offers something else.
+    function askTried(box, current, answered, another) {
+        const question = () => {
+            const reply = document.createElement('p');
+            reply.className = 'tried-reply';
+            reply.setAttribute('role', 'status');
+            const chips = ask(box, 'Did it help?', HELPED, current, (value) => {
+                answered(value);
+                reply.replaceChildren(TRIED[value]);
+                if (value === 0 && another) {
+                    const more = document.createElement('button');
+                    more.type = 'button';
+                    more.className = 'link';
+                    more.textContent = 'Try something else';
+                    more.addEventListener('click', another);
+                    reply.append(' ', more);
+                }
+                reply.classList.remove('refocus');
+                void reply.offsetWidth;
+                reply.classList.add('refocus');
+                reply.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                box.querySelectorAll('.petals').forEach(old => old.remove());
+                if (value === 1) bloomFrom(chips.querySelector('[aria-pressed="true"]'));
+            });
+            box.append(reply);
+            return chips;
+        };
         if (current !== undefined) return question();
         const tried = document.createElement('button');
         tried.type = 'button';

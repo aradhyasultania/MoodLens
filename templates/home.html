@@ -25,10 +25,13 @@
                     <a class="btn primary" id="startButton" href="/check-in#start">Start a check-in</a>
                 </div>
                 <div class="ring-row">
-                    <span aria-hidden="true">Vague</span>
-                    <label class="visually-hidden" for="focusRing">Focus: move it to go from a vague word to an exact one</label>
-                    <input type="range" id="focusRing" min="0" max="100" step="any" value="0" aria-valuetext="fine">
-                    <span aria-hidden="true">Exact</span>
+                    <div class="ring">
+                        <label class="visually-hidden" for="focusRing">Focus ring: turn it to go from a vague word to an exact one</label>
+                        <div class="ring-scale" id="ringScale" aria-hidden="true"></div>
+                        <input type="range" id="focusRing" min="0" max="100" step="any" value="0" aria-valuetext="fine">
+                        <div class="ring-labels" aria-hidden="true"><span>Vague</span><span>Closer</span><span>Exact</span></div>
+                    </div>
+                    <button class="ring-button" id="nextFeeling" type="button" aria-label="Show another feeling" title="Show another feeling"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM17 5v14"/></svg></button>
                     <button class="ring-button" id="pauseHero" type="button" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="M7 5l11 7-11 7z"/></svg></button>
                 </div>
             </div>

@@ -64,7 +64,7 @@
                 <li><b></b><span>Write</span></li>
                 <li><b></b><span>Voice</span></li>
                 <li><b></b><span>Face</span></li>
-                <li><b></b><span>Your word</span></li>
+                <li><b></b><span>Choose your word</span></li>
             </ol>
         </div>
 
@@ -852,11 +852,23 @@
             continueFromFace();
         }
 
+        // Usually the words are ready almost at once, so this step flows straight into them.
+        // A slower answer gets a step of its own, and so do support lines.
+        let slowAnswer = 0;
+        let waitingSince = 0;
         function continueFromFace() {
-            showStep('analysisStep');
+            reach('wait');
             watchWriting('analysisHelp');
-            updateProgress();
+            document.getElementById('faceStep').inert = true;
+            if (document.getElementById('analysisHelp').textContent.trim()) showWaiting();
+            else slowAnswer = setTimeout(showWaiting, 800);
             startAnalysis();
+        }
+
+        function showWaiting() {
+            waitingSince = performance.now();
+            showStep('analysisStep');
+            updateProgress();
         }
 
         async function startAnalysis() {
@@ -909,11 +921,19 @@
                 }
                 
                 // Show results
+                clearTimeout(slowAnswer);
+                document.getElementById('faceStep').inert = false;
+                // The waiting step stays long enough to read, so it never just flashes by.
+                const active = document.getElementById('analysisStep').classList.contains('active');
+                if (active) await new Promise(done => setTimeout(done, waitingSince + 900 - performance.now()));
                 showResults(result);
                 
             } catch (error) {
                 console.error('Analysis error:', error);
                 clearInterval(textInterval);
+                clearTimeout(slowAnswer);
+                document.getElementById('faceStep').inert = false;
+                showWaiting();
                 document.getElementById('analysisText').textContent =
                     "Sorry, we couldn't analyze this check-in. Please check your connection and try again.";
                 const retry = document.createElement('button');
@@ -1081,7 +1101,7 @@
                 <div id="finalPage" hidden>
                 <div class="locked-word" id="lockedWord" tabindex="-1"></div>
 
-                <details class="more">
+                <details class="more" id="moreToTry">
                     <summary>More things to try</summary>
                     <div id="actionSections"></div>
                 </details>
@@ -1107,6 +1127,10 @@
             renderWordLadder(result);
             if (document.getElementById('ai')) suggestWords();
             showPicking(true);
+            // A pointer left where Skip was would light up the words as they slide in past it.
+            const pick = document.getElementById('pickWord');
+            pick.style.pointerEvents = 'none';
+            setTimeout(() => { pick.style.pointerEvents = ''; }, 750);
         }
 
         // ---- Emotional-intelligence layer: name the feeling precisely ----
@@ -1285,7 +1309,7 @@
         function chooseWord(word, fromAi) {
             reach('tap');
             const entry = WORDS[word];
-            const item = { ...entry, word, fromAi, step: entry.card.actions[0] };
+            const item = { ...entry, word, fromAi, actions: entry.card.actions };
             pickedWord = item;
             document.querySelectorAll('.word-chip').forEach(chip => {
                 chip.setAttribute('aria-pressed', String(chip.dataset.word === word));
@@ -1319,7 +1343,7 @@
         }
 
         function lockWord() {
-            const { word, fromAi, hint, example, mood, step } = pickedWord;
+            const { word, fromAi, hint, example, mood } = pickedWord;
             const saved = updateStoredCheckIn(record => { record.chosen_word = word; });
             if (saved && !lockedWord) MoodLensSettings.countStep('locked_in');
             // Did the AI's words get picked? Only counts taps in the AI's own list.
@@ -1332,23 +1356,15 @@
             box.innerHTML = `
                 <h1 class="prompt">You’re feeling ${escapeHTML(word)}.</h1>
                 <p class="lead">${escapeHTML(hint[0].toUpperCase() + hint.slice(1))}.</p>
-                <p class="saved-note">${saved ? '<button type="button" class="btn" onclick="viewPatterns()">See your patterns</button>' : 'This didn’t save. Your browser may be blocking storage for this site.'} <button type="button" class="link" onclick="changeWord()">Change word</button></p>
                 <div class="next-step mood-${MOOD_COLOUR[mood] || 'grey'}">
                     <h2>Something you can do ${['happy', 'calm'].includes(mood) ? 'next' : 'to help'}</h2>
-                    <h3>${escapeHTML(step.title)}</h3>
-                    <ol>${step.steps.map(s => `<li>${escapeHTML(s)}</li>`).join('')}</ol>
-                    <div class="ask" id="tried"></div>
-                    <details class="next-why">
-                        <summary>Why it might help</summary>
-                        <p>${escapeHTML(step.why)}</p>
-                        <p class="small">Source: <a href="${escapeHTML(step.source.url)}" target="_blank" rel="noopener">${escapeHTML(step.source.title)}</a></p>
-                    </details>
-                </div>`;
+                    <div id="nextAction" tabindex="-1"></div>
+                </div>
+                <p class="saved-note">${saved ? '<button type="button" class="btn" onclick="viewPatterns()">See your patterns</button>' : 'This didn’t save. Your browser may be blocking storage for this site.'} <button type="button" class="link" onclick="changeWord()">Change word</button></p>`;
             document.getElementById('aboutWord').innerHTML = `
                 <p>An example of ${escapeHTML(word)}: ${escapeHTML(example)}</p>
                 ${mood !== lastResult.emotion ? '<p>Your word is different from MoodLens’s first guess, which is useful: you know yourself best.</p>' : ''}`;
-            const name = window.MoodLensAsk.actionName(step.text);
-            window.MoodLensAsk.askTried(document.getElementById('tried'), actionRating(name), value => rateNamed(name, value));
+            showNextStep(0);
             const show = () => {
                 showPicking(false);
                 box.focus({ preventScroll: true });
@@ -1359,6 +1375,39 @@
                 lensShape.pulse(3);
                 window.MoodLensAsk.askClarity(asked, MOOD_COLOUR[mood]);
             });
+        }
+
+        // One thing to do about the word. If it doesn't help, there's another.
+        function showNextStep(index) {
+            const step = lockedWord.actions[index];
+            const box = document.getElementById('nextAction');
+            box.innerHTML = `
+                <h3>${escapeHTML(step.title)}</h3>
+                <ol>${step.steps.map(s => `<li>${escapeHTML(s)}</li>`).join('')}</ol>
+                <div class="ask" id="tried"></div>
+                <div class="next-why">
+                    <h3>Why it might help</h3>
+                    <p>${escapeHTML(step.why)}</p>
+                    <p class="small">Source: <a href="${escapeHTML(step.source.url)}" target="_blank" rel="noopener">${escapeHTML(step.source.title)}</a></p>
+                </div>`;
+            const name = window.MoodLensAsk.actionName(step.text);
+            const another = () => {
+                if (lockedWord.actions[index + 1]) {
+                    showNextStep(index + 1);
+                    refocus('nextAction');
+                    box.focus({ preventScroll: true });
+                    return;
+                }
+                const more = document.getElementById('moreToTry');
+                more.open = true;
+                more.querySelector('summary').focus({ preventScroll: true });
+                more.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            };
+            window.MoodLensAsk.askTried(document.getElementById('tried'), actionRating(name), (value) => {
+                rateNamed(name, value);
+                // The big shape swells once with them.
+                if (value === 1) lensShape.swell();
+            }, another);
         }
 
         // The chosen word travels from its card to the middle of the shape. It's named only
@@ -1460,7 +1509,7 @@
                 ['journalingStep', prompts, currentJournalingQuestion, `Write ${currentJournalingQuestion + 1} of ${prompts}`, ', optional'],
                 ['voiceStep', 1, 0, 'Voice', ', optional'],
                 ['faceStep', 1, 0, 'Face', ', optional'],
-                [document.body.hasAttribute('data-picking') ? 'resultsStep' : 'analysisStep', 1, 0, 'Your word', ', last step']
+                [document.body.hasAttribute('data-picking') ? 'resultsStep' : 'analysisStep', 1, 0, 'Choose your word', ', last step']
             ];
             const here = parts.findIndex(([id]) => document.getElementById(id).classList.contains('active'));
             const progress = document.getElementById('progress');

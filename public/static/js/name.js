@@ -264,7 +264,7 @@
                 ${card ? `<button type="button" class="btn quiet" data-card="${word}">What makes it different</button>` : ''}</div>
             <div class="section">
                 <h2 class="section-title">One thing to try</h2>
-                <div class="act"><div id="action"></div>
+                <div class="act mood-${mood(feeling.mood).colour}"><div id="action"></div>
                     <div class="ask" id="tried"></div>
                     <div class="buttons"><button type="button" class="btn primary" id="breathe">Breathe with the shape</button>
                     ${actions.length > 1 ? '<button type="button" class="btn quiet" id="another">Show another</button>' : ''}</div></div>
@@ -287,7 +287,8 @@
             Ask.askTried($('#tried'), (saved.actions_feedback || {})[name], (value) => {
                 Ask.rateAction(saved, name, value);
                 Store.updateCheckIn(saved.timestamp, r => { r.actions_feedback = saved.actions_feedback; });
-            });
+                if (value === 1) lens.pulse();
+            }, actions.length > 1 && (() => $('#another').click()));
             $('#breathe').hidden = !/slow breathing/.test(actions[shownAction].text);
         };
         showAction();
