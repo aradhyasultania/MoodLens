@@ -566,3 +566,15 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
     .hero-foot .primary { width: 100%; }
     .hero-lead { margin-bottom: 20px; }
 }
+
+/* A phone held sideways, or a very short window: the word and Start share the first screen. */
+@media (max-height: 500px) and (min-width: 500px) {
+    .home .hero { --tall: 100svh; padding-top: calc(var(--bar) + 4px); padding-bottom: 28px; }
+    .welcome:not(.asking) .hero-shape { width: 76svh; top: calc((100% - 56px) / 2); }
+    .home .hero-line { margin-bottom: 12px; font-size: min(15.5vw, 25svh); }
+    .home .welcome-back { margin-bottom: 4px; font-size: 1.05rem; line-height: 1.3; }
+    .home .hero-foot { margin-bottom: 28px; }
+    .home .hero-lead { margin-bottom: 12px; font-size: 1.3rem; }
+    .home .hero-foot .btn { min-height: 48px; padding-block: 8px; font-size: 1.125rem; }
+    .home .hero-foot .primary { width: auto; }
+}
