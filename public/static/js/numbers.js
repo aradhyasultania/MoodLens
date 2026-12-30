@@ -177,10 +177,12 @@
 
     let data = null;
 
-    function show(days) {
-        // The database's days are New York days.
-        const from = new Date(Date.now() - (days - 1) * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-        const rows = days ? data.days.filter(r => r.day >= from) : data.days;
+    // The database's days are New York days.
+    const daysAgo = (days) => new Date(Date.now() - (days - 1) * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+
+    // `from` is the first day to show, or empty for all of them.
+    function show(from) {
+        const rows = data.days.filter(r => r.day >= from);
         const totals = addUp(rows);
         const boxes = (figures) => figures.map(([name, value, ...notes]) => {
             const box = document.createElement('div');
@@ -227,7 +229,7 @@
 
         // The question each answer is to: see feedback in supabase/moodlens.sql.
         [['naming', 'noNaming'], ['change', 'noChange']].forEach(([kind, none]) => {
-            const notes = data.feedback.filter(f => f.kind === kind && (!days || f.day >= from));
+            const notes = data.feedback.filter(f => f.kind === kind && f.day >= from);
             $(kind).replaceChildren(...notes.map(({ day, message }) => {
                 const item = document.createElement('li');
                 item.append(make('p', message), Object.assign(make('p', dayName(day)), { className: 'small' }));
@@ -244,7 +246,6 @@
         fill($('dayAnswers'), 'Day', byDay, {
             'Clarity before': t => average(t.clarity.before, t.clarity.all), 'Clarity now': t => average(t.clarity.now, t.clarity.all), 'Rating went up': t => t.clarity.all ? `${t.clarity.up} of ${t.clarity.all}` : '–', 'Action helped': t => share(t.action), 'Naming helped': t => share(t.later)
         });
-        document.querySelectorAll('#ranges .chip').forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.days) === days)));
     }
 
     async function open() {
@@ -259,12 +260,14 @@
         $('resume').textContent = resumeLine(addUp(data.days));
         $('status').textContent = 'Is MoodLens doing its job, and where do people stop? Only you can see this page.';
         $('numbers').hidden = false;
-        show(0);
+        show('');
     }
 
     $('ranges').addEventListener('click', (event) => {
         const chip = event.target.closest('.chip');
-        if (chip) show(Number(chip.dataset.days));
+        if (!chip) return;
+        show(chip.dataset.days ? daysAgo(Number(chip.dataset.days)) : chip.dataset.from);
+        document.querySelectorAll('#ranges .chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
     });
     open().catch(error => {
         console.error(error);

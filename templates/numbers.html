@@ -16,10 +16,12 @@
 
         <div id="numbers" hidden>
             <div class="chips" id="ranges" role="group" aria-label="Time range">
-                <button type="button" class="chip" data-days="0" aria-pressed="true">All time</button>
+                <button type="button" class="chip" data-from="" aria-pressed="true">All time</button>
+                <button type="button" class="chip" data-from="2026-12-29" aria-pressed="false">Since the clearer check-in</button>
                 <button type="button" class="chip" data-days="30" aria-pressed="false">Last 30 days</button>
                 <button type="button" class="chip" data-days="7" aria-pressed="false">Last 7 days</button>
             </div>
+            <p class="since">The clearer check-in went live on December 29, 2026. Everything counted before that day is from the old one.</p>
             <h2 class="section-title">Is MoodLens doing its job?</h2>
             <p>Four signs, from everyone’s check-ins except yours. The targets are starting guesses.</p>
             <dl class="figures" id="signs"></dl>
@@ -34,7 +36,7 @@
             <div id="whyTables">
                 <table class="why" id="whyDid"></table>
                 <table class="why" id="whySaid"></table>
-                <p>“What they said” comes from the “Can’t pick one?” button under the words. Tapping it is optional.</p>
+                <p>“What they said” comes from the “Can’t pick one?” button at the bottom of the words step. Tapping it is optional.</p>
             </div>
             <p id="earlierWords"></p>
 
@@ -78,14 +80,14 @@
                 <li>Counting began on December 22, 2026. “Came back” and the questions about helping began on December 23.</li>
                 <li>Since December 29, 2026, someone is a new person when they first start a check-in. Before that they had to finish it, so earlier people who left partway are missing, and may count as new if they try again.</li>
                 <li>Since December 23, 2026, choosing a word is a required step of the guided check-in. Before that it was optional, so don’t compare “Locked in a word” from before and after.</li>
-                <li>The clarity ratings are what people say about themselves. They show whether people feel clearer, not that MoodLens caused it.</li>
+                <li>The clarity ratings are what people say about themselves. They show whether people feel clearer, not that MoodLens caused it. Since December 29, 2026, they’re asked one at a time, in words instead of numbers, so earlier ratings don’t compare exactly.</li>
                 <li>An AI word counts as picked only when someone taps it in the AI’s list. The same word can also be in MoodLens’s own list, so this shows whether people use the AI’s list, not that they’d have missed the word without it. Counting it began on December 23, 2026.</li>
                 <li>A person here is really one browser. Someone who uses a phone and a laptop counts as two people.</li>
                 <li>Your own check-ins aren’t counted in any browser you’ve signed in on. They are counted in a new or private window until you sign in.</li>
                 <li>For each question, only someone’s first answer in a check-in counts, even if they change it.</li>
                 <li>Real numbers can be a little higher. Some ad blockers stop the counting, and each Wi-Fi network can add at most 500 a day to each number.</li>
                 <li>A check-in still in progress looks like it stopped.</li>
-                <li>“I have a word” check-ins aren’t in the first two signs, because those people arrive with a word.</li>
+                <li>“I have a word” check-ins aren’t in the first two signs, because those people arrive with a word. Since December 29, 2026, that option and “Did naming it help?” are less prominent, so expect fewer of both.</li>
             </ul>
             </details>
         </div>

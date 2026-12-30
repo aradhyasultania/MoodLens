@@ -256,6 +256,7 @@ button.week-word { cursor: pointer; }
 
 /* ---- Numbers (the owner's page) ---- */
 .numbers .section-title { margin: 48px 0 8px; }
+.numbers .since { margin-top: 12px; }
 .numbers p, .numbers .notes { max-width: 42em; }
 .numbers h3 { margin: 24px 0 8px; font-size: 1.15rem; font-weight: 600; }
 .numbers .table-scroll { margin-top: 8px; }
