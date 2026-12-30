@@ -79,14 +79,16 @@ create table if not exists public.count_limits (
   primary key (day, code)
 );
 
--- Answers to "What's one thing you'd change?". Only the text and the day: no account,
--- word, mood or check-in. The site can only add to them, through send_feedback;
+-- What people write after the ratings: the text, the day and which question it answers.
+-- kind is 'change' for "What's one thing you'd change?", or 'naming' for "What would have
+-- helped you name it better?", asked when the rating didn't go up. No account, word or mood. The site can only add to them, through send_feedback;
 -- only people in site_owners can read them, through site_numbers.
 create table if not exists public.feedback (
   id bigint generated always as identity primary key,
   day date not null,
   message text not null check (char_length(message) between 1 and 500)
 );
+alter table public.feedback add column if not exists kind text not null default 'change' check (kind in ('change', 'naming'));
 alter table public.feedback enable row level security;
 revoke all on public.feedback from anon, authenticated;
 
@@ -138,7 +140,7 @@ grant execute on function public.count_step(text) to anon, authenticated;
 
 -- Saves one answer, and says whether it did. Against spam, each network can send
 -- 20 a day, remembered the same way as for count_step, and everyone together 300.
-create or replace function public.send_feedback(note text) returns boolean
+create or replace function public.send_feedback(note text, kind text) returns boolean
 language plpgsql security definer set search_path = '' as $$
 declare
   today date := (now() at time zone 'America/New_York')::date;
@@ -147,6 +149,7 @@ declare
 begin
   note := btrim(note, E' \t\r\n');
   if note is null or char_length(note) not between 1 and 500 then return false; end if;
+  if kind is null or kind not in ('change', 'naming') then return false; end if;
   if (select count(*) from public.feedback f where f.day = today) >= 300 then return false; end if;
   delete from public.count_limits l where l.day < today;
   delete from public.count_keys k where k.day < today;
@@ -156,9 +159,17 @@ begin
   insert into public.count_limits as l (day, code) values (today, visitor_code)
     on conflict (day, code) do update set times = l.times + 1 where l.times < 20;
   if not found then return false; end if;
-  insert into public.feedback (day, message) values (today, note);
+  insert into public.feedback (day, message, kind) values (today, note, kind);
   return true;
 end;
+$$;
+revoke execute on function public.send_feedback(text, text) from public;
+grant execute on function public.send_feedback(text, text) to anon, authenticated;
+
+-- Without a kind, it's the general question.
+create or replace function public.send_feedback(note text) returns boolean
+language sql security definer set search_path = '' as $$
+  select public.send_feedback(note, 'change');
 $$;
 revoke execute on function public.send_feedback(text) from public;
 grant execute on function public.send_feedback(text) to anon, authenticated;
@@ -170,7 +181,7 @@ language sql stable security definer set search_path = '' as $$
     'accounts', (select count(*) from auth.users u where not exists (select 1 from public.site_owners o where o.user_id = u.id)),
     'days', coalesce((select jsonb_agg(jsonb_build_object('day', t.day, 'step', t.step, 'total', t.total) order by t.day desc)
                       from public.daily_totals t), '[]'::jsonb),
-    'feedback', coalesce((select jsonb_agg(jsonb_build_object('day', f.day, 'message', f.message) order by f.id desc)
+    'feedback', coalesce((select jsonb_agg(jsonb_build_object('day', f.day, 'message', f.message, 'kind', f.kind) order by f.id desc)
                           from (select * from public.feedback order by id desc limit 200) f), '[]'::jsonb))
   where exists (select 1 from public.site_owners o where o.user_id = (select auth.uid()));
 $$;
