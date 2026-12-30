@@ -1,5 +1,8 @@
 """API tests for the MoodLens Flask app."""
 
+import re
+from pathlib import Path
+
 import pytest
 
 from moodlens_simplified import app
@@ -177,3 +180,13 @@ def test_links_shared_before_the_check_in_moved_still_start_one():
     response = app.test_client().get("/?start")
     assert response.status_code == 302
     assert response.headers["Location"] == "/check-in?start"
+
+
+def test_every_wellbeing_tool_has_its_pop_up(client):
+    rows = re.findall(r'data-tool="(\w+)"', client.get("/results").get_data(as_text=True))
+    guides = Path(app.root_path, "public/static/js/tools.js").read_text()
+    assert len(rows) == 8
+    for row in rows:
+        assert re.search(rf"^        {row}: \{{$", guides, re.M), row
+    # A claim about what helps always comes with where it's from.
+    assert guides.count("why: '") == len(re.findall(r"why: '[^']*',\s+source: ", guides))

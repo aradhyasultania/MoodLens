@@ -40,19 +40,19 @@
                 <section>
                     <h2 class="section-title">Quick resets</h2>
                     <ul class="rows">
-                    <li><button type="button" class="row" data-sheet="bodyScanModal"><span><span class="row-title">Body scan</span><span class="small">Notice where you're holding tension and let it go.</span></span></button></li>
-                    <li><button type="button" class="row" data-sheet="journalingModal"><span><span class="row-title">Journaling prompts</span><span class="small">Questions to help you sort out what you feel.</span></span></button></li>
-                    <li><button type="button" class="row" data-sheet="movementModal"><span><span class="row-title">Gentle movement</span><span class="small">Simple stretches to release tension.</span></span></button></li>
-                    <li><button type="button" class="row" data-sheet="mindfulnessModal"><span><span class="row-title">Mindfulness</span><span class="small">Small ways to be in the present moment.</span></span></button></li>
+                    <li><button type="button" class="row" data-tool="scan"><span><span class="row-title">Body scan</span><span class="small">Notice where you're holding tension and let it go.</span></span></button></li>
+                    <li><button type="button" class="row" data-tool="journal"><span><span class="row-title">Journaling prompts</span><span class="small">Questions to help you sort out what you feel.</span></span></button></li>
+                    <li><button type="button" class="row" data-tool="move"><span><span class="row-title">Gentle movement</span><span class="small">Simple stretches to release tension.</span></span></button></li>
+                    <li><button type="button" class="row" data-tool="quiet"><span><span class="row-title">Mindfulness</span><span class="small">Small ways to be in the present moment.</span></span></button></li>
                     </ul>
                 </section>
                 <section>
                     <h2 class="section-title">Learn</h2>
                     <ul class="rows">
-                    <li><button type="button" class="row" data-sheet="emotionEducationModal"><span><span class="row-title">Understanding emotions</span><span class="small">What feelings are for, and how to work with them.</span></span></button></li>
-                    <li><button type="button" class="row" data-sheet="stressManagementModal"><span><span class="row-title">Managing stress</span><span class="small">Everyday strategies that add up.</span></span></button></li>
-                    <li><button type="button" class="row" data-sheet="selfCareModal"><span><span class="row-title">Self-care basics</span><span class="small">Ideas to look after your overall well-being.</span></span></button></li>
-                    <li><button type="button" class="row" data-sheet="sleepHygieneModal"><span><span class="row-title">Sleep and rest</span><span class="small">Habits for better, more restful sleep.</span></span></button></li>
+                    <li><button type="button" class="row" data-tool="emotions"><span><span class="row-title">Understanding emotions</span><span class="small">What feelings are for, and how to work with them.</span></span></button></li>
+                    <li><button type="button" class="row" data-tool="stress"><span><span class="row-title">Managing stress</span><span class="small">Everyday strategies that add up.</span></span></button></li>
+                    <li><button type="button" class="row" data-tool="care"><span><span class="row-title">Self-care basics</span><span class="small">Ideas to look after your overall well-being.</span></span></button></li>
+                    <li><button type="button" class="row" data-tool="sleep"><span><span class="row-title">Sleep and rest</span><span class="small">Habits for better, more restful sleep.</span></span></button></li>
                     </ul>
                 </section>
             </div>
@@ -78,138 +78,27 @@
     </main>
     {% include "_footer.html" %}
 
-    <dialog class="sheet tool-sheet" id="bodyScanModal" aria-labelledby="bodyScanModalTitle">
+    {# One pop-up for all eight; tools.js fills it in. #}
+    <dialog class="sheet tool-sheet mood-green" id="toolSheet" aria-labelledby="toolName">
         <div class="sheet-head">
-            <h2 class="section-title" id="bodyScanModalTitle">Body scan</h2>
-            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
+            <h2 id="toolName"></h2>
+            <button type="button" class="sheet-close sheet-x" aria-label="Close" onclick="this.closest('dialog').close()"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
         </div>
-        <p>A gentle body awareness exercise that helps you release tension and connect with your body.</p>
-        <ol>
-            <li>Start at the top of your head and notice any tension or sensations.</li>
-            <li>Move down to your shoulders and notice any tightness.</li>
-            <li>Check your chest and breathing.</li>
-            <li>Notice your stomach area and any discomfort.</li>
-            <li>Feel your legs and feet.</li>
-            <li>Take a deep breath.</li>
-        </ol>
-        <p>This helps you connect with your body and release tension.</p>
-    </dialog>
-    <dialog class="sheet tool-sheet" id="journalingModal" aria-labelledby="journalingModalTitle">
-        <div class="sheet-head">
-            <h2 class="section-title" id="journalingModalTitle">Journaling prompts</h2>
-            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
+        <div class="tool-panel" id="toolPanel" aria-hidden="true">
+            <div class="tool-shape" id="toolShape"></div>
+            <svg class="figure" id="toolFigure" viewBox="0 0 200 310">
+                <g class="upper">
+                    <circle class="f-head" data-part="head" cx="100" cy="44" r="25"/>
+                    <rect data-part="chest" x="70" y="84" width="60" height="44" rx="19"/>
+                    <g class="f-arm left" data-part="shoulders"><path d="M56 98L51 141"/><path class="fore" d="M51 141L49 182"/></g>
+                    <g class="f-arm right" data-part="shoulders"><path d="M144 98L149 141"/><path class="fore" d="M149 141L151 182"/></g>
+                    <rect data-part="stomach" x="73" y="132" width="54" height="46" rx="19"/>
+                </g>
+                <g class="f-leg left"><path data-part="legs" d="M85 195V268"/><path class="foot" data-part="feet" d="M83 294H73"/></g>
+                <g class="f-leg right"><path data-part="legs" d="M115 195V268"/><path class="foot" data-part="feet" d="M117 294H127"/></g>
+            </svg>
         </div>
-        <p>Guided writing prompts to help you process and understand your emotions.</p>
-        <p>Try writing about:</p>
-        <ul>
-            <li>What am I feeling right now?</li>
-            <li>What might be causing these feelings?</li>
-            <li>What do I need right now?</li>
-            <li>What am I grateful for today?</li>
-            <li>What would I tell a friend in this situation?</li>
-        </ul>
-        <p>Writing helps process emotions and gain clarity.</p>
-    </dialog>
-    <dialog class="sheet tool-sheet" id="movementModal" aria-labelledby="movementModalTitle">
-        <div class="sheet-head">
-            <h2 class="section-title" id="movementModalTitle">Gentle movement</h2>
-            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
-        </div>
-        <p>Simple physical exercises to help release tension and boost your mood.</p>
-        <p>Try these simple movements:</p>
-        <ul>
-            <li>10 jumping jacks</li>
-            <li>Gentle neck rolls</li>
-            <li>Shoulder shrugs</li>
-            <li>Arm circles</li>
-            <li>Walking in place</li>
-            <li>Gentle stretching</li>
-        </ul>
-        <p>Movement helps release tension and boost mood.</p>
-    </dialog>
-    <dialog class="sheet tool-sheet" id="mindfulnessModal" aria-labelledby="mindfulnessModalTitle">
-        <div class="sheet-head">
-            <h2 class="section-title" id="mindfulnessModalTitle">Mindfulness</h2>
-            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
-        </div>
-        <p>Present-moment awareness practices to help you feel more grounded.</p>
-        <ul>
-            <li>Focus on your breathing</li>
-            <li>Notice sounds around you</li>
-            <li>Feel your body in the chair</li>
-            <li>Observe your thoughts without judgment</li>
-            <li>Return attention to your breath</li>
-            <li>Practice for 5-10 minutes</li>
-        </ul>
-        <p>Mindfulness helps you stay present and centered.</p>
-    </dialog>
-    <dialog class="sheet tool-sheet" id="emotionEducationModal" aria-labelledby="emotionEducationModalTitle">
-        <div class="sheet-head">
-            <h2 class="section-title" id="emotionEducationModalTitle">Understanding emotions</h2>
-            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
-        </div>
-        <p>Learn about different emotions and how to work with them effectively.</p>
-        <ul>
-            <li>All emotions are valid and serve a purpose</li>
-            <li>Emotions are temporary and will pass</li>
-            <li>It's okay to feel multiple emotions at once</li>
-            <li>Emotions provide information about your needs</li>
-            <li>You can learn to work with difficult emotions</li>
-            <li>Seeking help is a sign of strength</li>
-        </ul>
-    </dialog>
-    <dialog class="sheet tool-sheet" id="stressManagementModal" aria-labelledby="stressManagementModalTitle">
-        <div class="sheet-head">
-            <h2 class="section-title" id="stressManagementModalTitle">Managing stress</h2>
-            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
-        </div>
-        <p>Techniques and strategies for managing stress in daily life.</p>
-        <ul>
-            <li>Identify your stress triggers</li>
-            <li>Practice deep breathing regularly</li>
-            <li>Take breaks throughout the day</li>
-            <li>Set realistic expectations</li>
-            <li>Ask for help when needed</li>
-            <li>Maintain a regular sleep schedule</li>
-            <li>Exercise regularly</li>
-            <li>Connect with supportive people</li>
-        </ul>
-    </dialog>
-    <dialog class="sheet tool-sheet" id="selfCareModal" aria-labelledby="selfCareModalTitle">
-        <div class="sheet-head">
-            <h2 class="section-title" id="selfCareModalTitle">Self-care basics</h2>
-            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
-        </div>
-        <p>Ideas and activities to support your overall well-being.</p>
-        <ul>
-            <li>Take time for activities you enjoy</li>
-            <li>Maintain healthy boundaries</li>
-            <li>Practice self-compassion</li>
-            <li>Get adequate sleep</li>
-            <li>Eat nourishing foods</li>
-            <li>Stay hydrated</li>
-            <li>Spend time in nature</li>
-            <li>Connect with loved ones</li>
-            <li>Engage in hobbies</li>
-            <li>Practice gratitude</li>
-        </ul>
-    </dialog>
-    <dialog class="sheet tool-sheet" id="sleepHygieneModal" aria-labelledby="sleepHygieneModalTitle">
-        <div class="sheet-head">
-            <h2 class="section-title" id="sleepHygieneModalTitle">Sleep and rest</h2>
-            <button type="button" class="sheet-close" onclick="this.closest('dialog').close()">Close</button>
-        </div>
-        <p>Tips for better sleep and restorative rest practices.</p>
-        <ul>
-            <li>Maintain a consistent sleep schedule</li>
-            <li>Create a relaxing bedtime routine</li>
-            <li>Keep your bedroom cool and dark</li>
-            <li>Avoid screens before bed</li>
-            <li>Limit caffeine in the afternoon</li>
-            <li>Exercise regularly (but not too close to bedtime)</li>
-            <li>Avoid large meals before bed</li>
-            <li>Create a comfortable sleep environment</li>
-        </ul>
+        <div class="tool-body" id="toolBody"></div>
     </dialog>
 
     <script src="{{ url_for('static', filename='js/feeling-shape.js') }}"></script>
