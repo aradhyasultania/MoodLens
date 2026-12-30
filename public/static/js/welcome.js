@@ -21,8 +21,12 @@
         });
         // The question already names the last word.
         const named = last && last.chosen_word && $('later').hidden && !thanks;
-        $('welcomeBack').textContent = `Welcome back${name ? `, ${name}` : ''}.`
-            + (named ? ` Last time, you felt ${last.chosen_word}.` : '') + thanks;
+        $('welcomeBack').textContent = `Welcome back${name ? `, ${name}` : ''}.${thanks}`;
+        if (named) {
+            const word = document.createElement('mark');
+            word.textContent = last.chosen_word;
+            $('welcomeBack').append(' Last time, you felt ', word);
+        }
         // A waiting question has the page to itself; the rest comes after it.
         const wasAsking = asking;
         asking = !$('later').hidden;
@@ -96,7 +100,7 @@
         hero.style.setProperty('--word-blur', `${blur.toFixed(4)}em`);
         hero.style.setProperty('--word-shown', (1 - 0.96 * near).toFixed(3));
         heroShape.soften((1 - v / 100) * 5.7, 6);
-        $('ringScale').style.setProperty('--turn', `${(-v * 2.4).toFixed(1)}px`);
+        ring.style.setProperty('--at', `${v.toFixed(1)}%`);
     }
 
     function hold() {
@@ -135,14 +139,14 @@
     }
 
     // The last word fades out while the ring turns back, and a new vague one fades in.
-    function next(ms = 2600, once = false) {
+    function next(ms = 2600) {
         hold();
         const shown = stage;
         turning = { stage: shown, veil: 0 };
         glide(0, ms, () => {
             hold();
             render();
-            if (playing || once) rack();
+            if (playing) rack();
         }, (p) => {
             if (p >= 0.5 && !turning.changed) {
                 turning.changed = true;
@@ -163,7 +167,6 @@
         hold();
         if (playing) rest(4000, next);
     });
-    $('nextFeeling').addEventListener('click', () => { if (!turning) next(1300, true); });
     $('pauseHero').addEventListener('click', () => {
         playing = !playing;
         const label = playing ? 'Pause' : 'Play';

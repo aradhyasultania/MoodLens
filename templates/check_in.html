@@ -1092,8 +1092,7 @@
                 </details>
 
                 <div class="actions">
-                    <button class="btn quiet" onclick="startNewCheckIn()">New check-in</button>
-                    <button class="btn" onclick="viewPatterns()">See your patterns</button>
+                    <button class="btn" onclick="startNewCheckIn()">New check-in</button>
                 </div>
                 </div>
             `;
@@ -1333,6 +1332,7 @@
             box.innerHTML = `
                 <h1 class="prompt">You’re feeling ${escapeHTML(word)}.</h1>
                 <p class="lead">${escapeHTML(hint[0].toUpperCase() + hint.slice(1))}.</p>
+                <p class="saved-note">${saved ? '<button type="button" class="btn" onclick="viewPatterns()">See your patterns</button>' : 'This didn’t save. Your browser may be blocking storage for this site.'} <button type="button" class="link" onclick="changeWord()">Change word</button></p>
                 <div class="next-step mood-${MOOD_COLOUR[mood] || 'grey'}">
                     <h2>Something you can do ${['happy', 'calm'].includes(mood) ? 'next' : 'to help'}</h2>
                     <h3>${escapeHTML(step.title)}</h3>
@@ -1343,8 +1343,7 @@
                         <p>${escapeHTML(step.why)}</p>
                         <p class="small">Source: <a href="${escapeHTML(step.source.url)}" target="_blank" rel="noopener">${escapeHTML(step.source.title)}</a></p>
                     </details>
-                </div>
-                <p class="saved-note">${saved ? 'Saved to your patterns.' : 'This didn’t save. Your browser may be blocking storage for this site.'} <button type="button" class="link" onclick="changeWord()">Change word</button></p>`;
+                </div>`;
             document.getElementById('aboutWord').innerHTML = `
                 <p>An example of ${escapeHTML(word)}: ${escapeHTML(example)}</p>
                 ${mood !== lastResult.emotion ? '<p>Your word is different from MoodLens’s first guess, which is useful: you know yourself best.</p>' : ''}`;
