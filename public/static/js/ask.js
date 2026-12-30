@@ -3,7 +3,7 @@
 // (after trying it), and did
 // naming the feeling help (on the next visit, once there's been time to tell).
 // Each page counts only the first answer. After the ratings, people are also asked,
-// one time, what they’d change.
+// one time, what they’d change, or what would have helped if their rating didn’t go up.
 
 (function () {
     const Store = window.MoodLensStore;
@@ -88,7 +88,10 @@
         done.onclick = () => {
             countStep(`clarity_${rating.clarityBefore}_${rating.clarityNow}`);
             state.clarityCounted = true;
-            if (window.MOODLENS_ACCOUNTS && !Store.settings().feedback_asked) askFeedback(sheet);
+            // Someone who was already at "Exactly" had no room to go up.
+            const flat = rating.clarityNow <= rating.clarityBefore && rating.clarityNow < 5;
+            const question = flat ? 'helped' : ASK_WHEN_UP ? 'change' : null;
+            if (window.MOODLENS_ACCOUNTS && question && !Store.settings()[FEEDBACK[question].asked]) askFeedback(sheet, FEEDBACK[question]);
             else sheet.close();
         };
         sheet.showModal();
@@ -126,13 +129,20 @@
         document.getElementById('claritySheet').setAttribute('aria-labelledby', `${name}Title`);
     }
 
-    // Asked once in each browser, so later check-ins end sooner.
-    function askFeedback(sheet) {
+    // One question after the ratings, depending on whether they went up. Each is asked once in
+    // each browser, so later check-ins end sooner.
+    const ASK_WHEN_UP = true; // false: only people whose rating didn't go up are asked
+    const FEEDBACK = {
+        change: { asked: 'feedback_asked', title: 'What’s one thing you’d change about this check-in?' },
+        helped: { asked: 'helped_asked', title: 'What would have helped you name it better?' }
+    };
+    function askFeedback(sheet, { asked, title }) {
         const form = document.getElementById('feedbackStep');
         const text = document.getElementById('feedbackText');
         const send = document.getElementById('feedbackSend');
         const status = document.getElementById('feedbackStatus');
-        Store.saveSettings({ feedback_asked: true });
+        document.getElementById('feedbackTitle').textContent = title;
+        Store.saveSettings({ [asked]: true });
         // Nobody watches these messages, so one that sounds like a crisis gets support
         // lines and isn't sent.
         const check = () => {
