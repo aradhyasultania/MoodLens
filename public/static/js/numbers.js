@@ -225,13 +225,16 @@
             });
         });
 
-        const notes = data.feedback.filter(f => !days || f.day >= from);
-        $('feedback').replaceChildren(...notes.map(({ day, message }) => {
-            const item = document.createElement('li');
-            item.append(make('p', message), Object.assign(make('p', dayName(day)), { className: 'small' }));
-            return item;
-        }));
-        $('noFeedback').hidden = notes.length > 0;
+        // The question each answer is to: see feedback in supabase/moodlens.sql.
+        [['naming', 'noNaming'], ['change', 'noChange']].forEach(([kind, none]) => {
+            const notes = data.feedback.filter(f => f.kind === kind && (!days || f.day >= from));
+            $(kind).replaceChildren(...notes.map(({ day, message }) => {
+                const item = document.createElement('li');
+                item.append(make('p', message), Object.assign(make('p', dayName(day)), { className: 'small' }));
+                return item;
+            }));
+            $(none).hidden = notes.length > 0;
+        });
 
         const byDay = [...new Set(rows.map(r => r.day))].map(day => [dayName(day), addUp(rows.filter(r => r.day === day))]);
         fill($('days'), 'Day', byDay, {
