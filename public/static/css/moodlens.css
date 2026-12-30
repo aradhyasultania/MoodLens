@@ -11,6 +11,9 @@
     font-display: swap;
 }
 
+/* Every page lines up with the logo, on wide screens too. */
+body { --edge: max(var(--gutter), calc((100% - 1600px) / 2)); }
+
 :root {
     color-scheme: light;
     --ground: #F1F2F5;
@@ -76,7 +79,7 @@ button { font: inherit; color: inherit; }
     align-items: center;
     gap: 32px;
     height: var(--bar);
-    padding: 0 var(--gutter);
+    padding: 0 var(--edge);
 }
 
 .wordmark {
@@ -585,7 +588,7 @@ dialog.sheet[open]:not(#helpSheet), .word-card[open] { animation: rise-in 0.4s v
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px 40px;
-    padding: 28px var(--gutter) 36px;
+    padding: 28px var(--edge) 36px;
     border-top: 1px solid var(--line);
 }
 .footer p { text-wrap: balance; }

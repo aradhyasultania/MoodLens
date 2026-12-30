@@ -1,6 +1,6 @@
 /* Patterns and Tools pages. */
 
-.pt { max-width: 1440px; margin: 0 auto; padding: clamp(24px, 5vw, 64px) var(--gutter) 80px; }
+.pt { padding: clamp(24px, 5vw, 64px) var(--edge) 80px; }
 .pt-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px clamp(32px, 6vw, 96px); margin-bottom: 72px; }
 
 /* ---- Patterns: the month ---- */
@@ -41,6 +41,21 @@ button.day { cursor: pointer; }
 .picked b { margin-top: auto; font-size: clamp(2.6rem, 5vw, 4.6rem); line-height: 1; letter-spacing: -0.055em; overflow-wrap: anywhere; }
 .picked b + span:not(:empty) { margin-top: 12px; }
 .refocus { animation: focus-in 0.45s ease-out; }
+
+/* The month and its day fit on the first screen; the calendar and the shape give way. */
+@media (min-width: 861px) {
+    .pt:has(> #patternsContent) { padding-top: clamp(12px, 3vh, 40px); }
+    .pt-first { display: flex; flex-direction: column; height: calc(100svh - var(--bar) - 2 * clamp(12px, 3vh, 40px)); min-height: 520px; max-height: 860px; }
+    .pt-first .display { margin-bottom: 8px; font-size: clamp(2.4rem, min(5vw, 7.5vh), 4.4rem); }
+    .pt-takeaway { margin-bottom: clamp(16px, 3vh, 32px); }
+    .pt-top { flex: 1; min-height: 0; }
+    .pt-top > div:first-child { display: flex; flex-direction: column; min-height: 0; }
+    .days { flex: 1; min-height: 0; grid-template-rows: auto repeat(4, minmax(0, 1fr)); gap: clamp(4px, 1vh, 14px) clamp(4px, 1vw, 14px); }
+    .day { place-self: center; width: min(100%, 12svh); max-height: 100%; }
+    .picked { min-height: 0; padding: clamp(20px, 3vh, 36px) clamp(22px, 3vw, 40px); }
+    .picked-shape { width: min(76%, 37svh); margin: auto; }
+    .picked b { margin-top: 0; font-size: clamp(2.4rem, min(5vw, 8vh), 4.6rem); }
+}
 
 .pt-period { margin: 72px 0 32px; }
 .pt-words { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; }
@@ -94,7 +109,7 @@ button.day { cursor: pointer; }
     gap: 32px;
     min-height: min(100vh, 860px);
     margin-top: calc(-1 * var(--bar));
-    padding: calc(var(--bar) + 20px) max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter))) 48px;
+    padding: calc(var(--bar) + 20px) var(--edge) 48px;
     overflow: hidden;
     background: var(--mood);
 }

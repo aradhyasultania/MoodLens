@@ -10,8 +10,7 @@
 
 /* ---- Hero ---- */
 /* Everything on the home page starts and ends on the same two lines, also on a very wide screen. */
-body { --edge: max(var(--gutter), calc((100% - 1600px) / 2)); --gap: clamp(64px, 7vw, 112px); }
-.home > .topbar, .home .footer { padding-inline: var(--edge); }
+body { --gap: clamp(64px, 7vw, 112px); }
 .hero {
     position: relative;
     display: flex;
@@ -132,7 +131,7 @@ body { --edge: max(var(--gutter), calc((100% - 1600px) / 2)); --gap: clamp(64px,
 
 /* ---- The check-in page: two ways in ---- */
 .starting .step { visibility: hidden; }
-.start { max-width: 1600px; padding: clamp(24px, 5vh, 64px) var(--gutter) var(--gap); }
+.start { padding: clamp(24px, 5vh, 64px) var(--edge) var(--gap); }
 .start .display { margin-bottom: clamp(24px, 4vh, 44px); }
 .ways { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(12px, 1.6vw, 24px); }
 .way { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(22px, 2.6vw, 40px); background: var(--surface); border: 2px solid transparent; border-radius: var(--radius); cursor: pointer; transition: transform 0.35s var(--settle), border-color 0.2s; }
@@ -197,7 +196,7 @@ body:not([data-step="welcomeStep"]) .flow { display: block; }
     margin: 0 auto;
     padding: clamp(12px, 3vh, 48px) var(--gutter) 24px;
 }
-body[data-step="resultsStep"]:not([data-picking]) .flow { width: 58vw; max-width: 900px; margin: 0; }
+body[data-step="resultsStep"]:not([data-picking]) .flow { width: 58vw; max-width: 900px; margin: 0 0 0 calc(var(--edge) - var(--gutter)); }
 
 /* A small lens beside the question. It takes the feeling's colour and shape as they answer. */
 .lens {
