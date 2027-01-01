@@ -21,27 +21,29 @@
                 <button type="button" class="chip" data-days="30" aria-pressed="false">Last 30 days</button>
                 <button type="button" class="chip" data-days="7" aria-pressed="false">Last 7 days</button>
             </div>
-            <p class="since">The clearer check-in went live on December 29, 2026. Everything counted before that day is from the old one.</p>
-            <h2 class="section-title">Is MoodLens doing its job?</h2>
-            <p>Four signs, from everyone’s check-ins except yours. The targets are starting guesses.</p>
-            <dl class="figures" id="signs"></dl>
+            <p class="since">The clearer check-in went live on December 29, 2026.</p>
 
-            <h2 class="section-title">Where do people stop?</h2>
-            <p class="answer" id="dropGuided"></p>
-            <ol class="steps" id="steps"></ol>
-            <p id="earlierStops"></p>
+            <h2 class="section-title">How far people get</h2>
+            <dl class="figures" id="path"></dl>
 
-            <h2 class="section-title">Why don’t people lock in a word?</h2>
-            <p class="answer" id="whySummary"></p>
-            <div id="whyTables">
-                <table class="why" id="whyDid"></table>
-                <table class="why" id="whySaid"></table>
-                <p>“What they said” comes from the “Can’t pick one?” button at the bottom of the words step. Tapping it is optional.</p>
+            <h2 class="section-title">Where you lose them</h2>
+            <dl class="figures" id="gaps"></dl>
+            <div id="stopsBox">
+                <h3>Where the unfinished check-ins stopped</h3>
+                <table class="why" id="stops"></table>
+                <p id="optional">Choosing a word was optional until December 23, 2026. Of the check-ins that saw the words, 5 skipped it while it was optional. They got their results, but count as unfinished here.</p>
             </div>
-            <p id="earlierWords"></p>
+            <div id="stuckBox">
+                <h3>Why they couldn’t pick a word</h3>
+                <p>From the “Can’t pick one?” button, which is optional.</p>
+                <table class="why" id="stuck"></table>
+            </div>
 
-            <h2 class="section-title">What did people tell us?</h2>
-            <p>What people wrote after a check-in, newest first, up to the latest 200. Each browser is asked each question once, and answering is optional.</p>
+            <h2 class="section-title">What else they opened</h2>
+            <p id="openedSince"></p>
+            <table class="why" id="opened"></table>
+
+            <h2 class="section-title">What people told us</h2>
             <h3>What would have helped you name it better?</h3>
             <p>Asked when someone’s rating fell or stayed the same.</p>
             <p id="noNaming">No answers for these dates.</p>
@@ -52,42 +54,29 @@
 
             <details class="pt-more">
             <summary><h2 class="section-title">More details</h2></summary>
-            <div id="figures"></div>
-
-            <h3>First visits and returning visits</h3>
-            <p>Check-ins with questions, counted since December 29, 2026. “2 of 9” means 9 got to that step and 2 went no further. “Returning” is an hour or more after someone’s first start.</p>
-            <div class="table-scroll"><table id="pathGuided"></table></div>
-            <h3>“I have a word”</h3>
-            <p id="dropNaming"></p>
-            <div class="table-scroll"><table id="pathNaming"></table></div>
-
             <h3>Day by day</h3>
             <p>Days start at midnight, New York time.</p>
-                        <div class="table-scroll"><table id="days"></table></div>
-            <h3>Answers by day</h3>
-            <p>Clarity is the average rating, out of 5. “Rating went up” is how many rated check-ins ended higher than they began. For the other two, “3 of 4” means 3 of the 4 answers were “Yes” or “A little”.</p>
-            <div class="table-scroll"><table id="dayAnswers"></table></div>
+            <div class="table-scroll"><table id="days"></table></div>
+
+            <h3>Other counts</h3>
+            <table class="why" id="other"></table>
 
             <h3>For your resume</h3>
             <p>From all your numbers so far, whichever dates you pick above.</p>
             <p id="resume"></p>
 
-            <h3>Page visits</h3>
-            <p>Vercel counts everyone who opens the site, even if they never check in. <a href="https://vercel.com/d?to=%2F%5Bteam%5D%2F%5Bproject%5D%2Fanalytics&amp;title=Open+Web+Analytics" target="_blank" rel="noopener">Open Web Analytics</a> and choose mood-lens. It keeps only the last month, so write the number down each month. Someone who visits on two days counts as two visitors.</p>
+            <h3>Before visits were counted</h3>
+            <p>From December 22 to 31, 2026, Vercel counted 52 daily visitors. It counts someone again each day they visit, so don’t add that to the visits above. By page: Patterns 10, Wellbeing tools 7, Words 5.</p>
 
             <h3>Good to know</h3>
             <ul class="notes">
-                <li>Counting began on December 22, 2026. “Came back” and the questions about helping began on December 23.</li>
-                <li>Since December 29, 2026, someone is a new person when they first start a check-in. Before that they had to finish it, so earlier people who left partway are missing, and may count as new if they try again.</li>
-                <li>Since December 23, 2026, choosing a word is a required step of the guided check-in. Before that it was optional, so don’t compare “Locked in a word” from before and after.</li>
-                <li>The clarity ratings are what people say about themselves. They show whether people feel clearer, not that MoodLens caused it. Since December 29, 2026, they’re asked one at a time, in words instead of numbers, so earlier ratings don’t compare exactly.</li>
-                <li>An AI word counts as picked only when someone taps it in the AI’s list. The same word can also be in MoodLens’s own list, so this shows whether people use the AI’s list, not that they’d have missed the word without it. Counting it began on December 23, 2026.</li>
-                <li>A person here is really one browser. Someone who uses a phone and a laptop counts as two people.</li>
-                <li>Your own check-ins aren’t counted in any browser you’ve signed in on. They are counted in a new or private window until you sign in.</li>
-                <li>For each question, only someone’s first answer in a check-in counts, even if they change it.</li>
-                <li>Real numbers can be a little higher. Some ad blockers stop the counting, and each Wi-Fi network can add at most 500 a day to each number.</li>
+                <li>A new visit begins after 30 minutes away, or when someone starts a second check-in. So visits minus check-ins started is how many visits had none.</li>
                 <li>A check-in still in progress looks like it stopped.</li>
-                <li>“I have a word” check-ins aren’t in the first two signs, because those people arrive with a word. Since December 29, 2026, that option and “Did naming it help?” are less prominent, so expect fewer of both.</li>
+                <li>A person here is really one browser. Someone who uses a phone and a laptop counts as two people.</li>
+                <li>Before December 29, 2026, people were only counted once they reached the words, and “I have a word” only once a word was locked in.</li>
+                <li>Since December 29, 2026, the clarity ratings are in words instead of numbers, so earlier ones don’t compare exactly. They show whether people feel clearer, not that MoodLens caused it.</li>
+                <li>Your own visits aren’t counted in any browser you’ve signed in on. They are counted in a new or private window until you sign in.</li>
+                <li>Real numbers can be a little higher. Some ad blockers stop the counting, and each Wi-Fi network can add at most 500 a day to each number.</li>
             </ul>
             </details>
         </div>

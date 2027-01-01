@@ -89,6 +89,33 @@
     // here from when this browser first started a check-in. Each browser is counted
     // once as a new person, and once when it comes back an hour or more later.
     const STARTED_KEY = 'moodlens_started';
+
+    // One trip to the site: a new one begins after 30 minutes away. Each check-in belongs
+    // to one visit, so starting a second check-in counts as a new visit, and visits minus
+    // check-ins started is how many visits had none.
+    const VISIT_KEY = 'moodlens_visit';
+    const TABS = { '/words': 'words', '/results': 'tools', '/history': 'patterns' };
+    function visit(starting) {
+        if (!window.MOODLENS_COUNTING || !isCounted()) return;
+        const before = JSON.parse(localStorage.getItem(VISIT_KEY));
+        const going = before && Date.now() - before.at < 30 * 60 * 1000 && !(starting && before.started);
+        const now = going ? before : { opened: [] };
+        if (!going) countStep('visit');
+        const tab = TABS[location.pathname];
+        if (tab && !now.opened.includes(tab)) {
+            countStep(`visit_${tab}`);
+            now.opened.push(tab);
+        }
+        keepVisit({ ...now, started: now.started || Boolean(starting) });
+    }
+    function keepVisit(now) {
+        if (!now) return;
+        try {
+            localStorage.setItem(VISIT_KEY, JSON.stringify({ ...now, at: Date.now() }));
+        } catch (error) {
+            console.error('Could not remember this visit:', error);
+        }
+    }
     function whoStarts() {
         const HOUR = 60 * 60 * 1000;
         const { at, back } = JSON.parse(localStorage.getItem(STARTED_KEY)) || {};
@@ -96,6 +123,7 @@
         const first = Math.min(at || Infinity, earliest ? new Date(earliest.timestamp).getTime() : Infinity);
         const who = Date.now() - first >= HOUR ? 'back' : 'new';
         if (!window.MOODLENS_COUNTING || !isCounted()) return who;
+        visit(true);
         if (first === Infinity) countStep('new_person');
         if (who === 'back' && !back) countStep('back_person');
         try {
@@ -114,6 +142,7 @@
         let done = 0;
         return (step) => {
             const reached = steps.indexOf(step) + 1;
+            if (done < reached) keepVisit(JSON.parse(localStorage.getItem(VISIT_KEY))); // still here
             while (done < reached) countStep(`${who}_${steps[done++]}`);
         };
     }
@@ -149,5 +178,6 @@
     window.addEventListener('moodlens:account', showCampus);
     showCampus();
     sendCounts();
+    visit();
     countVisit();
 })();
