@@ -112,8 +112,8 @@ declare
 begin
   -- clarity_2_4 is a rating of 2 before the check-in and 4 after it. new_ and back_ steps
   -- are how far a check-in got, on someone's first visit or a later one. stuck_ is why
-  -- someone couldn't choose a word.
-  if step_name is null or step_name !~ '^(clarity_[1-5]_[1-5]|(new|back)_(person|start|q[1-4]|write|voice|face|wait|words|tap|lock|name|about|named)|stuck_(fit|unsure|meaning|many|skip)|words_more)$' and step_name not in ('started', 'finished', 'locked_in', 'named', 'first_check_in',
+  -- someone couldn't choose a word. visit_ is a tab opened during a visit.
+  if step_name is null or step_name !~ '^(clarity_[1-5]_[1-5]|(new|back)_(person|start|q[1-4]|write|voice|face|wait|words|tap|lock|name|about|named)|stuck_(fit|unsure|meaning|many|skip)|words_more|visit(_(words|tools|patterns))?)$' and step_name not in ('started', 'finished', 'locked_in', 'named', 'first_check_in',
                                   'returned', 'came_back',
                                   'action_yes', 'action_little', 'action_no', 'later_yes', 'later_little', 'later_no',
                                   'ai_shown', 'ai_picked', 'ai_named_shown', 'ai_named_picked',
