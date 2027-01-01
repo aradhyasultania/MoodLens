@@ -148,11 +148,16 @@ body { --gap: clamp(64px, 7vw, 112px); }
 /* One gap between sections: each has it below, and only the first one above. */
 :is(.band, .words) + .band { padding-top: 0; }
 .band .display { font-size: clamp(2.4rem, 5vw, 4.5rem); margin-bottom: clamp(24px, 3vw, 44px); text-wrap: balance; }
-.how { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px clamp(24px, 3vw, 48px); }
-/* Pictures, titles and text line up across the steps, however long a title is. */
-.how li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
-.how-shape { width: min(100%, 220px); margin: 0 0 24px -12px; color: #A9A8B6; }
+.how { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.4vw, 20px); text-align: center; }
+/* Four equal cards, like the four parts below, with everything in the middle of each.
+   Pictures, titles and text line up across them, however long a title is. */
+.how li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; padding: clamp(24px, 2.2vw, 36px) clamp(14px, 1.6vw, 28px); background: var(--surface); border-radius: var(--radius); }
+.how-shape { width: min(80%, 220px); margin: 0 auto 20px; color: #A9A8B6; }
 .how-shape.named { color: var(--mood); }
+.how p { text-wrap: balance; }
+/* Keep each line of text whole while four still fit; after that, two and two. */
+@media (max-width: 1360px) { .how li { padding-inline: 12px; } .how p { font-size: 0.9375rem; } }
+@media (max-width: 1180px) { .how { grid-template-columns: 1fr 1fr; } }
 .home :is(.how h3, .privacy .section-title) { font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.025em; margin-bottom: 8px; }
 
 /* ---- The words ---- */
@@ -485,7 +490,6 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
 
 @media (max-width: 860px) {
     .privacy-cols { grid-template-columns: 1fr; }
-    .how { grid-template-columns: 1fr 1fr; }
     .parts ul { grid-template-columns: 1fr 1fr; }
     .part { min-height: 240px; }
     .part i { max-width: 180px; }
@@ -557,11 +561,12 @@ details summary { cursor: pointer; font-weight: 600; padding: 12px 0; min-height
     .lock-bar .btn { animation: rise-in 0.35s var(--settle); }
 }
 @media (max-width: 480px) {
-    .how { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-    .how li { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 22px; grid-row: auto; grid-template-rows: auto 1fr; }
+    .how { grid-template-columns: minmax(0, 1fr); text-align: left; }
+    .how li { grid-template-columns: 72px minmax(0, 1fr); column-gap: 18px; grid-row: auto; grid-template-rows: auto auto; align-content: center; padding: 18px; }
     .part { min-height: 236px; padding: 18px; }
     .part i { width: 64%; }
-    .how-shape { grid-row: 1 / 3; margin: 0; }
+    .how-shape { grid-row: 1 / 3; align-self: center; width: 72px; margin: 0; }
+    .how h3 { align-self: end; }
     .word-grid { grid-template-columns: 1fr; gap: 8px; }
     .word-chip { min-height: 0; }
     .lock-bar:has(#lockButton:not(:disabled)) { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; text-align: center; }
