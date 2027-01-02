@@ -204,21 +204,73 @@
         focus.observe(holder);
     });
 
-    // ---- The words: a meaning shows only for the word being pointed at or tapped ----
+    // ---- The words: a meaning shows only for the word being pointed at or chosen ----
+    // Choosing one fills it, sends a light wave across its band and brings the shape into focus.
     document.querySelectorAll('.word-band').forEach(band => {
         const holder = band.querySelector('.word-shape');
-        holder.innerHTML = Shape.shapeSVG(MOOD_SHAPES[holder.dataset.mood]);
+        const live = Shape.live(holder, MOOD_SHAPES[holder.dataset.mood], { follow: band });
         const hint = band.querySelector('.word-hint');
         const words = [...band.querySelectorAll('.word-line button')];
+        let rest = 0;
+        // The shapes hold still until their band is used.
+        const wake = () => {
+            clearTimeout(rest);
+            live.pause(false);
+        };
+        const sleep = (ms) => {
+            clearTimeout(rest);
+            rest = setTimeout(() => live.pause(true), ms);
+        };
         const show = (btn) => {
-            words.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+            words.forEach(b => {
+                b.setAttribute('aria-pressed', String(b === btn));
+                if (b !== btn) b.classList.remove('picked');
+            });
             hint.textContent = btn ? `${btn.textContent.charAt(0).toUpperCase()}${btn.textContent.slice(1)}: ${btn.dataset.hint}` : '';
         };
+        const wave = (btn) => {
+            const box = band.getBoundingClientRect();
+            const word = btn.getBoundingClientRect();
+            const x = word.left + word.width / 2 - box.left;
+            const y = word.top + word.height / 2 - box.top;
+            const reach = Math.hypot(Math.max(x, box.width - x), box.height);
+            const layer = document.createElement('div');
+            layer.className = 'word-wave';
+            layer.innerHTML = '<i></i>';
+            layer.firstChild.style.cssText = `left: ${x - reach}px; top: ${y - reach}px; width: ${reach * 2}px; height: ${reach * 2}px`;
+            layer.addEventListener('animationend', () => layer.remove());
+            band.append(layer);
+        };
+        const pick = (btn) => {
+            const before = hint.offsetHeight;
+            show(btn);
+            btn.classList.add('picked');
+            if (still) return;
+            wave(btn);
+            hint.getAnimations().forEach(a => a.cancel());
+            const after = hint.offsetHeight;
+            hint.animate({ opacity: [0, 1], translate: ['0 10px', '0 0'] }, { duration: 380, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+            // On a phone the meaning opens under the words, so the bands below glide down.
+            if (after !== before && getComputedStyle(hint).position === 'static') {
+                hint.animate({ height: [`${before}px`, `${after}px`] }, { duration: 300, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+            }
+            wake();
+            live.soften(7, 40);
+            setTimeout(() => live.soften(0, 6), 130);
+            live.pulse(3);
+            sleep(2200);
+        };
         words.forEach(btn => {
-            btn.addEventListener('click', () => show(btn));
+            btn.addEventListener('click', () => pick(btn));
             btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(btn); });
         });
-        band.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(null); });
+        band.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') wake(); });
+        band.addEventListener('pointerleave', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            show(null);
+            sleep(900);
+        });
+        live.pause(true);
     });
 
     // ---- The four parts: one shape each, which answers the pointer ----
