@@ -204,73 +204,50 @@
         focus.observe(holder);
     });
 
-    // ---- The words: a meaning shows only for the word being pointed at or chosen ----
-    // Choosing one fills it, sends a light wave across its band and brings the shape into focus.
+    // ---- The words: a meaning shows only for the word being pointed at, tapped or tabbed to ----
     document.querySelectorAll('.word-band').forEach(band => {
         const holder = band.querySelector('.word-shape');
-        const live = Shape.live(holder, MOOD_SHAPES[holder.dataset.mood], { follow: band });
+        holder.innerHTML = Shape.shapeSVG(MOOD_SHAPES[holder.dataset.mood]);
         const hint = band.querySelector('.word-hint');
         const words = [...band.querySelectorAll('.word-line button')];
-        let rest = 0;
-        // The shapes hold still until their band is used.
-        const wake = () => {
-            clearTimeout(rest);
-            live.pause(false);
-        };
-        const sleep = (ms) => {
-            clearTimeout(rest);
-            rest = setTimeout(() => live.pause(true), ms);
-        };
+        let shown = null;
+        let keyed = false;
         const show = (btn) => {
-            words.forEach(b => {
-                b.setAttribute('aria-pressed', String(b === btn));
-                if (b !== btn) b.classList.remove('picked');
-            });
-            hint.textContent = btn ? `${btn.textContent.charAt(0).toUpperCase()}${btn.textContent.slice(1)}: ${btn.dataset.hint}` : '';
-        };
-        const wave = (btn) => {
-            const box = band.getBoundingClientRect();
-            const word = btn.getBoundingClientRect();
-            const x = word.left + word.width / 2 - box.left;
-            const y = word.top + word.height / 2 - box.top;
-            const reach = Math.hypot(Math.max(x, box.width - x), box.height);
-            const layer = document.createElement('div');
-            layer.className = 'word-wave';
-            layer.innerHTML = '<i></i>';
-            layer.firstChild.style.cssText = `left: ${x - reach}px; top: ${y - reach}px; width: ${reach * 2}px; height: ${reach * 2}px`;
-            layer.addEventListener('animationend', () => layer.remove());
-            band.append(layer);
-        };
-        const pick = (btn) => {
+            if (btn === shown) return;
+            shown = btn;
+            words.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
             const before = hint.offsetHeight;
-            show(btn);
-            btn.classList.add('picked');
-            if (still) return;
-            wave(btn);
-            hint.getAnimations().forEach(a => a.cancel());
-            const after = hint.offsetHeight;
-            hint.animate({ opacity: [0, 1], translate: ['0 10px', '0 0'] }, { duration: 380, easing: 'cubic-bezier(.2, .8, .2, 1)' });
-            // On a phone the meaning opens under the words, so the bands below glide down.
-            if (after !== before && getComputedStyle(hint).position === 'static') {
-                hint.animate({ height: [`${before}px`, `${after}px`] }, { duration: 300, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+            // The last meaning fades out just before the new one comes in, so moving along the words never blinks.
+            hint.querySelectorAll('.out').forEach(old => old.remove());
+            const old = hint.firstChild;
+            if (old) {
+                if (still) old.remove();
+                else {
+                    old.className = 'out';
+                    old.addEventListener('animationend', () => old.remove());
+                }
             }
-            wake();
-            live.soften(7, 40);
-            setTimeout(() => live.soften(0, 6), 130);
-            live.pulse(3);
-            sleep(2200);
+            if (btn) {
+                const text = document.createElement('span');
+                text.textContent = `${btn.textContent.charAt(0).toUpperCase()}${btn.textContent.slice(1)}: ${btn.dataset.hint}`;
+                hint.append(text);
+            }
+            // On a phone the meaning opens under the words, so the bands below glide.
+            const after = hint.offsetHeight;
+            if (!still && after !== before && getComputedStyle(hint).position === 'relative') {
+                hint.animate({ height: [`${before}px`, `${after}px`] }, { duration: 320, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+            }
         };
         words.forEach(btn => {
-            btn.addEventListener('click', () => pick(btn));
+            btn.addEventListener('click', () => show(btn));
             btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(btn); });
+            btn.addEventListener('focus', () => {
+                keyed = btn.matches(':focus-visible');
+                if (keyed) show(btn);
+            });
         });
-        band.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') wake(); });
-        band.addEventListener('pointerleave', (e) => {
-            if (e.pointerType !== 'mouse') return;
-            show(null);
-            sleep(900);
-        });
-        live.pause(true);
+        band.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(null); });
+        band.addEventListener('focusout', (e) => { if (keyed && !band.contains(e.relatedTarget)) show(null); });
     });
 
     // ---- The four parts: one shape each, which answers the pointer ----
