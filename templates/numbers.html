@@ -16,12 +16,11 @@
 
         <div id="numbers" hidden>
             <div class="chips" id="ranges" role="group" aria-label="Time range">
-                <button type="button" class="chip" data-from="" aria-pressed="true">All time</button>
-                <button type="button" class="chip" data-from="2026-12-29" aria-pressed="false">Since the clearer check-in</button>
-                <button type="button" class="chip" data-days="30" aria-pressed="false">Last 30 days</button>
-                <button type="button" class="chip" data-days="7" aria-pressed="false">Last 7 days</button>
+                <button type="button" class="chip" data-range="now" aria-pressed="true">Since December 29</button>
+                <button type="button" class="chip" data-range="week" aria-pressed="false">Last 7 days</button>
+                <button type="button" class="chip" data-range="before" aria-pressed="false">Before the changes</button>
             </div>
-            <p class="since">The clearer check-in went live on December 29, 2026.</p>
+            <p class="since">The clearer check-in went live on December 29, 2026. The numbers from December 22 to 28 are kept apart, under “Before the changes”.</p>
 
             <h2 class="section-title">How far people get</h2>
             <dl class="figures" id="path"></dl>
@@ -31,7 +30,7 @@
             <div id="stopsBox">
                 <h3>Where the unfinished check-ins stopped</h3>
                 <table class="why" id="stops"></table>
-                <p id="optional">Choosing a word was optional until December 23, 2026. Of the check-ins that saw the words, 5 skipped it while it was optional. They got their results, but count as unfinished here.</p>
+                <p id="optional">Choosing a word was optional until December 23, 2026. Of the 8 that didn’t lock one in, 5 skipped it while it was optional. They got their results, but count as unfinished here.</p>
             </div>
             <div id="stuckBox">
                 <h3>Why they couldn’t pick a word</h3>
@@ -39,9 +38,11 @@
                 <table class="why" id="stuck"></table>
             </div>
 
-            <h2 class="section-title">What else they opened</h2>
-            <p id="openedSince"></p>
-            <table class="why" id="opened"></table>
+            <div id="openedBox">
+                <h2 class="section-title">What else they opened</h2>
+                <p id="openedSince"></p>
+                <table class="why" id="opened"></table>
+            </div>
 
             <h2 class="section-title">What people told us</h2>
             <h3>What would have helped you name it better?</h3>
@@ -62,11 +63,13 @@
             <table class="why" id="other"></table>
 
             <h3>For your resume</h3>
-            <p>From all your numbers so far, whichever dates you pick above.</p>
+            <p>From the dates you pick above.</p>
             <p id="resume"></p>
 
-            <h3>Before visits were counted</h3>
-            <p>From December 22 to 31, 2026, Vercel counted 52 daily visitors. It counts someone again each day they visit, so don’t add that to the visits above. By page: Patterns 10, Wellbeing tools 7, Words 5.</p>
+            <div id="vercel">
+                <h3>Visits, as Vercel counted them</h3>
+                <p>From December 22 to 31, 2026, Vercel counted 52 daily visitors. It counts someone again each day they visit, so don’t compare that with the visits counted here since January 2. By page: Patterns 10, Wellbeing tools 7, Words 5.</p>
+            </div>
 
             <h3>Good to know</h3>
             <ul class="notes">
