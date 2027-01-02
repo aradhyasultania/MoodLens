@@ -42,14 +42,14 @@ test('since December 29 a check-in is counted by its steps, not twice', () => {
 });
 
 test('visits are only compared with check-ins from days that counted visits', () => {
-    const t = addUp([...REAL, ...on('2027-01-01', { visit: 5, new_start: 2 })]);
+    const t = addUp([...REAL, ...on('2027-01-01', { visit: 3, new_start: 1 }), ...on('2027-01-02', { visit: 5, new_start: 2 })]);
     assert.strictEqual(t.visits, 5);
     assert.strictEqual(t.noStart, 3);
     assert.strictEqual(addUp(REAL).noStart, 0);
 });
 
 test('the resume line waits for enough check-ins', () => {
-    assert.match(resumeLine(addUp(REAL)), /Not enough.*there are 6/);
+    assert.match(resumeLine(addUp(REAL)), /Not enough.*So far: 6/);
     const line = resumeLine(addUp(on('2026-12-23', { started: 60, finished: 50, locked_in: 45, clarity_2_4: 15, clarity_3_3: 10 })));
     assert.match(line, /people completed 45 emotional check-ins, 75% of those started; in 60% of 25 rated check-ins/);
     assert.doesNotMatch(resumeLine(addUp(on('2026-12-23', { started: 60, locked_in: 45, clarity_2_4: 15 }))), /rated/);
