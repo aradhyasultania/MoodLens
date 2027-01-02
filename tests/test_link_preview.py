@@ -13,6 +13,8 @@ def test_shared_links_show_the_logo():
 
     assert tags["og:title"].startswith("MoodLens")
     assert tags["og:description"]
+    # With a site name, LinkedIn shows that on the card instead of the address.
+    assert "og:site_name" not in tags
     # Slack and others need a full address, and don't show SVGs.
     host = "https://trymoodlens.vercel.app"
     assert tags["og:image"].startswith(host + "/static/")
